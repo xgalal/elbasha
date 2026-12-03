@@ -49,7 +49,7 @@ header.site p{margin:0;color:var(--hmuted);font-size:15px}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .banner{margin:14px 0;background:#C9A22722;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .banner p{margin:0;font-size:14px}
-.btn{display:inline-block;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;word-spacing:normal;letter-spacing:normal;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
 .btn-gold{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111}
 .btn-outline{background:transparent;color:var(--gold-light);border:1.5px solid var(--gold)}
 .btn-danger{background:transparent;color:var(--danger);border:1.5px solid var(--red)}
@@ -71,6 +71,7 @@ header.site p{margin:0;color:var(--hmuted);font-size:15px}
 .drawer-foot{margin-top:auto;padding:16px 14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 section.tab{display:none}
 section.tab.active{display:block}
+section.tab,.card{scroll-margin-top:110px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .card h2{font-size:22px;margin-bottom:10px}
 .card h3{font-size:18px;margin-bottom:8px}
@@ -106,7 +107,7 @@ th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-
   label{font-size:16px}
   .stats{grid-template-columns:repeat(2,1fr)}
   .stat .val{font-size:26px}
-  .btn{width:100%;display:block}
+  .btn{width:100%;display:flex}
   .month-input{max-width:100%}
   .table-wrap{overflow-x:visible}
   .table-wrap table{min-width:0}
@@ -123,9 +124,12 @@ th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-
 .proj-line{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:17px;font-weight:700;margin-top:10px}
 .error{color:var(--error-ink);background:#EF444422;border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
 .error.show{display:block}
-.badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
+.badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;margin-inline-end:8px}
 .badge-buy{background:#C9A22722;color:var(--gold-light);border:1px solid var(--gold)}
+html[data-theme="light"] .badge-buy{background:#f7e8b0;color:#6d4f06;border-color:#B8860B}
 footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0}
+html[data-theme="light"] footer.site{color:#4a4436}
+html[data-theme="light"] .drawer-foot{color:#4a4436}
 </style>
 </head>
 <body>
@@ -569,7 +573,7 @@ function openStatement(id){
       amt = -pm.amount; running += amt;
     }
     var rl = balanceLabel(running);
-    htmlRows += '<tr><td class="num" data-label="التاريخ">' + esc(r.date) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ">' + fmt(amt) + '</td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
+    htmlRows += '<tr><td class="num" data-label="التاريخ">' + esc(r.date) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
   });
   if (!rows.length) htmlRows = '<tr><td colspan="4" class="muted" data-label="">لا توجد عمليات بعد لهذا العميل.</td></tr>';
   /* نص واتساب مفصّل: كل عملية بسطرها (كمية وسعر وإجمالي / مبلغ واتجاه) + رصيد نهائي صريح */

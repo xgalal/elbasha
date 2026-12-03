@@ -7,7 +7,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0e0e0e">
-<title>حسابات الباشا — شركة الباشا لتجارة الكرتون</title>
+<title>الباشا — شركة الباشا لتجارة الكرتون</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,17 +173,36 @@ section.tab.active{animation:viewIn .35s ease both}
 .person-row:hover{transform:translateY(-1px)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;background:#111;color:#F5F1E6;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;z-index:200;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* ===== شاشة التحميل — تظهر عند كل فتح للتطبيق ===== */
+.splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity .5s ease}
+.splash.fading{opacity:0;pointer-events:none}
+.splash-inner{display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 24px;text-align:center}
+.splash-logo{width:150px;height:150px;object-fit:contain;animation:splashPop .6s var(--spring) both}
+@keyframes splashPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.splash-name{font-family:"Changa",sans-serif;font-size:46px;font-weight:800;line-height:1.2;background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash-bar{width:min(260px,70vw);height:8px;border-radius:999px;background:rgba(201,162,39,.18);border:1px solid var(--gold);overflow:hidden}
+.splash-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));animation:splashFill 2.2s ease forwards}
+@keyframes splashFill{from{width:0}to{width:100%}}
+.splash-credit{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:var(--muted);font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <img src="logo.png" alt="شعار الباشا" class="splash-logo">
+    <div class="splash-name">الباشا</div>
+    <div class="splash-bar" role="progressbar" aria-label="جارٍ التحميل"><span class="splash-fill"></span></div>
+  </div>
+  <div class="splash-credit">برمجة وتصميم — المهندس جلال مسعد</div>
+</div>
 <div class="bg-shapes" aria-hidden="true"></div>
 <div class="container">
   <header class="site">
     <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
     <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون">
     <div>
-      <h1>حسابات الباشا</h1>
+      <h1>الباشا</h1>
       <p>شركة الباشا لتجارة الكرتون</p>
     </div>
     <div class="header-spacer"></div>
@@ -327,7 +346,7 @@ section.tab.active{animation:viewIn .35s ease both}
     <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق">✕</button>
     <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون">
     <div>
-      <div class="drawer-title">حسابات الباشا</div>
+      <div class="drawer-title">الباشا</div>
       <div class="drawer-sub">شركة الباشا لتجارة الكرتون</div>
     </div>
   </div>
@@ -1111,6 +1130,21 @@ applyTheme();
 $('#expDate').value = todayISO();
 $('#repMonth').value = todayISO().slice(0, 7);
 renderAll();
+
+/* شاشة التحميل — تظهر عند كل فتح للتطبيق، ثم تختفي بعد امتلاء الشريط */
+(function(){
+  var splash = document.getElementById('splash');
+  if (!splash) return;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fadeDelay = reduced ? 100 : 2400;
+  var removeDelay = reduced ? 300 : 3000;
+  var fadeTimer = setTimeout(function(){ splash.classList.add('fading'); }, fadeDelay);
+  var removeTimer = setTimeout(function(){ splash.remove(); }, removeDelay);
+  window.__hideSplash = function(){
+    clearTimeout(fadeTimer); clearTimeout(removeTimer);
+    splash.remove();
+  };
+})();
 </script>
 </body>
 </html>

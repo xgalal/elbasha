@@ -69,6 +69,12 @@ th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-
 .form-grid .full{grid-column:1/-1}
 @media (max-width:640px){.form-grid{grid-template-columns:1fr}header.site h1{font-size:24px}}
 .total-preview{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:18px;font-weight:700;margin-top:12px}
+.acct-summary{background:var(--card2);border:1px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:15px;margin-top:12px;display:none}
+.acct-summary.show{display:block}
+.acct-summary .row{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.acct-summary .row .k{color:var(--muted)}
+.acct-summary .proj{border-top:1px dashed var(--gold);margin-top:8px;padding-top:8px;font-weight:700;font-size:16px}
+.proj-line{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:17px;font-weight:700;margin-top:10px}
 .error{color:#ff9a9a;background:#EF444422;border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
 .error.show{display:block}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
@@ -96,11 +102,7 @@ footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0
   <nav class="tabs" id="tabsNav">
     <button type="button" data-tab="dashboard" class="active">لوحة التحكم</button>
     <button type="button" data-tab="suppliers">العملاء</button>
-    <button type="button" data-tab="factories">المصانع</button>
-    <button type="button" data-tab="loads">الحمولات</button>
-    <button type="button" data-tab="payments">الدفعات</button>
     <button type="button" data-tab="expenses">المصروفات</button>
-    <button type="button" data-tab="reports">التقارير</button>
   </nav>
 
   <!-- ===== لوحة التحكم ===== -->
@@ -117,14 +119,67 @@ footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0
       <h2>آخر العمليات</h2>
       <div id="recentOps"></div>
     </div>
+    <div class="card">
+      <button class="btn btn-outline" id="genReportBtn" type="button">إصدار تقرير عام</button>
+      <div id="genReportPanel" hidden style="margin-top:14px">
+        <h2>التقرير العام</h2>
+        <label for="repMonth">اختر الشهر</label>
+        <input type="month" id="repMonth" style="max-width:280px">
+        <button class="btn btn-outline btn-sm" id="repAllBtn" type="button" style="margin-right:8px">عرض كل الشهور</button>
+        <div class="card">
+          <h3 id="repMonthTitle">تقرير الشهر</h3>
+          <div class="stats">
+            <div class="stat"><div class="lbl">المشتريات</div><div class="val" id="repMonthBuy">—</div><div class="sub" id="repMonthBuyTons">—</div></div>
+            <div class="stat"><div class="lbl">المبيعات</div><div class="val" id="repMonthSell">—</div><div class="sub" id="repMonthSellTons">—</div></div>
+            <div class="stat"><div class="lbl">المدفوع للعملاء</div><div class="val" id="repMonthPaid">—</div><div class="sub">جنيه</div></div>
+            <div class="stat"><div class="lbl">المستلم من المصانع</div><div class="val" id="repMonthRec">—</div><div class="sub">جنيه</div></div>
+            <div class="stat"><div class="lbl">المصروفات</div><div class="val" id="repMonthExp">—</div><div class="sub">جنيه</div></div>
+            <div class="stat"><div class="lbl">صافي الربح</div><div class="val" id="repMonthProfit">—</div><div class="sub">مبيعات − مشتريات − مصروفات</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>الإجمالي العام (كل الشهور)</h3>
+          <div class="stats">
+            <div class="stat"><div class="lbl">المشتريات</div><div class="val" id="repAllBuy">—</div><div class="sub" id="repAllBuyTons">—</div></div>
+            <div class="stat"><div class="lbl">المبيعات</div><div class="val" id="repAllSell">—</div><div class="sub" id="repAllSellTons">—</div></div>
+            <div class="stat"><div class="lbl">المدفوع للعملاء</div><div class="val" id="repAllPaid">—</div><div class="sub">جنيه</div></div>
+            <div class="stat"><div class="lbl">المستلم من المصانع</div><div class="val" id="repAllRec">—</div><div class="sub">جنيه</div></div>
+            <div class="stat"><div class="lbl">المصروفات</div><div class="val" id="repAllExp">—</div><div class="sub">جنيه</div></div>
+            <div class="stat"><div class="lbl">صافي الربح</div><div class="val" id="repAllProfit">—</div><div class="sub">مبيعات − مشتريات − مصروفات</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>إجمالي كل عميل</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>العميل</th><th>الكمية (طن)</th><th>إجمالي المشتريات</th><th>المدفوع له</th><th>المتبقي</th></tr></thead>
+              <tbody id="repSuppliersBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>إجمالي كل مصنع</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>المصنع</th><th>الكمية (طن)</th><th>إجمالي المبيعات</th><th>المستلم منه</th><th>المتبقي</th></tr></thead>
+              <tbody id="repFactoriesBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <button class="btn btn-gold btn-sm" id="genRepPrint" type="button">طباعة</button>
+      </div>
+    </div>
   </section>
 
-  <!-- ===== الموردين ===== -->
+  <!-- ===== العملاء (مخازن + مصانع) ===== -->
   <section class="tab" id="tab-suppliers">
-    <div id="supListView">
+    <div id="peopleListView">
       <div class="card">
-        <h2>العملاء — مخازن السوق</h2>
-        <input type="search" id="supplierSearch" placeholder="ابحث بالاسم أو رقم التليفون...">
+        <h2>العملاء</h2>
+        <input type="search" id="peopleSearch" placeholder="ابحث بالاسم أو رقم التليفون...">
+      </div>
+      <div class="card">
+        <h2>المخازن — اللي بشتري منهم</h2>
         <div id="supplierList" style="margin-top:12px"></div>
       </div>
       <div class="card">
@@ -138,16 +193,8 @@ footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0
           <div class="error" id="supError"></div>
         </form>
       </div>
-    </div>
-    <div id="supStatement" hidden></div>
-  </section>
-
-  <!-- ===== المصانع ===== -->
-  <section class="tab" id="tab-factories">
-    <div id="facListView">
       <div class="card">
-        <h2>المصانع</h2>
-        <input type="search" id="factorySearch" placeholder="ابحث بالاسم أو رقم التليفون...">
+        <h2>المصانع — اللي ببيع لهم</h2>
         <div id="factoryList" style="margin-top:12px"></div>
       </div>
       <div class="card">
@@ -162,112 +209,9 @@ footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0
         </form>
       </div>
     </div>
+    <div id="supStatement" hidden></div>
     <div id="facStatement" hidden></div>
   </section>
-
-  <!-- ===== الحمولات ===== -->
-  <section class="tab" id="tab-loads">
-    <div class="card">
-      <h2>تسجيل حمولة جديدة</h2>
-      <form id="loadForm">
-        <div class="form-grid">
-          <div>
-            <label for="loadKind">نوع العملية</label>
-            <select id="loadKind">
-              <option value="buy">شراء — من عميل</option>
-              <option value="sell">بيع — إلى مصنع</option>
-            </select>
-          </div>
-          <div>
-            <label for="loadPerson" id="loadPersonLabel">العميل</label>
-            <select id="loadPerson"></select>
-          </div>
-          <div>
-            <label for="loadDate">التاريخ</label>
-            <input type="date" id="loadDate">
-          </div>
-          <div>
-            <label for="loadTicket">رقم الكارتة (اختياري)</label>
-            <input id="loadTicket" placeholder="رقم كارتة الميزان">
-          </div>
-          <div>
-            <label for="loadTons">الكمية — طن</label>
-            <input type="number" id="loadTons" min="0" step="1" placeholder="مثال: 2">
-          </div>
-          <div>
-            <label for="loadKg">الكمية — كيلو (0 إلى 999)</label>
-            <input type="number" id="loadKg" min="0" max="999" step="1" placeholder="مثال: 500">
-          </div>
-          <div>
-            <label for="loadPrice">سعر الطن (جنيه)</label>
-            <input type="number" id="loadPrice" min="0" step="0.01" placeholder="مثال: 5000">
-          </div>
-          <div>
-            <label for="loadNote">ملاحظة (اختياري)</label>
-            <input id="loadNote" placeholder="أي تفاصيل إضافية">
-          </div>
-        </div>
-        <div class="total-preview" id="loadTotalPreview">الإجمالي: 0 جنيه</div>
-        <div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الحمولة</button></div>
-        <div class="error" id="loadError"></div>
-      </form>
-    </div>
-    <div class="card">
-      <h2>كل الحمولات</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>التاريخ</th><th>الطرف</th><th>النوع</th><th>الكمية</th><th>سعر الطن</th><th>الإجمالي</th><th>رقم الكارتة</th></tr></thead>
-          <tbody id="loadsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== الدفعات ===== -->
-  <section class="tab" id="tab-payments">
-    <div class="card">
-      <h2>تسجيل دفعة جديدة</h2>
-      <form id="payForm">
-        <div class="form-grid">
-          <div>
-            <label for="payPersonType">الطرف</label>
-            <select id="payPersonType">
-              <option value="supplier">عميل — دفعة له</option>
-              <option value="factory">مصنع — دفعة مستلمة منه</option>
-            </select>
-          </div>
-          <div>
-            <label for="payPerson">الاسم</label>
-            <select id="payPerson"></select>
-          </div>
-          <div>
-            <label for="payAmount">المبلغ (جنيه)</label>
-            <input type="number" id="payAmount" min="0" step="0.01" placeholder="مثال: 8000">
-          </div>
-          <div>
-            <label for="payDate">التاريخ</label>
-            <input type="date" id="payDate">
-          </div>
-          <div class="full">
-            <label for="payNote">ملاحظة (دفعة / حسبة)</label>
-            <input id="payNote" placeholder="مثال: حسبة قبل الحمولة">
-          </div>
-        </div>
-        <div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الدفعة</button></div>
-        <div class="error" id="payError"></div>
-      </form>
-    </div>
-    <div class="card">
-      <h2>كل الدفعات</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>التاريخ</th><th>الطرف</th><th>الاتجاه</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
-          <tbody id="paymentsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
   <!-- ===== المصروفات ===== -->
   <section class="tab" id="tab-expenses">
     <div class="card">
@@ -307,52 +251,6 @@ footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0
         <table>
           <thead><tr><th>التاريخ</th><th>البند</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
           <tbody id="expensesTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== التقارير ===== -->
-  <section class="tab" id="tab-reports">
-    <div class="card">
-      <h2>التقارير</h2>
-      <label for="repMonth">اختر الشهر</label>
-      <input type="month" id="repMonth" style="max-width:280px">
-      <button class="btn btn-outline btn-sm" id="repAllBtn" type="button" style="margin-right:8px">عرض كل الشهور</button>
-    </div>
-    <div class="card">
-      <h3 id="repMonthTitle">تقرير الشهر</h3>
-      <div class="stats">
-        <div class="stat"><div class="lbl">المشتريات</div><div class="val" id="repMonthBuy">—</div></div>
-        <div class="stat"><div class="lbl">المبيعات</div><div class="val" id="repMonthSell">—</div></div>
-        <div class="stat"><div class="lbl">المصروفات</div><div class="val" id="repMonthExp">—</div></div>
-        <div class="stat"><div class="lbl">صافي الربح</div><div class="val" id="repMonthProfit">—</div></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>الإجمالي العام (كل الشهور)</h3>
-      <div class="stats">
-        <div class="stat"><div class="lbl">المشتريات</div><div class="val" id="repAllBuy">—</div></div>
-        <div class="stat"><div class="lbl">المبيعات</div><div class="val" id="repAllSell">—</div></div>
-        <div class="stat"><div class="lbl">المصروفات</div><div class="val" id="repAllExp">—</div></div>
-        <div class="stat"><div class="lbl">صافي الربح</div><div class="val" id="repAllProfit">—</div></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3>إجمالي كل عميل</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>العميل</th><th>الكمية (طن)</th><th>إجمالي المشتريات</th><th>المدفوع له</th><th>المتبقي</th></tr></thead>
-          <tbody id="repSuppliersBody"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="card">
-      <h3>إجمالي كل مصنع</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>المصنع</th><th>الكمية (طن)</th><th>إجمالي المبيعات</th><th>المستلم منه</th><th>المتبقي</th></tr></thead>
-          <tbody id="repFactoriesBody"></tbody>
         </table>
       </div>
     </div>
@@ -455,19 +353,46 @@ function balanceOf(type, id){
   return { loads: loadsTotal, pays: paysTotal, bal: loadsTotal - paysTotal };
 }
 function balanceLabel(type, bal){
+  /* الكلمات من وجهة نظر الطرف نفسه: «ليه» = اللي الطرف ليه عند أحمد، «عليه» = اللي الطرف عليه لأحمد — الألوان زي ما هي (أحمر = أحمد مديون، أخضر = أحمد ليه فلوس) */
   if (type === 'supplier') {
-    if (bal > 0) return { text: 'عليه ' + fmt(bal) + ' جنيه', cls: 'neg' };
-    if (bal < 0) return { text: 'ليه ' + fmt(-bal) + ' جنيه', cls: 'pos' };
+    if (bal > 0) return { text: 'ليه ' + fmt(bal) + ' جنيه', cls: 'neg' };
+    if (bal < 0) return { text: 'عليه ' + fmt(-bal) + ' جنيه', cls: 'pos' };
     return { text: 'متعادل', cls: 'muted' };
   }
-  if (bal > 0) return { text: 'ليه عند المصنع ' + fmt(bal) + ' جنيه', cls: 'pos' };
-  if (bal < 0) return { text: 'عليه للمصنع ' + fmt(-bal) + ' جنيه', cls: 'neg' };
+  if (bal > 0) return { text: 'عليه ' + fmt(bal) + ' جنيه', cls: 'pos' };
+  if (bal < 0) return { text: 'ليه ' + fmt(-bal) + ' جنيه', cls: 'neg' };
+  return { text: 'متعادل', cls: 'muted' };
+}
+/* تفكيك الرصيد لوجهتي «ليه» و«عليه» من وجهة نظر الطرف */
+function balanceSplit(type, bal){
+  if (type === 'supplier') return { leh: Math.max(bal, 0), aleh: Math.max(-bal, 0) };
+  return { leh: Math.max(-bal, 0), aleh: Math.max(bal, 0) };
+}
+/* صيغة «المتبقي ليه/عليه» للرصيد المتوقع بعد عملية */
+function balanceProjected(type, bal){
+  var s = balanceSplit(type, bal);
+  if (s.leh > 0) return { text: 'المتبقي ليه: ' + fmt(s.leh) + ' جنيه', cls: 'neg' };
+  if (s.aleh > 0) return { text: 'المتبقي عليه: ' + fmt(s.aleh) + ' جنيه', cls: 'pos' };
   return { text: 'متعادل', cls: 'muted' };
 }
 function balanceHTML(type, id){
   var b = balanceOf(type, id);
   var l = balanceLabel(type, b.bal);
   return '<span class="' + l.cls + '">' + esc(l.text) + '</span>';
+}
+/* إجمالي الكمية (طن) لطرف معين */
+function tonsOf(type, id){
+  var t = 0;
+  db.loads.forEach(function(l){ if (l.personType === type && l.personId === id) t += loadQty(l); });
+  return t;
+}
+/* سطر الرصيد النهائي الصريح في رسالة الواتساب — نفس اتجاه كشف الحساب على الشاشة */
+function waBalanceLine(type, name, bal){
+  if (bal === 0) return 'الحساب متصفر';
+  if (type === 'supplier') {
+    return bal > 0 ? ('المتبقي ليك عندنا: ' + fmt(bal) + ' جنيه') : ('المتبقي عليك لينا: ' + fmt(-bal) + ' جنيه');
+  }
+  return bal > 0 ? ('المتبقي عليك لينا: ' + fmt(bal) + ' جنيه') : ('المتبقي ليك عندنا: ' + fmt(-bal) + ' جنيه');
 }
 </script>
 
@@ -536,7 +461,7 @@ function renderDashboard(){
 /* ================= الموردين والمصانع ================= */
 function renderPeople(type){
   var isSup = type === 'supplier';
-  var q = ($(isSup ? '#supplierSearch' : '#factorySearch').value || '').trim();
+  var q = ($('#peopleSearch').value || '').trim();
   var qDigits = q.replace(/\D/g, '');
   var list = isSup ? db.suppliers : db.factories;
   var box = $(isSup ? '#supplierList' : '#factoryList');
@@ -559,13 +484,52 @@ function renderPeople(type){
   });
 }
 
+/* إحصائيات طرف معين في شهر معين (prefix فارغ = كل الشهور) */
+function personMonthStats(type, id, prefix){
+  var tons = 0, tot = 0, pays = 0;
+  db.loads.forEach(function(l){
+    if (l.personType !== type || l.personId !== id) return;
+    if (prefix && l.date.slice(0, 7) !== prefix) return;
+    tons += loadQty(l); tot += l.total;
+  });
+  db.payments.forEach(function(pm){
+    if (pm.personType !== type || pm.personId !== id) return;
+    if (prefix && pm.date.slice(0, 7) !== prefix) return;
+    pays += pm.amount;
+  });
+  return { tons: tons, tot: tot, pays: pays };
+}
+function renderPersonReport(type, id, panel, P){
+  var isSup = type === 'supplier';
+  var m = panel.querySelector('#' + P + 'RepMonth').value;
+  var ms = personMonthStats(type, id, m || null);
+  var all = personMonthStats(type, id, null);
+  var b = balanceOf(type, id);
+  var split = balanceSplit(type, b.bal);
+  var loadsLbl = isSup ? 'الحمولات' : 'المبيعات';
+  var paysLbl = isSup ? 'الدفعات' : 'المستلم';
+  panel.querySelector('#' + P + 'RepBody').innerHTML =
+    '<h3>' + (m ? 'تقرير شهر ' + m : 'تقرير كل الشهور') + '</h3>' +
+    '<div class="stats">' +
+      '<div class="stat"><div class="lbl">' + loadsLbl + ' الشهر</div><div class="val">' + fmt(ms.tot) + ' جنيه</div><div class="sub">' + fmtTons(ms.tons) + ' طن</div></div>' +
+      '<div class="stat"><div class="lbl">' + paysLbl + ' الشهر</div><div class="val">' + fmt(ms.pays) + ' جنيه</div></div>' +
+    '</div>' +
+    '<h3>الإجمالي العام</h3>' +
+    '<div class="stats">' +
+      '<div class="stat"><div class="lbl">إجمالي ' + loadsLbl + '</div><div class="val">' + fmt(all.tot) + ' جنيه</div><div class="sub">' + fmtTons(all.tons) + ' طن</div></div>' +
+      '<div class="stat"><div class="lbl">إجمالي ' + paysLbl + '</div><div class="val">' + fmt(all.pays) + ' جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">ليه</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">عليه</div><div class="val ' + (split.aleh > 0 ? 'pos' : 'muted') + '">' + fmt(split.aleh) + '</div><div class="sub">جنيه</div></div>' +
+    '</div>';
+}
+
 function openStatement(type, id){
   var isSup = type === 'supplier';
   var list = isSup ? db.suppliers : db.factories;
   var p = list.find(function(x){ return x.id === id; });
   if (!p) return;
   var b = balanceOf(type, id);
-  var bl = balanceLabel(type, b.bal);
+  var split = balanceSplit(type, b.bal);
   /* دمج الحمولات والدفعات مرتبة زمنياً مع رصيد جارٍ بعد كل صف */
   var rows = [];
   db.loads.forEach(function(l, i){
@@ -591,56 +555,85 @@ function openStatement(type, id){
     htmlRows += '<tr><td class="num">' + esc(r.date) + '</td><td>' + desc + '</td><td class="num">' + fmt(amt) + '</td><td class="num"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
   });
   if (!rows.length) htmlRows = '<tr><td colspan="4" class="muted">لا توجد عمليات بعد لهذا الطرف.</td></tr>';
-  var waText = 'كشف حساب ' + p.name + ' — شركة الباشا لتجارة الكرتون\n' +
-    (isSup ? 'إجمالي الحمولات: ' : 'إجمالي المبيعات: ') + fmt(b.loads) + ' جنيه\n' +
-    (isSup ? 'إجمالي المدفوع: ' : 'إجمالي المستلم: ') + fmt(b.pays) + ' جنيه\n' +
-    'المتبقي: ' + bl.text;
+  /* نص واتساب مفصّل: كل عملية بسطرها (كمية وسعر وإجمالي / مبلغ واتجاه) + رصيد نهائي صريح */
+  var waLines = ['كشف حساب ' + p.name + ' — شركة الباشا لتجارة الكرتون', '—————————————'];
+  if (!rows.length) waLines.push('لا توجد عمليات بعد.');
+  rows.forEach(function(r){
+    if (r.kind === 'load') {
+      var l = r.data;
+      waLines.push(r.date + ': حمولة ' + (l.kind === 'buy' ? 'شراء' : 'بيع') + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه' + (l.ticketNo ? ' — كارتة ' + l.ticketNo : ''));
+    } else {
+      var pm = r.data;
+      waLines.push(r.date + ': ' + (isSup ? 'دفعة له' : 'دفعة منه') + ' ' + fmt(pm.amount) + ' جنيه' + (pm.note ? ' — ' + pm.note : ''));
+    }
+  });
+  waLines.push('—————————————');
+  waLines.push((isSup ? 'إجمالي الحمولات: ' : 'إجمالي المبيعات: ') + fmt(b.loads) + ' جنيه');
+  waLines.push((isSup ? 'إجمالي المدفوع: ' : 'إجمالي المستلم: ') + fmt(b.pays) + ' جنيه');
+  waLines.push(waBalanceLine(type, p.name, b.bal));
+  var waText = waLines.join('\n');
   var waHref = 'https://wa.me/' + normPhone(p.phone) + '?text=' + encodeURIComponent(waText);
   var panel = $(isSup ? '#supStatement' : '#facStatement');
-  var listView = $(isSup ? '#supListView' : '#facListView');
-  /* لوحة تحكم العميل — للموردين (العملاء) فقط: تعديل البيانات + تسجيل حمولة + تسجيل دفعة */
-  var ctrlHtml = '';
-  if (isSup) {
-    ctrlHtml =
+  var listView = $('#peopleListView');
+  /* لوحة تحكم الطرف — تعديل البيانات + تسجيل حمولة + تسجيل دفعة (للعملاء والمصانع) */
+  var P = isSup ? 'stmt' : 'facStmt';
+  var editLabel = isSup ? 'تعديل بيانات العميل' : 'تعديل بيانات المصنع';
+  var loadTitle = isSup ? 'تسجيل حمولة جديدة لهذا العميل' : 'تسجيل حمولة بيع جديدة لهذا المصنع';
+  var payTitle = isSup ? 'تسجيل دفعة جديدة لهذا العميل' : 'تسجيل دفعة مستلمة جديدة من هذا المصنع';
+  var loadKind = isSup ? 'buy' : 'sell';
+  var payNotePh = isSup ? 'مثال: حسبة قبل الحمولة' : 'مثال: حسبة';
+  var who = isSup ? 'العميل' : 'المصنع';
+  var ctrlHtml =
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:0">' +
-      '<button type="button" class="btn btn-outline btn-sm" id="stmtEditBtn">تعديل بيانات العميل</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="' + P + 'EditBtn">' + editLabel + '</button>' +
     '</div>' +
-    '<div id="stmtEditForm" hidden style="margin-top:14px">' +
-      '<div class="card"><h3>تعديل بيانات العميل</h3>' +
+    '<div id="' + P + 'EditForm" hidden style="margin-top:14px">' +
+      '<div class="card"><h3>' + editLabel + '</h3>' +
       '<div class="form-grid">' +
-        '<div><label for="stmtEditName">الاسم</label><input id="stmtEditName" value="' + esc(p.name) + '"></div>' +
-        '<div><label for="stmtEditPhone">رقم التليفون</label><input id="stmtEditPhone" inputmode="tel" value="' + esc(p.phone || '') + '"></div>' +
+        '<div><label for="' + P + 'EditName">الاسم</label><input id="' + P + 'EditName" value="' + esc(p.name) + '"></div>' +
+        '<div><label for="' + P + 'EditPhone">رقم التليفون</label><input id="' + P + 'EditPhone" inputmode="tel" value="' + esc(p.phone || '') + '"></div>' +
       '</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
-        '<button type="button" class="btn btn-gold btn-sm" id="stmtEditSave">حفظ التعديلات</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" id="stmtEditCancel">إلغاء</button>' +
+        '<button type="button" class="btn btn-gold btn-sm" id="' + P + 'EditSave">حفظ التعديلات</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="' + P + 'EditCancel">إلغاء</button>' +
       '</div>' +
-      '<div class="error" id="stmtEditError"></div>' +
+      '<div class="error" id="' + P + 'EditError"></div>' +
       '</div>' +
     '</div>' +
-    '<div class="card" style="margin-top:14px"><h3>تسجيل حمولة جديدة لهذا العميل</h3>' +
-      '<form id="stmtLoadForm"><div class="form-grid">' +
-        '<div><label for="stmtLoadDate">التاريخ</label><input type="date" id="stmtLoadDate"></div>' +
-        '<div><label for="stmtLoadTicket">رقم الكارتة (اختياري)</label><input id="stmtLoadTicket" placeholder="رقم كارتة الميزان"></div>' +
-        '<div><label for="stmtLoadTons">الكمية — طن</label><input type="number" id="stmtLoadTons" min="0" step="1" placeholder="مثال: 2"></div>' +
-        '<div><label for="stmtLoadKg">الكمية — كيلو (0 إلى 999)</label><input type="number" id="stmtLoadKg" min="0" max="999" step="1" placeholder="مثال: 500"></div>' +
-        '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="number" id="stmtLoadPrice" min="0" step="0.01" placeholder="مثال: 5000"></div>' +
-        '<div><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
+    '<div class="card" style="margin-top:14px"><h3>' + loadTitle + '</h3>' +
+      '<form id="' + P + 'LoadForm"><div class="form-grid">' +
+        '<div><label for="' + P + 'LoadDate">التاريخ</label><input type="date" id="' + P + 'LoadDate"></div>' +
+        '<div><label for="' + P + 'LoadTicket">رقم الكارتة (اختياري)</label><input id="' + P + 'LoadTicket" placeholder="رقم كارتة الميزان"></div>' +
+        '<div><label for="' + P + 'LoadTons">الكمية — طن</label><input type="number" id="' + P + 'LoadTons" min="0" step="1" placeholder="مثال: 2"></div>' +
+        '<div><label for="' + P + 'LoadKg">الكمية — كيلو (0 إلى 999)</label><input type="number" id="' + P + 'LoadKg" min="0" max="999" step="1" placeholder="مثال: 500"></div>' +
+        '<div><label for="' + P + 'LoadPrice">سعر الطن (جنيه)</label><input type="number" id="' + P + 'LoadPrice" min="0" step="0.01" placeholder="مثال: 5000"></div>' +
+        '<div><label for="' + P + 'LoadNote">ملاحظة (اختياري)</label><input id="' + P + 'LoadNote" placeholder="أي تفاصيل إضافية"></div>' +
       '</div>' +
-      '<div class="total-preview" id="stmtLoadPreview">الإجمالي: 0 جنيه</div>' +
+      '<div class="total-preview" id="' + P + 'LoadPreview">الإجمالي: 0 جنيه</div>' +
+      '<div class="proj-line" id="' + P + 'LoadProjected"></div>' +
       '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الحمولة</button></div>' +
-      '<div class="error" id="stmtLoadError"></div></form>' +
+      '<div class="error" id="' + P + 'LoadError"></div></form>' +
     '</div>' +
-    '<div class="card" style="margin-top:14px"><h3>تسجيل دفعة جديدة لهذا العميل</h3>' +
-      '<form id="stmtPayForm"><div class="form-grid">' +
-        '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="number" id="stmtPayAmount" min="0" step="0.01" placeholder="مثال: 8000"></div>' +
-        '<div><label for="stmtPayDate">التاريخ</label><input type="date" id="stmtPayDate"></div>' +
-        '<div class="full"><label for="stmtPayNote">ملاحظة (دفعة / حسبة)</label><input id="stmtPayNote" placeholder="مثال: حسبة قبل الحمولة"></div>' +
+    '<div class="card" style="margin-top:14px"><h3>' + payTitle + '</h3>' +
+      '<form id="' + P + 'PayForm"><div class="form-grid">' +
+        '<div><label for="' + P + 'PayAmount">المبلغ (جنيه)</label><input type="number" id="' + P + 'PayAmount" min="0" step="0.01" placeholder="مثال: 8000"></div>' +
+        '<div><label for="' + P + 'PayDate">التاريخ</label><input type="date" id="' + P + 'PayDate"></div>' +
+        '<div class="full"><label for="' + P + 'PayNote">ملاحظة (دفعة / حسبة)</label><input id="' + P + 'PayNote" placeholder="' + payNotePh + '"></div>' +
       '</div>' +
+      (isSup ? '' : '<div class="proj-line" id="' + P + 'PayProjected"></div>') +
       '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الدفعة</button></div>' +
-      '<div class="error" id="stmtPayError"></div></form>' +
+      '<div class="error" id="' + P + 'PayError"></div></form>' +
     '</div>';
-  }
+  /* لوحة تقرير الطرف — شهرية + إجمالية + طباعة */
+  var repPanelHtml =
+    '<div class="card" id="' + P + 'ReportPanel" hidden style="margin-top:14px">' +
+      '<h3>تقرير — ' + esc(p.name) + '</h3>' +
+      '<label for="' + P + 'RepMonth">اختر الشهر</label>' +
+      '<input type="month" id="' + P + 'RepMonth" style="max-width:280px">' +
+      '<button class="btn btn-outline btn-sm" id="' + P + 'RepAllBtn" type="button" style="margin-right:8px">عرض كل الشهور</button>' +
+      '<div id="' + P + 'RepBody" style="margin-top:12px"></div>' +
+      '<button class="btn btn-gold btn-sm" id="' + P + 'RepPrint" type="button">طباعة</button>' +
+    '</div>';
   panel.innerHTML =
     '<div class="card">' +
     '<button type="button" class="back-link" data-back="' + type + '">← رجوع للقائمة</button>' +
@@ -649,10 +642,13 @@ function openStatement(type, id){
     '<div class="stats">' +
       '<div class="stat"><div class="lbl">' + (isSup ? 'إجمالي الحمولات' : 'إجمالي المبيعات') + '</div><div class="val">' + fmt(b.loads) + '</div><div class="sub">جنيه</div></div>' +
       '<div class="stat"><div class="lbl">' + (isSup ? 'إجمالي المدفوع' : 'إجمالي المستلم') + '</div><div class="val">' + fmt(b.pays) + '</div><div class="sub">جنيه</div></div>' +
-      '<div class="stat"><div class="lbl">المتبقي</div><div class="val ' + bl.cls + '">' + esc(bl.text) + '</div></div>' +
+      '<div class="stat"><div class="lbl">ليه</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">عليه</div><div class="val ' + (split.aleh > 0 ? 'pos' : 'muted') + '">' + fmt(split.aleh) + '</div><div class="sub">جنيه</div></div>' +
     '</div>' +
     '<a class="btn btn-green" id="stmtWa-' + type + '" href="' + waHref + '" target="_blank" rel="noopener">إرسال كشف الحساب على واتساب</a>' +
+    ' <button type="button" class="btn btn-outline" id="' + P + 'ReportBtn">إصدار تقرير</button>' +
     '</div>' +
+    repPanelHtml +
     ctrlHtml +
     '<div class="card"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr></thead><tbody>' + htmlRows + '</tbody></table></div></div>';
   panel.hidden = false;
@@ -661,116 +657,103 @@ function openStatement(type, id){
     panel.hidden = true;
     listView.hidden = false;
   });
-  if (isSup) {
-    /* (أ) تعديل بيانات العميل */
-    var stmtEditForm = panel.querySelector('#stmtEditForm');
-    panel.querySelector('#stmtEditBtn').addEventListener('click', function(){
-      stmtEditForm.hidden = !stmtEditForm.hidden;
+  /* (أ) تعديل بيانات الطرف */
+  var stmtEditForm = panel.querySelector('#' + P + 'EditForm');
+  panel.querySelector('#' + P + 'EditBtn').addEventListener('click', function(){
+    stmtEditForm.hidden = !stmtEditForm.hidden;
+  });
+  panel.querySelector('#' + P + 'EditCancel').addEventListener('click', function(){
+    stmtEditForm.hidden = true;
+  });
+  panel.querySelector('#' + P + 'EditSave').addEventListener('click', function(){
+    var nm = panel.querySelector('#' + P + 'EditName').value.trim();
+    var ph = panel.querySelector('#' + P + 'EditPhone').value.trim();
+    if (!nm) { showError('#' + P + 'EditError', 'اكتب اسم ' + who + '.'); return; }
+    if (!ph) { showError('#' + P + 'EditError', 'اكتب رقم تليفون ' + who + '.'); return; }
+    hideError('#' + P + 'EditError');
+    p.name = nm; p.phone = ph;
+    saveDB();
+    openStatement(type, id);
+    renderAll();
+  });
+  /* (ب) تسجيل حمولة جديدة لهذا الطرف */
+  panel.querySelector('#' + P + 'LoadDate').value = todayISO();
+  var updateStmtPreview = function(){
+    var total = calcTotal(panel.querySelector('#' + P + 'LoadTons').value, panel.querySelector('#' + P + 'LoadKg').value, panel.querySelector('#' + P + 'LoadPrice').value);
+    panel.querySelector('#' + P + 'LoadPreview').textContent = 'الإجمالي: ' + fmt(total) + ' جنيه  (' + qtyText(panel.querySelector('#' + P + 'LoadTons').value, panel.querySelector('#' + P + 'LoadKg').value) + ')';
+    var proj = balanceProjected(type, b.bal + total);
+    panel.querySelector('#' + P + 'LoadProjected').innerHTML = 'الرصيد بعد الحمولة دي: <span class="' + proj.cls + '">' + esc(proj.text) + '</span>';
+  };
+  [P + 'LoadTons', P + 'LoadKg', P + 'LoadPrice'].forEach(function(cid){
+    panel.querySelector('#' + cid).addEventListener('input', updateStmtPreview);
+  });
+  updateStmtPreview();
+  panel.querySelector('#' + P + 'LoadForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var tons = +panel.querySelector('#' + P + 'LoadTons').value;
+    var kg = +panel.querySelector('#' + P + 'LoadKg').value;
+    var price = +panel.querySelector('#' + P + 'LoadPrice').value;
+    var date = panel.querySelector('#' + P + 'LoadDate').value || todayISO();
+    if (!(tons >= 0)) { showError('#' + P + 'LoadError', 'كمية الطن لازم تكون صفر أو أكتر.'); return; }
+    if (!(kg >= 0 && kg <= 999)) { showError('#' + P + 'LoadError', 'الكيلو لازم يكون بين 0 و 999.'); return; }
+    if (!(tons > 0 || kg > 0)) { showError('#' + P + 'LoadError', 'اكتب الكمية بالطن أو بالكيلو.'); return; }
+    if (!(price > 0)) { showError('#' + P + 'LoadError', 'سعر الطن لازم يكون أكبر من صفر.'); return; }
+    hideError('#' + P + 'LoadError');
+    db.loads.push({
+      id: uid(), kind: loadKind, personId: id, personType: type,
+      date: date, tons: tons, kg: kg, pricePerTon: price,
+      total: calcTotal(tons, kg, price),
+      ticketNo: panel.querySelector('#' + P + 'LoadTicket').value.trim(), note: panel.querySelector('#' + P + 'LoadNote').value.trim()
     });
-    panel.querySelector('#stmtEditCancel').addEventListener('click', function(){
-      stmtEditForm.hidden = true;
-    });
-    panel.querySelector('#stmtEditSave').addEventListener('click', function(){
-      var nm = panel.querySelector('#stmtEditName').value.trim();
-      var ph = panel.querySelector('#stmtEditPhone').value.trim();
-      if (!nm) { showError('#stmtEditError', 'اكتب اسم العميل.'); return; }
-      if (!ph) { showError('#stmtEditError', 'اكتب رقم تليفون العميل.'); return; }
-      hideError('#stmtEditError');
-      p.name = nm; p.phone = ph;
-      saveDB();
-      openStatement(type, id);
-      renderAll();
-    });
-    /* (ب) تسجيل حمولة جديدة لهذا العميل — شراء منه */
-    panel.querySelector('#stmtLoadDate').value = todayISO();
-    var updateStmtPreview = function(){
-      var total = calcTotal(panel.querySelector('#stmtLoadTons').value, panel.querySelector('#stmtLoadKg').value, panel.querySelector('#stmtLoadPrice').value);
-      panel.querySelector('#stmtLoadPreview').textContent = 'الإجمالي: ' + fmt(total) + ' جنيه  (' + qtyText(panel.querySelector('#stmtLoadTons').value, panel.querySelector('#stmtLoadKg').value) + ')';
-    };
-    ['stmtLoadTons', 'stmtLoadKg', 'stmtLoadPrice'].forEach(function(cid){
-      panel.querySelector('#' + cid).addEventListener('input', updateStmtPreview);
-    });
-    panel.querySelector('#stmtLoadForm').addEventListener('submit', function(e){
-      e.preventDefault();
-      var tons = +panel.querySelector('#stmtLoadTons').value;
-      var kg = +panel.querySelector('#stmtLoadKg').value;
-      var price = +panel.querySelector('#stmtLoadPrice').value;
-      var date = panel.querySelector('#stmtLoadDate').value || todayISO();
-      if (!(tons >= 0)) { showError('#stmtLoadError', 'كمية الطن لازم تكون صفر أو أكتر.'); return; }
-      if (!(kg >= 0 && kg <= 999)) { showError('#stmtLoadError', 'الكيلو لازم يكون بين 0 و 999.'); return; }
-      if (!(tons > 0 || kg > 0)) { showError('#stmtLoadError', 'اكتب الكمية بالطن أو بالكيلو.'); return; }
-      if (!(price > 0)) { showError('#stmtLoadError', 'سعر الطن لازم يكون أكبر من صفر.'); return; }
-      hideError('#stmtLoadError');
-      db.loads.push({
-        id: uid(), kind: 'buy', personId: id, personType: 'supplier',
-        date: date, tons: tons, kg: kg, pricePerTon: price,
-        total: calcTotal(tons, kg, price),
-        ticketNo: panel.querySelector('#stmtLoadTicket').value.trim(), note: panel.querySelector('#stmtLoadNote').value.trim()
-      });
-      saveDB();
-      openStatement(type, id);
-      renderAll();
-    });
-    /* (ج) تسجيل دفعة جديدة لهذا العميل */
-    panel.querySelector('#stmtPayDate').value = todayISO();
-    panel.querySelector('#stmtPayForm').addEventListener('submit', function(e){
-      e.preventDefault();
-      var amount = +panel.querySelector('#stmtPayAmount').value;
-      var date = panel.querySelector('#stmtPayDate').value || todayISO();
-      if (!(amount > 0)) { showError('#stmtPayError', 'المبلغ لازم يكون أكبر من صفر.'); return; }
-      hideError('#stmtPayError');
-      db.payments.push({
-        id: uid(), personId: id, personType: 'supplier',
-        date: date, amount: amount, note: panel.querySelector('#stmtPayNote').value.trim()
-      });
-      saveDB();
-      openStatement(type, id);
-      renderAll();
-    });
+    saveDB();
+    openStatement(type, id);
+    renderAll();
+  });
+  /* (ج) تسجيل دفعة جديدة لهذا الطرف */
+  panel.querySelector('#' + P + 'PayDate').value = todayISO();
+  var updateStmtPayProjected = function(){
+    if (isSup) return;
+    var amount = +panel.querySelector('#' + P + 'PayAmount').value || 0;
+    var proj = balanceProjected(type, b.bal - amount);
+    panel.querySelector('#' + P + 'PayProjected').innerHTML = 'الرصيد بعد الدفعة دي: <span class="' + proj.cls + '">' + esc(proj.text) + '</span>';
+  };
+  if (!isSup) {
+    panel.querySelector('#' + P + 'PayAmount').addEventListener('input', updateStmtPayProjected);
+    updateStmtPayProjected();
   }
+  panel.querySelector('#' + P + 'PayForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var amount = +panel.querySelector('#' + P + 'PayAmount').value;
+    var date = panel.querySelector('#' + P + 'PayDate').value || todayISO();
+    if (!(amount > 0)) { showError('#' + P + 'PayError', 'المبلغ لازم يكون أكبر من صفر.'); return; }
+    hideError('#' + P + 'PayError');
+    db.payments.push({
+      id: uid(), personId: id, personType: type,
+      date: date, amount: amount, note: panel.querySelector('#' + P + 'PayNote').value.trim()
+    });
+    saveDB();
+    openStatement(type, id);
+    renderAll();
+  });
+  /* (د) تقرير الطرف */
+  panel.querySelector('#' + P + 'RepMonth').value = todayISO().slice(0, 7);
+  renderPersonReport(type, id, panel, P);
+  panel.querySelector('#' + P + 'ReportBtn').addEventListener('click', function(){
+    var rp = panel.querySelector('#' + P + 'ReportPanel');
+    rp.hidden = !rp.hidden;
+    if (!rp.hidden) renderPersonReport(type, id, panel, P);
+  });
+  panel.querySelector('#' + P + 'RepMonth').addEventListener('change', function(){
+    renderPersonReport(type, id, panel, P);
+  });
+  panel.querySelector('#' + P + 'RepAllBtn').addEventListener('click', function(){
+    panel.querySelector('#' + P + 'RepMonth').value = '';
+    renderPersonReport(type, id, panel, P);
+  });
+  panel.querySelector('#' + P + 'RepPrint').addEventListener('click', function(){
+    window.print();
+  });
 }
-
-/* ================= الحمولات ================= */
-function fillPersonSelect(selectEl, type){
-  var list = type === 'supplier' ? db.suppliers : db.factories;
-  selectEl.innerHTML = list.map(function(p){
-    return '<option value="' + p.id + '">' + esc(p.name) + '</option>';
-  }).join('');
-  if (!list.length) selectEl.innerHTML = '<option value="">— لا يوجد — أضف أولاً من تبويب ' + (type === 'supplier' ? 'العملاء' : 'المصانع') + ' —</option>';
-}
-function syncLoadPerson(){
-  var kind = $('#loadKind').value;
-  $('#loadPersonLabel').textContent = kind === 'buy' ? 'العميل' : 'المصنع';
-  fillPersonSelect($('#loadPerson'), kind === 'buy' ? 'supplier' : 'factory');
-  updateLoadPreview();
-}
-function updateLoadPreview(){
-  var total = calcTotal($('#loadTons').value, $('#loadKg').value, $('#loadPrice').value);
-  $('#loadTotalPreview').textContent = 'الإجمالي: ' + fmt(total) + ' جنيه  (' + qtyText($('#loadTons').value, $('#loadKg').value) + ')';
-}
-function renderLoads(){
-  var rows = db.loads.slice().sort(function(a, b){ return b.date < a.date ? -1 : b.date > a.date ? 1 : 0; });
-  if (!rows.length) { $('#loadsTableBody').innerHTML = '<tr><td colspan="7" class="muted">لا توجد حمولات بعد.</td></tr>'; return; }
-  $('#loadsTableBody').innerHTML = rows.map(function(l){
-    return '<tr><td class="num">' + esc(l.date) + '</td><td>' + esc(personName(l.personType, l.personId)) + '</td>' +
-      '<td>' + (l.kind === 'buy' ? '<span class="badge badge-buy">شراء</span>' : '<span class="badge badge-sell">بيع</span>') + '</td>' +
-      '<td>' + esc(qtyText(l.tons, l.kg)) + '</td><td class="num">' + fmt(l.pricePerTon) + '</td>' +
-      '<td class="num">' + fmt(l.total) + ' جنيه</td><td>' + esc(l.ticketNo || '—') + '</td></tr>';
-  }).join('');
-}
-
-/* ================= الدفعات ================= */
-function syncPayPerson(){ fillPersonSelect($('#payPerson'), $('#payPersonType').value); }
-function renderPayments(){
-  var rows = db.payments.slice().sort(function(a, b){ return b.date < a.date ? -1 : b.date > a.date ? 1 : 0; });
-  if (!rows.length) { $('#paymentsTableBody').innerHTML = '<tr><td colspan="5" class="muted">لا توجد دفعات بعد.</td></tr>'; return; }
-  $('#paymentsTableBody').innerHTML = rows.map(function(p){
-    return '<tr><td class="num">' + esc(p.date) + '</td><td>' + esc(personName(p.personType, p.personId)) + '</td>' +
-      '<td>' + (p.personType === 'supplier' ? 'دفعة لعميل' : 'دفعة مستلمة من مصنع') + '</td>' +
-      '<td class="num">' + fmt(p.amount) + ' جنيه</td><td>' + esc(p.note || '—') + '</td></tr>';
-  }).join('');
-}
-
 /* ================= المصروفات ================= */
 function renderExpenses(){
   var rows = db.expenses.slice().sort(function(a, b){ return b.date < a.date ? -1 : b.date > a.date ? 1 : 0; });
@@ -786,28 +769,41 @@ function renderExpenses(){
 
 /* ================= التقارير ================= */
 function monthStats(prefix){
-  var buy = 0, sell = 0, exp = 0;
+  var buy = 0, sell = 0, exp = 0, buyTons = 0, sellTons = 0, paid = 0, rec = 0;
   db.loads.forEach(function(l){
     if (prefix && l.date.slice(0, 7) !== prefix) return;
-    if (l.kind === 'buy') buy += l.total; else sell += l.total;
+    if (l.kind === 'buy') { buy += l.total; buyTons += loadQty(l); }
+    else { sell += l.total; sellTons += loadQty(l); }
+  });
+  db.payments.forEach(function(p){
+    if (prefix && p.date.slice(0, 7) !== prefix) return;
+    if (p.personType === 'supplier') paid += p.amount; else rec += p.amount;
   });
   db.expenses.forEach(function(e){
     if (prefix && e.date.slice(0, 7) !== prefix) return;
     exp += e.amount;
   });
-  return { buy: buy, sell: sell, exp: exp, profit: sell - buy - exp };
+  return { buy: buy, sell: sell, exp: exp, profit: sell - buy - exp, buyTons: buyTons, sellTons: sellTons, paid: paid, rec: rec };
 }
 function renderReports(){
   var m = $('#repMonth').value;
   $('#repMonthTitle').textContent = m ? ('تقرير شهر ' + m) : 'تقرير كل الشهور';
   var ms = monthStats(m || null);
   $('#repMonthBuy').textContent = fmt(ms.buy) + ' جنيه';
+  $('#repMonthBuyTons').textContent = fmtTons(ms.buyTons) + ' طن';
   $('#repMonthSell').textContent = fmt(ms.sell) + ' جنيه';
+  $('#repMonthSellTons').textContent = fmtTons(ms.sellTons) + ' طن';
+  $('#repMonthPaid').textContent = fmt(ms.paid) + ' جنيه';
+  $('#repMonthRec').textContent = fmt(ms.rec) + ' جنيه';
   $('#repMonthExp').textContent = fmt(ms.exp) + ' جنيه';
   var mp = $('#repMonthProfit'); mp.textContent = fmt(ms.profit) + ' جنيه'; mp.className = 'val ' + (ms.profit >= 0 ? 'pos' : 'neg');
   var as = monthStats(null);
   $('#repAllBuy').textContent = fmt(as.buy) + ' جنيه';
+  $('#repAllBuyTons').textContent = fmtTons(as.buyTons) + ' طن';
   $('#repAllSell').textContent = fmt(as.sell) + ' جنيه';
+  $('#repAllSellTons').textContent = fmtTons(as.sellTons) + ' طن';
+  $('#repAllPaid').textContent = fmt(as.paid) + ' جنيه';
+  $('#repAllRec').textContent = fmt(as.rec) + ' جنيه';
   $('#repAllExp').textContent = fmt(as.exp) + ' جنيه';
   var ap = $('#repAllProfit'); ap.textContent = fmt(as.profit) + ' جنيه'; ap.className = 'val ' + (as.profit >= 0 ? 'pos' : 'neg');
 
@@ -834,10 +830,6 @@ function renderAll(){
   renderDashboard();
   renderPeople('supplier');
   renderPeople('factory');
-  syncLoadPerson();
-  renderLoads();
-  syncPayPerson();
-  renderPayments();
   renderExpenses();
   renderReports();
 }
@@ -875,56 +867,6 @@ $('#factoryForm').addEventListener('submit', function(e){
   e.target.reset();
 });
 
-$('#loadKind').addEventListener('change', syncLoadPerson);
-['loadTons', 'loadKg', 'loadPrice'].forEach(function(id){
-  $('#' + id).addEventListener('input', updateLoadPreview);
-});
-$('#loadForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var kind = $('#loadKind').value;
-  var personId = $('#loadPerson').value;
-  var tons = +$('#loadTons').value;
-  var kg = +$('#loadKg').value;
-  var price = +$('#loadPrice').value;
-  var date = $('#loadDate').value || todayISO();
-  if (!personId) { showError('#loadError', 'اختار ' + (kind === 'buy' ? 'العميل' : 'المصنع') + ' أولاً.'); return; }
-  if (!(tons >= 0)) { showError('#loadError', 'كمية الطن لازم تكون صفر أو أكتر.'); return; }
-  if (!(kg >= 0 && kg <= 999)) { showError('#loadError', 'الكيلو لازم يكون بين 0 و 999.'); return; }
-  if (!(tons > 0 || kg > 0)) { showError('#loadError', 'اكتب الكمية بالطن أو بالكيلو.'); return; }
-  if (!(price > 0)) { showError('#loadError', 'سعر الطن لازم يكون أكبر من صفر.'); return; }
-  hideError('#loadError');
-  db.loads.push({
-    id: uid(), kind: kind,
-    personId: personId, personType: kind === 'buy' ? 'supplier' : 'factory',
-    date: date, tons: tons, kg: kg, pricePerTon: price,
-    total: calcTotal(tons, kg, price),
-    ticketNo: $('#loadTicket').value.trim(), note: $('#loadNote').value.trim()
-  });
-  saveDB(); renderAll();
-  e.target.reset();
-  $('#loadDate').value = todayISO();
-  $('#loadTons').value = ''; $('#loadKg').value = '';
-  updateLoadPreview();
-});
-
-$('#payPersonType').addEventListener('change', syncPayPerson);
-$('#payForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var personId = $('#payPerson').value;
-  var amount = +$('#payAmount').value;
-  var date = $('#payDate').value || todayISO();
-  if (!personId) { showError('#payError', 'اختار الطرف أولاً.'); return; }
-  if (!(amount > 0)) { showError('#payError', 'المبلغ لازم يكون أكبر من صفر.'); return; }
-  hideError('#payError');
-  db.payments.push({
-    id: uid(), personId: personId, personType: $('#payPersonType').value,
-    date: date, amount: amount, note: $('#payNote').value.trim()
-  });
-  saveDB(); renderAll();
-  e.target.reset();
-  $('#payDate').value = todayISO();
-});
-
 $('#expForm').addEventListener('submit', function(e){
   e.preventDefault();
   var amount = +$('#expAmount').value;
@@ -940,12 +882,18 @@ $('#expForm').addEventListener('submit', function(e){
   $('#expDate').value = todayISO();
 });
 
-/* البحث */
-$('#supplierSearch').addEventListener('input', function(){ renderPeople('supplier'); });
-$('#factorySearch').addEventListener('input', function(){ renderPeople('factory'); });
+/* البحث — صندوق واحد يفلتر المخازن والمصانع معاً */
+$('#peopleSearch').addEventListener('input', function(){ renderPeople('supplier'); renderPeople('factory'); });
 
 /* التقارير */
 $('#repMonth').addEventListener('change', renderReports);
+/* إصدار التقرير العام من لوحة التحكم */
+$('#genReportBtn').addEventListener('click', function(){
+  var p = $('#genReportPanel');
+  p.hidden = !p.hidden;
+  if (!p.hidden) renderReports();
+});
+$('#genRepPrint').addEventListener('click', function(){ window.print(); });
 $('#repAllBtn').addEventListener('click', function(){
   $('#repMonth').value = '';
   renderReports();
@@ -957,15 +905,15 @@ $('#resetDemoBtn').addEventListener('click', function(){
   localStorage.removeItem(DB_KEY);
   db = seedDB();
   saveDB();
-  $('#supStatement').hidden = true; $('#supListView').hidden = false;
-  $('#facStatement').hidden = true; $('#facListView').hidden = false;
+  $('#supStatement').hidden = true;
+  $('#facStatement').hidden = true;
+  $('#peopleListView').hidden = false;
+  $('#genReportPanel').hidden = true;
   renderAll();
 });
 
 /* ================= تشغيل ================= */
 loadDB();
-$('#loadDate').value = todayISO();
-$('#payDate').value = todayISO();
 $('#expDate').value = todayISO();
 $('#repMonth').value = todayISO().slice(0, 7);
 renderAll();

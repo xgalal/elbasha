@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<script>
+try { document.documentElement.setAttribute('data-theme', localStorage.getItem('elbasha-theme') || 'dark'); } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0e0e0e">
 <title>حسابات الباشا — شركة الباشا لتجارة الكرتون</title>
@@ -15,34 +18,57 @@
   --bg:#0e0e0e; --card:#1a1a1a; --card2:#222222; --gold:#C9A227;
   --gold-light:#F6D36E; --gold-deep:#B8860B; --ink:#F5F1E6; --muted:#9a9a9a;
   --green:#22C55E; --red:#EF4444; --line:#2e2a1c; --input:#111111;
+  --input-border:#3a3a3a; --table-line:#2a2a2a; --danger:#ff8a8a; --error-ink:#ff9a9a;
+  --btn-gold-light:#F6D36E; --btn-gold-deep:#B8860B;
+  --hbg:#111111; --hink:#F5F1E6; --hmuted:#b5b0a6; --hgold-light:#F6D36E; --hgold-deep:#B8860B;
 }
+html[data-theme="light"]{
+  --bg:#f6f3ec; --card:#ffffff; --card2:#faf7f0; --gold:#B8860B;
+  --gold-light:#8a6508; --gold-deep:#6d4f06; --ink:#1c1a17; --muted:#6b655a;
+  --green:#15803d; --red:#dc2626; --line:#e3dcc9; --input:#ffffff;
+  --input-border:#d8d0bd; --table-line:#e8e2d2; --danger:#dc2626; --error-ink:#b91c1c;
+}
+html[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
 html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",sans-serif;line-height:1.7}
 h1,h2,h3{font-family:"Changa",sans-serif;line-height:1.4;margin:0}
 a{color:var(--gold-light)}
 button{font-family:"Cairo",sans-serif;cursor:pointer}
-input,select,textarea{font-family:"Cairo",sans-serif;color:var(--ink);background:var(--input);border:1px solid #3a3a3a;border-radius:10px;padding:12px 14px;font-size:16px;width:100%;min-height:48px}
+input,select,textarea{font-family:"Cairo",sans-serif;color:var(--ink);background:var(--input);border:1px solid var(--input-border);border-radius:10px;padding:12px 14px;font-size:16px;width:100%;min-height:48px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 label{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
 .container{max-width:1060px;margin:0 auto;padding:0 14px 60px}
-header.site{display:flex;align-items:center;gap:14px;padding:18px 0 8px}
+header.site{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px;background:var(--hbg);border:1px solid #2e2a1c;border-radius:14px}
 header.site img{height:64px;width:auto;flex:none}
-header.site h1{font-size:30px;font-weight:800;background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
-header.site p{margin:0;color:var(--muted);font-size:15px}
+header.site h1{font-size:30px;font-weight:800;background:linear-gradient(180deg,var(--hgold-light),var(--hgold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+header.site p{margin:0;color:var(--hmuted);font-size:15px}
+.header-spacer{flex:1}
+.icon-btn{background:transparent;border:1.5px solid var(--gold);color:var(--hgold-light);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;min-height:44px;flex:none}
+.icon-btn:hover{border-color:var(--hgold-light)}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .banner{margin:14px 0;background:#C9A22722;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .banner p{margin:0;font-size:14px}
 .btn{display:inline-block;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
-.btn-gold{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));color:#111}
+.btn-gold{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111}
 .btn-outline{background:transparent;color:var(--gold-light);border:1.5px solid var(--gold)}
-.btn-danger{background:transparent;color:#ff8a8a;border:1.5px solid var(--red)}
+.btn-danger{background:transparent;color:var(--danger);border:1.5px solid var(--red)}
 .btn-green{background:var(--green);color:#06280f}
 .btn-sm{padding:8px 14px;min-height:40px;font-size:14px}
-nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none}
-nav.tabs::-webkit-scrollbar{display:none}
-nav.tabs button{flex:none;border:1.5px solid #3a3a3a;background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;min-height:46px}
-nav.tabs button.active{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));color:#111;border-color:transparent}
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:85vw;background:var(--card);border-left:1px solid var(--line);z-index:100;transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.35)}
+.drawer.open{transform:translateX(0)}
+.drawer-brand{display:flex;align-items:center;gap:12px;background:#0e0e0e;color:#F5F1E6;padding:16px 14px;border-bottom:1px solid #2e2a1c}
+.drawer-brand img{height:48px;width:auto;flex:none}
+.drawer-title{font-family:"Changa",sans-serif;font-size:22px;font-weight:800;background:linear-gradient(180deg,#F6D36E,#B8860B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.drawer-sub{color:#b5b0a6;font-size:13px}
+.drawer-close{background:transparent;border:1.5px solid #C9A227;color:#F6D36E;border-radius:10px;width:40px;height:40px;font-size:16px;flex:none}
+#drawerNav{display:flex;flex-direction:column;gap:8px;padding:16px 14px}
+.drawer-item{opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease,background .2s ease;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;text-align:right}
+.drawer.open .drawer-item{opacity:1;transform:none}
+.drawer-item.active{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111;border-color:transparent}
+.drawer-foot{margin-top:auto;padding:16px 14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 section.tab{display:none}
 section.tab.active{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
@@ -58,7 +84,7 @@ section.tab.active{display:block}
 .muted{color:var(--muted)}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:560px}
-th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #2a2a2a;font-size:15px;vertical-align:top}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--table-line);font-size:15px;vertical-align:top}
 th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-space:nowrap}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .person-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card2);cursor:pointer}
@@ -75,35 +101,31 @@ th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-
 .acct-summary .row .k{color:var(--muted)}
 .acct-summary .proj{border-top:1px dashed var(--gold);margin-top:8px;padding-top:8px;font-weight:700;font-size:16px}
 .proj-line{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:17px;font-weight:700;margin-top:10px}
-.error{color:#ff9a9a;background:#EF444422;border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
+.error{color:var(--error-ink);background:#EF444422;border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
 .error.show{display:block}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700}
 .badge-buy{background:#C9A22722;color:var(--gold-light);border:1px solid var(--gold)}
 .badge-sell{background:#22C55E22;color:var(--green);border:1px solid var(--green)}
-.back-link{background:none;border:none;color:var(--gold-light);font-size:15px;font-weight:700;padding:6px 0}
 footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0}
 </style>
 </head>
 <body>
 <div class="container">
   <header class="site">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
     <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون">
     <div>
       <h1>حسابات الباشا</h1>
       <p>شركة الباشا لتجارة الكرتون</p>
     </div>
+    <div class="header-spacer"></div>
+    <button class="icon-btn" id="themeToggle" type="button">☀️ نهاري</button>
   </header>
 
   <div class="banner" id="demoBanner">
     <p>نسخة تجريبية — البيانات على المتصفح فقط، والمزامنة بحساب جوجل في التحديث الجاي</p>
     <button class="btn btn-danger btn-sm" id="resetDemoBtn" type="button">مسح بيانات العرض والبدء من الصفر</button>
   </div>
-
-  <nav class="tabs" id="tabsNav">
-    <button type="button" data-tab="dashboard" class="active">لوحة التحكم</button>
-    <button type="button" data-tab="suppliers">العملاء</button>
-    <button type="button" data-tab="expenses">المصروفات</button>
-  </nav>
 
   <!-- ===== لوحة التحكم ===== -->
   <section class="tab active" id="tab-dashboard">
@@ -262,6 +284,24 @@ footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0
   </footer>
 </div>
 
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer" aria-label="القائمة">
+  <div class="drawer-brand">
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق">✕</button>
+    <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون">
+    <div>
+      <div class="drawer-title">حسابات الباشا</div>
+      <div class="drawer-sub">شركة الباشا لتجارة الكرتون</div>
+    </div>
+  </div>
+  <nav id="drawerNav">
+    <button type="button" class="drawer-item active" data-tab="dashboard">لوحة التحكم</button>
+    <button type="button" class="drawer-item" data-tab="suppliers">العملاء</button>
+    <button type="button" class="drawer-item" data-tab="expenses">المصروفات</button>
+  </nav>
+  <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
+</aside>
+
 <script>
 'use strict';
 /* ================= البيانات ================= */
@@ -401,16 +441,59 @@ function waBalanceLine(type, name, bal){
 var currentTab = 'dashboard';
 function showTab(name){
   currentTab = name;
-  document.querySelectorAll('#tabsNav button').forEach(function(b){
+  document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
     b.classList.toggle('active', b.dataset.tab === name);
   });
   document.querySelectorAll('section.tab').forEach(function(s){
     s.classList.toggle('active', s.id === 'tab-' + name);
   });
+  /* الرجوع لقسم العملاء يعيد دائماً لقائمة الأشخاص — يغلق أي كشف حساب مفتوح */
+  if (name === 'suppliers') {
+    var sv = document.getElementById('supStatement');
+    var fv = document.getElementById('facStatement');
+    var lv = document.getElementById('peopleListView');
+    if (sv) sv.hidden = true;
+    if (fv) fv.hidden = true;
+    if (lv) lv.hidden = false;
+  }
   renderAll();
 }
-document.querySelectorAll('#tabsNav button').forEach(function(b){
-  b.addEventListener('click', function(){ showTab(b.dataset.tab); });
+/* ================= القائمة الجانبية والوضع النهاري/الليلي ================= */
+var THEME_KEY = 'elbasha-theme';
+function applyTheme(){
+  var t = 'dark';
+  try { t = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+  if (t !== 'light') t = 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#f6f3ec' : '#0e0e0e');
+  var btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = t === 'dark' ? '☀️ نهاري' : '🌙 ليلي';
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  var next = cur === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme();
+}
+function openDrawer(){
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('show');
+  document.querySelectorAll('#drawerNav .drawer-item').forEach(function(it, i){
+    it.style.transitionDelay = (30 + i * 70) + 'ms';
+  });
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('show');
+}
+document.getElementById('menuBtn').addEventListener('click', openDrawer);
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
+  b.addEventListener('click', function(){ showTab(b.dataset.tab); closeDrawer(); });
 });
 
 /* ================= لوحة التحكم ================= */
@@ -636,7 +719,7 @@ function openStatement(type, id){
     '</div>';
   panel.innerHTML =
     '<div class="card">' +
-    '<button type="button" class="back-link" data-back="' + type + '">← رجوع للقائمة</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" data-back="' + type + '">← رجوع</button>' +
     '<h2>كشف حساب — ' + esc(p.name) + '</h2>' +
     '<p class="muted">تليفون: <span style="direction:ltr;unicode-bidi:isolate">' + esc(p.phone || '') + '</span></p>' +
     '<div class="stats">' +
@@ -914,6 +997,7 @@ $('#resetDemoBtn').addEventListener('click', function(){
 
 /* ================= تشغيل ================= */
 loadDB();
+applyTheme();
 $('#expDate').value = todayISO();
 $('#repMonth').value = todayISO().slice(0, 7);
 renderAll();

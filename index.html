@@ -221,8 +221,7 @@ section.tab.active{animation:viewIn .35s ease both}
   <section class="tab active" id="tab-dashboard">
     <div class="stats">
       <div class="stat"><div class="lbl">إجمالي المشتريات</div><div class="val" id="statBuyTons">—</div><div class="sub" id="statBuyMoney">—</div></div>
-      <div class="stat"><div class="lbl">المدفوع للعملاء</div><div class="val" id="statPaidSuppliers">—</div><div class="sub">جنيه</div></div>
-      <div class="stat"><div class="lbl">المصروفات</div><div class="val" id="statExpenses">—</div><div class="sub">جنيه</div></div>
+      <div class="stat"><div class="lbl">الفلوس اللي دفعتها للعملاء</div><div class="val" id="statPaidSuppliers">—</div><div class="sub">جنيه</div></div>
     </div>
     <div class="card">
       <h2>آخر العمليات</h2>
@@ -242,23 +241,21 @@ section.tab.active{animation:viewIn .35s ease both}
           <h3 id="repMonthTitle">تقرير الشهر</h3>
           <div class="stats">
             <div class="stat"><div class="lbl">المشتريات</div><div class="val" id="repMonthBuy">—</div><div class="sub" id="repMonthBuyTons">—</div></div>
-            <div class="stat"><div class="lbl">المدفوع للعملاء</div><div class="val" id="repMonthPaid">—</div><div class="sub">جنيه</div></div>
-            <div class="stat"><div class="lbl">المصروفات</div><div class="val" id="repMonthExp">—</div><div class="sub">جنيه</div></div>
+            <div class="stat"><div class="lbl">الفلوس اللي دفعتها للعملاء</div><div class="val" id="repMonthPaid">—</div><div class="sub">جنيه</div></div>
           </div>
         </div>
         <div class="card">
           <h3>الإجمالي العام (كل الشهور)</h3>
           <div class="stats">
             <div class="stat"><div class="lbl">المشتريات</div><div class="val" id="repAllBuy">—</div><div class="sub" id="repAllBuyTons">—</div></div>
-            <div class="stat"><div class="lbl">المدفوع للعملاء</div><div class="val" id="repAllPaid">—</div><div class="sub">جنيه</div></div>
-            <div class="stat"><div class="lbl">المصروفات</div><div class="val" id="repAllExp">—</div><div class="sub">جنيه</div></div>
+            <div class="stat"><div class="lbl">الفلوس اللي دفعتها للعملاء</div><div class="val" id="repAllPaid">—</div><div class="sub">جنيه</div></div>
           </div>
         </div>
         <div class="card">
           <h3>إجمالي كل عميل</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>العميل</th><th>الكمية (طن)</th><th>إجمالي المشتريات</th><th>المدفوع له</th><th>المتبقي</th></tr></thead>
+              <thead><tr><th>العميل</th><th>الكمية (طن)</th><th>إجمالي المشتريات</th><th>الفلوس اللي دفعتها له</th><th>المتبقي</th></tr></thead>
               <tbody id="repSuppliersBody"></tbody>
             </table>
           </div>
@@ -290,49 +287,6 @@ section.tab.active{animation:viewIn .35s ease both}
     </div>
     <div id="supStatement" hidden></div>
   </section>
-  <!-- ===== المصروفات ===== -->
-  <section class="tab" id="tab-expenses">
-    <div class="card">
-      <h2>تسجيل مصروف جديد</h2>
-      <form id="expForm">
-        <div class="form-grid">
-          <div>
-            <label for="expCategory">البند</label>
-            <select id="expCategory">
-              <option value="نقل">نقل</option>
-              <option value="عمال">عمال</option>
-              <option value="إيجار المخزن">إيجار المخزن</option>
-              <option value="أخرى">أخرى</option>
-            </select>
-          </div>
-          <div>
-            <label for="expAmount">المبلغ (جنيه)</label>
-            <input type="number" id="expAmount" min="0" step="0.01" placeholder="مثال: 1500">
-          </div>
-          <div>
-            <label for="expDate">التاريخ</label>
-            <input type="date" id="expDate">
-          </div>
-          <div>
-            <label for="expNote">ملاحظة (اختياري)</label>
-            <input id="expNote" placeholder="أي تفاصيل إضافية">
-          </div>
-        </div>
-        <div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ المصروف</button></div>
-        <div class="error" id="expError"></div>
-      </form>
-    </div>
-    <div class="card">
-      <h2>كل المصروفات</h2>
-      <p class="muted" id="expMonthTotal"></p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>التاريخ</th><th>البند</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
-          <tbody id="expensesTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
 
   <footer class="site">
     <div>برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
@@ -353,7 +307,6 @@ section.tab.active{animation:viewIn .35s ease both}
   <nav id="drawerNav">
     <button type="button" class="drawer-item active" data-tab="dashboard">لوحة التحكم</button>
     <button type="button" class="drawer-item" data-tab="clients">العملاء</button>
-    <button type="button" class="drawer-item" data-tab="expenses">المصروفات</button>
   </nav>
   <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
 </aside>
@@ -372,7 +325,7 @@ function todayISO(){
 }
 /* التطبيق يبدأ فارغًا تمامًا — لا بيانات تجريبية */
 function emptyDB(){
-  return { suppliers: [], loads: [], payments: [], expenses: [] };
+  return { suppliers: [], loads: [], payments: [] };
 }
 var db;
 function loadDB(){
@@ -415,7 +368,7 @@ function normPhone(phone){
   if (d.charAt(0) === '0') d = '20' + d.slice(1);
   return d;
 }
-/* الرصيد = مشتريات − مدفوعات له (من وجهة نظر العميل نفسه) */
+/* الرصيد = مشتريات − الفلوس اللي دفعتها له (من وجهة نظر العميل نفسه) */
 function balanceOf(id){
   var loadsTotal = 0, paysTotal = 0;
   db.loads.forEach(function(l){ if (l.personId === id) loadsTotal += l.total; });
@@ -449,7 +402,7 @@ function balanceHTML(id){
 /* سطر الرصيد النهائي الصريح في رسالة الواتساب — نفس اتجاه كشف الحساب على الشاشة */
 function waBalanceLine(name, bal){
   if (bal === 0) return 'الحساب متعادل';
-  return bal > 0 ? ('المتبقي لك لدينا: ' + fmt(bal) + ' جنيه') : ('المتبقي عليك لدينا: ' + fmt(-bal) + ' جنيه');
+  return bal > 0 ? ('المتبقي ليك عندنا: ' + fmt(bal) + ' جنيه') : ('المتبقي عليك لينا: ' + fmt(-bal) + ' جنيه');
 }
 
 </script>
@@ -554,11 +507,9 @@ function renderDashboard(){
   db.loads.forEach(function(l){ buyTons += loadQty(l); buyMoney += l.total; });
   var paidSup = 0;
   db.payments.forEach(function(p){ paidSup += p.amount; });
-  var exp = db.expenses.reduce(function(a, e){ return a + e.amount; }, 0);
   $('#statBuyTons').textContent = fmtTons(buyTons) + ' طن';
   $('#statBuyMoney').textContent = fmt(buyMoney) + ' جنيه';
   $('#statPaidSuppliers').textContent = fmt(paidSup);
-  $('#statExpenses').textContent = fmt(exp);
 
   var ops = [];
   db.loads.forEach(function(l, i){ ops.push({ date: l.date, i: i, kind: 'load', data: l }); });
@@ -573,7 +524,7 @@ function renderDashboard(){
       html += '<tr><td class="num" data-label="التاريخ">' + esc(l.date) + '</td><td data-label="العملية"><span class="badge badge-buy">شراء</span> ' + esc(qtyText(l.tons, l.kg)) + '</td><td data-label="الطرف">' + esc(personName(l.personId)) + '</td><td class="num" data-label="المبلغ">' + fmt(l.total) + ' جنيه</td></tr>';
     } else {
       var p = o.data;
-      html += '<tr><td class="num" data-label="التاريخ">' + esc(p.date) + '</td><td data-label="العملية">دفعة لعميل</td><td data-label="الطرف">' + esc(personName(p.personId)) + '</td><td class="num" data-label="المبلغ">' + fmt(p.amount) + ' جنيه</td></tr>';
+      html += '<tr><td class="num" data-label="التاريخ">' + esc(p.date) + '</td><td data-label="العملية">فلوس دفعتها لعميل</td><td data-label="الطرف">' + esc(personName(p.personId)) + '</td><td class="num" data-label="المبلغ">' + fmt(p.amount) + ' جنيه</td></tr>';
     }
   });
   html += '</tbody></table></div>';
@@ -686,12 +637,12 @@ function renderPersonReport(id, panel){
     '<h3>' + title + '</h3>' +
     '<div class="stats">' +
       '<div class="stat"><div class="lbl">الحمولات ' + perLabel + '</div><div class="val">' + fmt(ms.tot) + ' جنيه</div><div class="sub">' + fmtTons(ms.tons) + ' طن</div></div>' +
-      '<div class="stat"><div class="lbl">الدفعات ' + perLabel + '</div><div class="val">' + fmt(ms.pays) + ' جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">الفلوس اللي دفعتها في ' + perLabel + '</div><div class="val">' + fmt(ms.pays) + ' جنيه</div></div>' +
     '</div>' +
     '<h3>الإجمالي العام</h3>' +
     '<div class="stats">' +
       '<div class="stat"><div class="lbl">إجمالي الحمولات</div><div class="val">' + fmt(all.tot) + ' جنيه</div><div class="sub">' + fmtTons(all.tons) + ' طن</div></div>' +
-      '<div class="stat"><div class="lbl">إجمالي الدفعات</div><div class="val">' + fmt(all.pays) + ' جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">إجمالي الفلوس اللي دفعتها</div><div class="val">' + fmt(all.pays) + ' جنيه</div></div>' +
       '<div class="stat"><div class="lbl">له</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
       '<div class="stat"><div class="lbl">عليه</div><div class="val ' + (split.aleh > 0 ? 'pos' : 'muted') + '">' + fmt(split.aleh) + '</div><div class="sub">جنيه</div></div>' +
     '</div>';
@@ -702,7 +653,7 @@ function openStatement(id){
   var p = db.suppliers.find(function(x){ return x.id === id; });
   if (!p) return;
   var b = balanceOf(id);
-  /* دمج الحمولات والدفعات مرتبة زمنياً مع رصيد جارٍ بعد كل صف */
+  /* دمج الحمولات والفلوس اللي دفعتها مرتبة زمنياً مع رصيد جارٍ بعد كل صف */
   var rows = [];
   db.loads.forEach(function(l, i){
     if (l.personId === id) rows.push({ date: l.date, i: i, kind: 'load', data: l });
@@ -720,7 +671,7 @@ function openStatement(id){
       amt = l.total; running += amt;
     } else {
       var pm = r.data;
-      desc = 'دفعة' + (pm.note ? ' — ' + esc(pm.note) : '');
+      desc = 'فلوس دفعتها' + (pm.note ? ' — ' + esc(pm.note) : '');
       amt = -pm.amount; running += amt;
     }
     var rl = balanceLabel(running);
@@ -736,18 +687,18 @@ function openStatement(id){
       waLines.push(r.date + ': حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه' + (l.ticketNo ? ' — بطاقة ' + l.ticketNo : ''));
     } else {
       var pm = r.data;
-      waLines.push(r.date + ': دفعة له ' + fmt(pm.amount) + ' جنيه' + (pm.note ? ' — ' + pm.note : ''));
+      waLines.push(r.date + ': فلوس دفعتها له ' + fmt(pm.amount) + ' جنيه' + (pm.note ? ' — ' + pm.note : ''));
     }
   });
   waLines.push('—————————————');
   waLines.push('إجمالي الحمولات: ' + fmt(b.loads) + ' جنيه');
-  waLines.push('إجمالي المدفوع: ' + fmt(b.pays) + ' جنيه');
+  waLines.push('إجمالي الفلوس اللي دفعتها: ' + fmt(b.pays) + ' جنيه');
   waLines.push(waBalanceLine(p.name, b.bal));
   var waText = waLines.join('\n');
   var waHref = 'https://wa.me/' + normPhone(p.phone) + '?text=' + encodeURIComponent(waText);
   var panel = $('#supStatement');
   var listView = $('#peopleListView');
-  /* لوحة تحكم العميل — تعديل البيانات + تسجيل حمولة + تسجيل دفعة */
+  /* لوحة تحكم العميل — تعديل البيانات + تسجيل حمولة + تسجيل فلوس دفعتها */
   var ctrlHtml =
     '<div id="stmtEditForm" hidden style="margin-top:14px">' +
       '<div class="card"><h3>تعديل بيانات العميل</h3>' +
@@ -778,13 +729,13 @@ function openStatement(id){
       '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الحمولة</button></div>' +
       '<div class="error" id="stmtLoadError"></div></form>' +
     '</div>' +
-    '<div class="card" style="margin-top:14px"><h3>تسجيل دفعة جديدة لهذا العميل</h3>' +
+    '<div class="card" style="margin-top:14px"><h3>تسجيل فلوس دفعتها للعميل</h3>' +
       '<form id="stmtPayForm"><div class="form-grid">' +
         '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="number" id="stmtPayAmount" min="0" step="0.01" placeholder="مثال: 8000"></div>' +
         '<div><label for="stmtPayDate">التاريخ</label><input type="date" id="stmtPayDate"></div>' +
-        '<div class="full"><label for="stmtPayNote">ملاحظة (دفعة / تسوية)</label><input id="stmtPayNote" placeholder="مثال: تسوية قبل الحمولة"></div>' +
+        '<div class="full"><label for="stmtPayNote">ملاحظة (حسبة)</label><input id="stmtPayNote" placeholder="مثال: حسبة قبل الحمولة"></div>' +
       '</div>' +
-      '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الدفعة</button></div>' +
+      '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ</button></div>' +
       '<div class="error" id="stmtPayError"></div></form>' +
     '</div>';
   /* لوحة تقرير العميل — شهرية + إجمالية + طباعة */
@@ -813,7 +764,7 @@ function openStatement(id){
     '<div class="card"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr></thead><tbody>' + htmlRows + '</tbody></table></div></div>' +
     '<div class="card" style="margin-top:14px;border:1.5px solid var(--red)">' +
       '<h3 style="color:var(--danger)">حذف العميل نهائياً</h3>' +
-      '<p class="muted">سيتم حذف العميل مع كل حمولاته ودفعاته، ولا يمكن التراجع عن هذا الإجراء.</p>' +
+      '<p class="muted">سيتم حذف العميل مع كل حمولاته والفلوس اللي اتدفعت له، ولا يمكن التراجع عن هذا الإجراء.</p>' +
       '<button type="button" class="btn btn-danger" id="stmtDeleteBtn">حذف العميل</button>' +
     '</div>';
   panel.hidden = false;
@@ -868,7 +819,7 @@ function openStatement(id){
     if (!(kg >= 0 && kg <= 999)) { showError('#stmtLoadError', 'يجب أن تكون الكمية بالكيلو بين 0 و 999.'); return; }
     if (!(tons > 0 || kg > 0)) { showError('#stmtLoadError', 'أدخل الكمية بالطن أو بالكيلو.'); return; }
     if (!(price > 0)) { showError('#stmtLoadError', 'يجب أن يكون سعر الطن أكبر من صفر.'); return; }
-    if (!(paid >= 0)) { showError('#stmtLoadError', 'يجب أن يكون المبلغ المدفوع صفرًا أو أكثر.'); return; }
+    if (!(paid >= 0)) { showError('#stmtLoadError', 'يجب أن يكون المبلغ اللي دفعته صفرًا أو أكثر.'); return; }
     hideError('#stmtLoadError');
     db.loads.push({
       id: uid(), personId: id,
@@ -879,14 +830,14 @@ function openStatement(id){
     if (paid > 0) {
       db.payments.push({
         id: uid(), personId: id,
-        date: date, amount: paid, note: note || 'دفعة من حق الحمولة'
+        date: date, amount: paid, note: note || 'فلوس من حق الحمولة'
       });
     }
     saveDB();
     openStatement(id);
     renderAll();
   });
-  /* (ج) تسجيل دفعة جديدة لهذا العميل */
+  /* (ج) تسجيل فلوس دفعتها للعميل */
   panel.querySelector('#stmtPayDate').value = todayISO();
   panel.querySelector('#stmtPayForm').addEventListener('submit', function(e){
     e.preventDefault();
@@ -930,15 +881,15 @@ function openStatement(id){
   panel.querySelector('#stmtRepPrint').addEventListener('click', function(){
     window.print();
   });
-  /* (هـ) حذف العميل نهائياً مع كل حمولاته ودفعاته */
+  /* (هـ) حذف العميل نهائياً مع كل حمولاته والفلوس اللي اتدفعت له */
   panel.querySelector('#stmtDeleteBtn').addEventListener('click', function(){
     var nLoads = db.loads.filter(function(l){ return l.personId === id; }).length;
     var nPays = db.payments.filter(function(pm){ return pm.personId === id; }).length;
     var msg;
     if (nLoads === 0 && nPays === 0) {
-      msg = 'سيتم حذف ' + p.name + ' نهائياً. ليس لديه أي حمولات أو دفعات. هل أنت متأكد؟';
+      msg = 'سيتم حذف ' + p.name + ' نهائياً. ليس لديه أي حمولات أو فلوس اتدفعت. هل أنت متأكد؟';
     } else {
-      msg = 'سيتم حذف ' + p.name + ' نهائياً مع ' + nLoads + ' حمولة و ' + nPays + ' دفعة. هل أنت متأكد؟';
+      msg = 'سيتم حذف ' + p.name + ' نهائياً مع ' + nLoads + ' حمولة و ' + nPays + ' مرة دفعت فيها فلوس. هل أنت متأكد؟';
     }
     if (!confirm(msg)) return;
     db.suppliers = db.suppliers.filter(function(x){ return x.id !== id; });
@@ -951,22 +902,10 @@ function openStatement(id){
   });
 }
 
-/* ================= المصروفات ================= */
-function renderExpenses(){
-  var rows = db.expenses.slice().sort(function(a, b){ return b.date < a.date ? -1 : b.date > a.date ? 1 : 0; });
-  var thisMonth = todayISO().slice(0, 7);
-  var monthTotal = db.expenses.filter(function(e){ return e.date.slice(0, 7) === thisMonth; }).reduce(function(a, e){ return a + e.amount; }, 0);
-  var allTotal = db.expenses.reduce(function(a, e){ return a + e.amount; }, 0);
-  $('#expMonthTotal').textContent = 'إجمالي مصروفات هذا الشهر: ' + fmt(monthTotal) + ' جنيه — الإجمالي العام: ' + fmt(allTotal) + ' جنيه';
-  if (!rows.length) { $('#expensesTableBody').innerHTML = '<tr><td colspan="4" class="muted" data-label="">لا توجد مصروفات بعد.</td></tr>'; return; }
-  $('#expensesTableBody').innerHTML = rows.map(function(e){
-    return '<tr><td class="num" data-label="التاريخ">' + esc(e.date) + '</td><td data-label="البند">' + esc(e.category) + '</td><td class="num" data-label="المبلغ">' + fmt(e.amount) + ' جنيه</td><td data-label="ملاحظة">' + esc(e.note || '—') + '</td></tr>';
-  }).join('');
-}
 
 /* ================= التقارير ================= */
 function monthStats(prefix){
-  var buy = 0, exp = 0, buyTons = 0, paid = 0;
+  var buy = 0, buyTons = 0, paid = 0;
   db.loads.forEach(function(l){
     if (prefix && l.date.slice(0, 7) !== prefix) return;
     buy += l.total; buyTons += loadQty(l);
@@ -975,16 +914,12 @@ function monthStats(prefix){
     if (prefix && p.date.slice(0, 7) !== prefix) return;
     paid += p.amount;
   });
-  db.expenses.forEach(function(e){
-    if (prefix && e.date.slice(0, 7) !== prefix) return;
-    exp += e.amount;
-  });
-  return { buy: buy, exp: exp, buyTons: buyTons, paid: paid };
+  return { buy: buy, buyTons: buyTons, paid: paid };
 }
 
 /* إحصائيات عامة في نطاق تاريخ (للتقرير الأسبوعي) */
 function statsRange(from, to){
-  var buy = 0, exp = 0, buyTons = 0, paid = 0;
+  var buy = 0, buyTons = 0, paid = 0;
   db.loads.forEach(function(l){
     if (l.date < from || l.date > to) return;
     buy += l.total; buyTons += loadQty(l);
@@ -993,11 +928,7 @@ function statsRange(from, to){
     if (p.date < from || p.date > to) return;
     paid += p.amount;
   });
-  db.expenses.forEach(function(e){
-    if (e.date < from || e.date > to) return;
-    exp += e.amount;
-  });
-  return { buy: buy, exp: exp, buyTons: buyTons, paid: paid };
+  return { buy: buy, buyTons: buyTons, paid: paid };
 }
 
 function renderReports(){
@@ -1019,12 +950,10 @@ function renderReports(){
   $('#repMonthBuy').textContent = fmt(ms.buy) + ' جنيه';
   $('#repMonthBuyTons').textContent = fmtTons(ms.buyTons) + ' طن';
   $('#repMonthPaid').textContent = fmt(ms.paid) + ' جنيه';
-  $('#repMonthExp').textContent = fmt(ms.exp) + ' جنيه';
   var as = monthStats(null);
   $('#repAllBuy').textContent = fmt(as.buy) + ' جنيه';
   $('#repAllBuyTons').textContent = fmtTons(as.buyTons) + ' طن';
   $('#repAllPaid').textContent = fmt(as.paid) + ' جنيه';
-  $('#repAllExp').textContent = fmt(as.exp) + ' جنيه';
 
   var inPeriod = function(d){
     if (period === 'week') {
@@ -1039,7 +968,7 @@ function renderReports(){
     db.payments.forEach(function(p){ if (p.personId === s.id && inPeriod(p.date)) paid += p.amount; });
     var b = balanceOf(s.id);
     var bl = balanceLabel(b.bal);
-    return '<tr><td data-label="العميل">' + esc(s.name) + '</td><td class="num" data-label="الكمية (طن)">' + fmtTons(tons) + '</td><td class="num" data-label="إجمالي المشتريات">' + fmt(tot) + ' جنيه</td><td class="num" data-label="المدفوع له">' + fmt(paid) + ' جنيه</td><td data-label="المتبقي"><span class="' + bl.cls + '">' + esc(bl.text) + '</span></td></tr>';
+    return '<tr><td data-label="العميل">' + esc(s.name) + '</td><td class="num" data-label="الكمية (طن)">' + fmtTons(tons) + '</td><td class="num" data-label="إجمالي المشتريات">' + fmt(tot) + ' جنيه</td><td class="num" data-label="الفلوس اللي دفعتها له">' + fmt(paid) + ' جنيه</td><td data-label="المتبقي"><span class="' + bl.cls + '">' + esc(bl.text) + '</span></td></tr>';
   }).join('') || '<tr><td colspan="5" class="muted" data-label="">لا يوجد عملاء.</td></tr>';
 }
 
@@ -1048,7 +977,6 @@ function renderReports(){
 function renderAll(){
   renderDashboard();
   renderPeople();
-  renderExpenses();
   renderReports();
 }
 </script>
@@ -1072,20 +1000,6 @@ $('#supplierForm').addEventListener('submit', function(e){
   db.suppliers.push({ id: uid(), name: name, phone: phone });
   saveDB(); renderAll();
   e.target.reset();
-});
-$('#expForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var amount = +$('#expAmount').value;
-  var date = $('#expDate').value || todayISO();
-  if (!(amount > 0)) { showError('#expError', 'يجب أن يكون المبلغ أكبر من صفر.'); return; }
-  hideError('#expError');
-  db.expenses.push({
-    id: uid(), date: date, category: $('#expCategory').value,
-    amount: amount, note: $('#expNote').value.trim()
-  });
-  saveDB(); renderAll();
-  e.target.reset();
-  $('#expDate').value = todayISO();
 });
 
 /* البحث — يفلتر العملاء بالاسم أو رقم الهاتف */
@@ -1127,7 +1041,6 @@ $('#wipeDataBtn').addEventListener('click', function(){
 /* ================= تشغيل ================= */
 loadDB();
 applyTheme();
-$('#expDate').value = todayISO();
 $('#repMonth').value = todayISO().slice(0, 7);
 renderAll();
 

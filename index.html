@@ -21,6 +21,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
   --input-border:#3a3a3a; --table-line:#2a2a2a; --danger:#ff8a8a; --error-ink:#ff9a9a;
   --btn-gold-light:#F6D36E; --btn-gold-deep:#B8860B;
   --hbg:#111111; --hink:#F5F1E6; --hmuted:#b5b0a6; --hgold-light:#F6D36E; --hgold-deep:#B8860B;
+  --spring:cubic-bezier(.3, 1.45, .5, 1);
 }
 html[data-theme="light"]{
   --bg:#f6f3ec; --card:#ffffff; --card2:#faf7f0; --gold:#B8860B;
@@ -39,13 +40,22 @@ input,select,textarea{font-family:"Cairo",sans-serif;color:var(--ink);background
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 label{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
 .container{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:14px 14px 60px}
-header.site{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--hbg);border:1px solid #2e2a1c;border-radius:14px}
+header.site{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--hbg);border:1px solid #2e2a1c;border-radius:14px;transition:transform .3s ease}
+header.site.header-hidden{transform:translateY(-100%)}
 header.site img{height:64px;width:auto;flex:none}
 header.site h1{font-size:30px;font-weight:800;background:linear-gradient(180deg,var(--hgold-light),var(--hgold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 header.site p{margin:0;color:var(--hmuted);font-size:15px}
 .header-spacer{flex:1}
 .icon-btn{background:transparent;border:1.5px solid var(--gold);color:var(--hgold-light);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;min-height:44px;flex:none}
 .icon-btn:hover{border-color:var(--hgold-light)}
+/* زر تبديل الوضع — أسلوب ألواني: أيقونتا قمر/شمس مع حركة دوران عند التبديل */
+.theme-toggle{width:44px;height:44px;min-height:44px;padding:0}
+.theme-toggle svg{width:22px;height:22px}
+.theme-toggle .sun{display:none}
+html[data-theme="light"] .theme-toggle .sun{display:block}
+html[data-theme="light"] .theme-toggle .moon{display:none}
+.theme-toggle.pop svg{animation:themePop .5s var(--spring)}
+@keyframes themePop{0%{transform:rotate(-120deg) scale(.4)}60%{transform:rotate(10deg) scale(1.15)}100%{transform:rotate(0) scale(1)}}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .banner{margin:14px 0;background:#C9A22722;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .banner p{margin:0;font-size:14px}
@@ -65,8 +75,11 @@ header.site p{margin:0;color:var(--hmuted);font-size:15px}
 .drawer-sub{color:#b5b0a6;font-size:13px}
 .drawer-close{background:transparent;border:1.5px solid #C9A227;color:#F6D36E;border-radius:10px;width:44px;height:44px;font-size:16px;flex:none}
 #drawerNav{display:flex;flex-direction:column;gap:8px;padding:16px 14px}
-.drawer-item{opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease,background .2s ease;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;text-align:right}
-.drawer.open .drawer-item{opacity:1;transform:none}
+.drawer-item{opacity:0;transform:translateX(28px);transition:opacity .35s ease,transform .35s var(--spring),background .2s ease;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;text-align:right}
+.drawer.open .drawer-item{opacity:1;transform:translateX(0)}
+/* دخول متدرج لعناصر القائمة — أسلوب ألواني: كل عنصر ينزلق من الجانب بعد سابقه */
+.drawer-brand,.drawer-foot{opacity:0;transform:translateX(28px);transition:opacity .35s ease,transform .35s var(--spring)}
+.drawer.open .drawer-brand,.drawer.open .drawer-foot{opacity:1;transform:translateX(0)}
 .drawer-item.active{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111;border-color:transparent}
 .drawer-foot{margin-top:auto;padding:16px 14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 section.tab{display:none}
@@ -121,7 +134,6 @@ th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-
   .table-wrap td.num{white-space:normal}
 }
 .total-preview{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:18px;font-weight:700;margin-top:12px}
-.proj-line{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:17px;font-weight:700;margin-top:10px}
 .error{color:var(--error-ink);background:#EF444422;border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
 .error.show{display:block}
 .badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;margin-inline-end:8px}
@@ -130,6 +142,12 @@ html[data-theme="light"] .badge-buy{background:#f7e8b0;color:#6d4f06;border-colo
 footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0}
 html[data-theme="light"] footer.site{color:#4a4436}
 html[data-theme="light"] .drawer-foot{color:#4a4436}
+/* زر قلم التعديل بجانب اسم العميل + مجموعة الكمية (طن/كيلو) */
+.edit-name-btn{appearance:none;background:transparent;border:1.5px solid var(--gold);color:var(--gold-light);border-radius:50%;width:36px;height:36px;min-height:36px;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-inline-start:8px;cursor:pointer}
+.edit-name-btn:hover{border-color:var(--gold-light)}
+.qty-group{display:flex;gap:10px}
+.qty-field{flex:1;min-width:0}
+.qty-field>span{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
 
 /* ===== خلفيات مزخرفة + حركات (مستوحاة من مفاهيم UI Moments — تنفيذ أصلي) ===== */
 .bg-shapes{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(640px 420px at 88% -6%,rgba(201,162,39,.16),rgba(201,162,39,0) 62%),radial-gradient(520px 520px at -8% 102%,rgba(201,162,39,.12),rgba(201,162,39,0) 62%),repeating-linear-gradient(45deg,rgba(201,162,39,.035) 0 2px,rgba(201,162,39,0) 2px 26px);background-attachment:fixed;transition:opacity .45s ease}
@@ -153,7 +171,6 @@ section.tab.active{animation:viewIn .35s ease both}
 .btn:active{transform:scale(.97)}
 .person-row{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .45s ease}
 .person-row:hover{transform:translateY(-1px)}
-.drawer-item:hover{transform:translateY(-1px)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;background:#111;color:#F5F1E6;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;z-index:200;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -170,7 +187,10 @@ section.tab.active{animation:viewIn .35s ease both}
       <p>شركة الباشا لتجارة الكرتون</p>
     </div>
     <div class="header-spacer"></div>
-    <button class="icon-btn" id="themeToggle" type="button" title="تبديل الوضع النهاري / الليلي">☀️</button>
+    <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="تبديل الوضع النهاري / الليلي" aria-label="تبديل الوضع النهاري / الليلي">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
   </header>
 
   <div class="banner" id="demoBanner">
@@ -193,9 +213,12 @@ section.tab.active{animation:viewIn .35s ease both}
       <button class="btn btn-outline" id="genReportBtn" type="button">إصدار تقرير عام</button>
       <div id="genReportPanel" hidden style="margin-top:14px">
         <h2>التقرير العام</h2>
-        <label for="repMonth">اختر الشهر</label>
-        <input type="month" id="repMonth" class="month-input">
-        <button class="btn btn-outline btn-sm" id="repAllBtn" type="button" style="margin-right:8px">عرض كل الشهور</button>
+        <div class="form-grid">
+          <div><label for="repPeriod">الفترة</label><select id="repPeriod"><option value="month">شهري</option><option value="week">أسبوعي</option></select></div>
+          <div id="repMonthWrap"><label for="repMonth">اختر الشهر</label><input type="month" id="repMonth" class="month-input"></div>
+          <div id="repWeekWrap" hidden><label for="repWeek">اختر الأسبوع</label><input type="week" id="repWeek" class="month-input"></div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="repAllBtn" type="button">عرض الكل</button>
         <div class="card">
           <h3 id="repMonthTitle">تقرير الشهر</h3>
           <div class="stats">
@@ -395,14 +418,6 @@ function balanceSplit(bal){
 }
 
 /* صيغة «المتبقي له/عليه» للرصيد المتوقع بعد عملية */
-/* صيغة «المتبقي له/عليه» للرصيد المتوقع بعد عملية */
-function balanceProjected(bal){
-  var s = balanceSplit(bal);
-  if (s.leh > 0) return { text: 'المتبقي له: ' + fmt(s.leh) + ' جنيه', cls: 'neg' };
-  if (s.aleh > 0) return { text: 'المتبقي عليه: ' + fmt(s.aleh) + ' جنيه', cls: 'pos' };
-  return { text: 'متعادل', cls: 'muted' };
-}
-
 function balanceHTML(id){
   var b = balanceOf(id);
   var l = balanceLabel(b.bal);
@@ -450,8 +465,6 @@ function applyTheme(){
   document.documentElement.setAttribute('data-theme', t);
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', t === 'light' ? '#f6f3ec' : '#0e0e0e');
-  var btn = document.getElementById('themeToggle');
-  if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
 }
 function toggleTheme(){
   var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -459,6 +472,8 @@ function toggleTheme(){
   document.documentElement.classList.add('theme-fading');
   try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   applyTheme();
+  var btn = document.getElementById('themeToggle');
+  if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
   setTimeout(function(){ document.documentElement.classList.remove('theme-fading'); }, 260);
 }
 function showToast(msg){
@@ -472,8 +487,14 @@ function showToast(msg){
 function openDrawer(){
   document.getElementById('drawer').classList.add('open');
   document.getElementById('drawerOverlay').classList.add('show');
-  document.querySelectorAll('#drawerNav .drawer-item').forEach(function(it, i){
-    it.style.transitionDelay = (30 + i * 70) + 'ms';
+  document.querySelector('header.site').classList.remove('header-hidden');
+  lastScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  /* دخول متدرج لكل عناصر القائمة بالترتيب: الشعار، ثم الأقسام، ثم التذييل */
+  var seq = [document.querySelector('.drawer-brand')]
+    .concat(Array.prototype.slice.call(document.querySelectorAll('#drawerNav .drawer-item')))
+    .concat([document.querySelector('.drawer-foot')]);
+  seq.forEach(function(el, i){
+    if (el) el.style.transitionDelay = (30 + i * 70) + 'ms';
   });
 }
 function closeDrawer(){
@@ -488,6 +509,25 @@ document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
   b.addEventListener('click', function(){ showTab(b.dataset.tab); closeDrawer(); });
 });
+
+/* إخفاء الهيدر تلقائياً عند التمرير لأسفل، وإظهاره فوراً عند التمرير لأعلى */
+var lastScrollY = 0;
+function onScrollHeader(){
+  var header = document.querySelector('header.site');
+  if (!header) return;
+  var y = window.scrollY || document.documentElement.scrollTop || 0;
+  if (document.getElementById('drawer').classList.contains('open')) {
+    header.classList.remove('header-hidden');
+  } else if (y <= 0) {
+    header.classList.remove('header-hidden');
+  } else if (y > lastScrollY + 5 && y > 80) {
+    header.classList.add('header-hidden');
+  } else if (y < lastScrollY - 5) {
+    header.classList.remove('header-hidden');
+  }
+  lastScrollY = y;
+}
+window.addEventListener('scroll', onScrollHeader, { passive: true });
 
 /* ================= لوحة التحكم ================= */
 function renderDashboard(){
@@ -566,18 +606,68 @@ function personMonthStats(id, prefix){
   return { tons: tons, tot: tot, pays: pays };
 }
 
+/* نطاق أيام أسبوع ISO (الاثنين إلى الأحد) من قيمة حقل week بصيغة YYYY-Www */
+function isoOfDate(d){
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+function isoWeekRange(weekStr){
+  var m = /^(\d{4})-W(\d{2})$/.exec(weekStr || '');
+  if (!m) return null;
+  var year = +m[1], week = +m[2];
+  var jan4 = new Date(Date.UTC(year, 0, 4));
+  var dow = (jan4.getUTCDay() + 6) % 7; /* الاثنين = 0 */
+  var monday = new Date(jan4);
+  monday.setUTCDate(jan4.getUTCDate() - dow + (week - 1) * 7);
+  var sunday = new Date(monday);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  return { from: isoOfDate(monday), to: isoOfDate(sunday) };
+}
+
+/* إحصائيات طرف في نطاق تاريخ (للتقرير الأسبوعي) */
+function personStatsRange(id, from, to){
+  var tons = 0, tot = 0, pays = 0;
+  db.loads.forEach(function(l){
+    if (l.personId !== id) return;
+    if (l.date < from || l.date > to) return;
+    tons += loadQty(l); tot += l.total;
+  });
+  db.payments.forEach(function(pm){
+    if (pm.personId !== id) return;
+    if (pm.date < from || pm.date > to) return;
+    pays += pm.amount;
+  });
+  return { tons: tons, tot: tot, pays: pays };
+}
+
 function renderPersonReport(id, panel){
   var P = 'stmt';
-  var m = panel.querySelector('#' + P + 'RepMonth').value;
-  var ms = personMonthStats(id, m || null);
+  var period = panel.querySelector('#' + P + 'RepPeriod').value;
+  var ms, title, perLabel;
+  if (period === 'week') {
+    perLabel = 'الأسبوع';
+    var w = panel.querySelector('#' + P + 'RepWeek').value;
+    if (w) {
+      var r = isoWeekRange(w);
+      ms = r ? personStatsRange(id, r.from, r.to) : personMonthStats(id, null);
+      title = 'تقرير الأسبوع ' + w + (r ? ' (' + r.from + ' إلى ' + r.to + ')' : '');
+    } else {
+      ms = personMonthStats(id, null);
+      title = 'تقرير كل الفترات';
+    }
+  } else {
+    perLabel = 'الشهر';
+    var m = panel.querySelector('#' + P + 'RepMonth').value;
+    ms = personMonthStats(id, m || null);
+    title = m ? 'تقرير شهر ' + m : 'تقرير كل الشهور';
+  }
   var all = personMonthStats(id, null);
   var b = balanceOf(id);
   var split = balanceSplit(b.bal);
   panel.querySelector('#' + P + 'RepBody').innerHTML =
-    '<h3>' + (m ? 'تقرير شهر ' + m : 'تقرير كل الشهور') + '</h3>' +
+    '<h3>' + title + '</h3>' +
     '<div class="stats">' +
-      '<div class="stat"><div class="lbl">الحمولات الشهر</div><div class="val">' + fmt(ms.tot) + ' جنيه</div><div class="sub">' + fmtTons(ms.tons) + ' طن</div></div>' +
-      '<div class="stat"><div class="lbl">الدفعات الشهر</div><div class="val">' + fmt(ms.pays) + ' جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">الحمولات ' + perLabel + '</div><div class="val">' + fmt(ms.tot) + ' جنيه</div><div class="sub">' + fmtTons(ms.tons) + ' طن</div></div>' +
+      '<div class="stat"><div class="lbl">الدفعات ' + perLabel + '</div><div class="val">' + fmt(ms.pays) + ' جنيه</div></div>' +
     '</div>' +
     '<h3>الإجمالي العام</h3>' +
     '<div class="stats">' +
@@ -593,7 +683,6 @@ function openStatement(id){
   var p = db.suppliers.find(function(x){ return x.id === id; });
   if (!p) return;
   var b = balanceOf(id);
-  var split = balanceSplit(b.bal);
   /* دمج الحمولات والدفعات مرتبة زمنياً مع رصيد جارٍ بعد كل صف */
   var rows = [];
   db.loads.forEach(function(l, i){
@@ -641,9 +730,6 @@ function openStatement(id){
   var listView = $('#peopleListView');
   /* لوحة تحكم العميل — تعديل البيانات + تسجيل حمولة + تسجيل دفعة */
   var ctrlHtml =
-    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:0">' +
-      '<button type="button" class="btn btn-outline btn-sm" id="stmtEditBtn">تعديل بيانات العميل</button>' +
-    '</div>' +
     '<div id="stmtEditForm" hidden style="margin-top:14px">' +
       '<div class="card"><h3>تعديل بيانات العميل</h3>' +
       '<div class="form-grid">' +
@@ -658,16 +744,18 @@ function openStatement(id){
       '</div>' +
     '</div>' +
     '<div class="card" style="margin-top:14px"><h3>تسجيل حمولة جديدة لهذا العميل</h3>' +
-      '<form id="stmtLoadForm"><div class="form-grid">' +
-        '<div><label for="stmtLoadDate">التاريخ</label><input type="date" id="stmtLoadDate"></div>' +
-        '<div><label for="stmtLoadTicket">رقم بطاقة الميزان (اختياري)</label><input id="stmtLoadTicket" placeholder="رقم بطاقة الميزان"></div>' +
-        '<div><label for="stmtLoadTons">الكمية — طن</label><input type="number" id="stmtLoadTons" min="0" step="1" placeholder="مثال: 2"></div>' +
-        '<div><label for="stmtLoadKg">الكمية — كيلو (0 إلى 999)</label><input type="number" id="stmtLoadKg" min="0" max="999" step="1" placeholder="مثال: 500"></div>' +
-        '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="number" id="stmtLoadPrice" min="0" step="0.01" placeholder="مثال: 5000"></div>' +
-        '<div><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
+      '<form id="stmtLoadForm">' +
+      '<label>الكمية</label>' +
+      '<div class="qty-group">' +
+        '<div class="qty-field"><span>طن</span><input type="number" id="stmtLoadTons" min="0" step="1" placeholder="2" aria-label="الكمية بالطن"></div>' +
+        '<div class="qty-field"><span>كيلو</span><input type="number" id="stmtLoadKg" min="0" max="999" step="1" placeholder="500" aria-label="الكمية بالكيلو"></div>' +
       '</div>' +
-      '<div class="total-preview" id="stmtLoadPreview">الإجمالي: 0 جنيه</div>' +
-      '<div class="proj-line" id="stmtLoadProjected"></div>' +
+      '<div class="form-grid">' +
+        '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="number" id="stmtLoadPrice" min="0" step="0.01" placeholder="مثال: 5000"></div>' +
+        '<div><label for="stmtLoadPaid">وصل له (جنيه)</label><input type="number" id="stmtLoadPaid" min="0" step="0.01" placeholder="مثال: 8000"></div>' +
+        '<div class="full"><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
+      '</div>' +
+      '<div class="total-preview" id="stmtLoadPreview">إجمالي الحمولة: 0 جنيه</div>' +
       '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الحمولة</button></div>' +
       '<div class="error" id="stmtLoadError"></div></form>' +
     '</div>' +
@@ -684,23 +772,20 @@ function openStatement(id){
   var repPanelHtml =
     '<div class="card" id="stmtReportPanel" hidden style="margin-top:14px">' +
       '<h3>تقرير — ' + esc(p.name) + '</h3>' +
-      '<label for="stmtRepMonth">اختر الشهر</label>' +
-      '<input type="month" id="stmtRepMonth" class="month-input">' +
-      '<button class="btn btn-outline btn-sm" id="stmtRepAllBtn" type="button" style="margin-right:8px">عرض كل الشهور</button>' +
+      '<div class="form-grid">' +
+        '<div><label for="stmtRepPeriod">الفترة</label><select id="stmtRepPeriod"><option value="month">شهري</option><option value="week">أسبوعي</option></select></div>' +
+        '<div id="stmtRepMonthWrap"><label for="stmtRepMonth">اختر الشهر</label><input type="month" id="stmtRepMonth" class="month-input"></div>' +
+        '<div id="stmtRepWeekWrap" hidden><label for="stmtRepWeek">اختر الأسبوع</label><input type="week" id="stmtRepWeek" class="month-input"></div>' +
+      '</div>' +
+      '<button class="btn btn-outline btn-sm" id="stmtRepAllBtn" type="button">عرض الكل</button>' +
       '<div id="stmtRepBody" style="margin-top:12px"></div>' +
       '<button class="btn btn-gold btn-sm" id="stmtRepPrint" type="button">طباعة</button>' +
     '</div>';
   panel.innerHTML =
     '<div class="card">' +
     '<button type="button" class="btn btn-outline btn-sm" data-back>← رجوع</button>' +
-    '<h2>كشف حساب — ' + esc(p.name) + '</h2>' +
+    '<h2>كشف حساب — ' + esc(p.name) + ' <button type="button" class="edit-name-btn" id="stmtEditBtn" aria-label="تعديل بيانات العميل" title="تعديل بيانات العميل">✏️</button></h2>' +
     '<p class="muted">الهاتف: <span style="direction:ltr;unicode-bidi:isolate">' + esc(p.phone || '') + '</span></p>' +
-    '<div class="stats">' +
-      '<div class="stat"><div class="lbl">إجمالي الحمولات</div><div class="val">' + fmt(b.loads) + '</div><div class="sub">جنيه</div></div>' +
-      '<div class="stat"><div class="lbl">إجمالي المدفوع</div><div class="val">' + fmt(b.pays) + '</div><div class="sub">جنيه</div></div>' +
-      '<div class="stat"><div class="lbl">له</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
-      '<div class="stat"><div class="lbl">عليه</div><div class="val ' + (split.aleh > 0 ? 'pos' : 'muted') + '">' + fmt(split.aleh) + '</div><div class="sub">جنيه</div></div>' +
-    '</div>' +
     '<a class="btn btn-green" id="stmtWa-supplier" href="' + waHref + '" target="_blank" rel="noopener">إرسال كشف الحساب على واتساب</a>' +
     ' <button type="button" class="btn btn-outline" id="stmtReportBtn">إصدار تقرير</button>' +
     '</div>' +
@@ -740,15 +825,15 @@ function openStatement(id){
     openStatement(id);
     renderAll();
   });
-  /* (ب) تسجيل حمولة جديدة لهذا العميل */
-  panel.querySelector('#stmtLoadDate').value = todayISO();
+  /* (ب) تسجيل حمولة جديدة لهذا العميل — التاريخ اليوم دائماً، بلا رقم بطاقة */
   var updateStmtPreview = function(){
     var total = calcTotal(panel.querySelector('#stmtLoadTons').value, panel.querySelector('#stmtLoadKg').value, panel.querySelector('#stmtLoadPrice').value);
-    panel.querySelector('#stmtLoadPreview').textContent = 'الإجمالي: ' + fmt(total) + ' جنيه  (' + qtyText(panel.querySelector('#stmtLoadTons').value, panel.querySelector('#stmtLoadKg').value) + ')';
-    var proj = balanceProjected(b.bal + total);
-    panel.querySelector('#stmtLoadProjected').innerHTML = 'الرصيد بعد هذه الحمولة: <span class="' + proj.cls + '">' + esc(proj.text) + '</span>';
+    var paid = +panel.querySelector('#stmtLoadPaid').value || 0;
+    var txt = 'إجمالي الحمولة: ' + fmt(total) + ' جنيه';
+    if (paid > 0) txt += ' — المتبقي منها: ' + fmt(total - paid) + ' جنيه';
+    panel.querySelector('#stmtLoadPreview').textContent = txt;
   };
-  ['stmtLoadTons', 'stmtLoadKg', 'stmtLoadPrice'].forEach(function(cid){
+  ['stmtLoadTons', 'stmtLoadKg', 'stmtLoadPrice', 'stmtLoadPaid'].forEach(function(cid){
     panel.querySelector('#' + cid).addEventListener('input', updateStmtPreview);
   });
   updateStmtPreview();
@@ -757,18 +842,27 @@ function openStatement(id){
     var tons = +panel.querySelector('#stmtLoadTons').value;
     var kg = +panel.querySelector('#stmtLoadKg').value;
     var price = +panel.querySelector('#stmtLoadPrice').value;
-    var date = panel.querySelector('#stmtLoadDate').value || todayISO();
+    var paid = +panel.querySelector('#stmtLoadPaid').value || 0;
+    var note = panel.querySelector('#stmtLoadNote').value.trim();
+    var date = todayISO();
     if (!(tons >= 0)) { showError('#stmtLoadError', 'يجب أن تكون كمية الطن صفرًا أو أكثر.'); return; }
     if (!(kg >= 0 && kg <= 999)) { showError('#stmtLoadError', 'يجب أن تكون الكمية بالكيلو بين 0 و 999.'); return; }
     if (!(tons > 0 || kg > 0)) { showError('#stmtLoadError', 'أدخل الكمية بالطن أو بالكيلو.'); return; }
     if (!(price > 0)) { showError('#stmtLoadError', 'يجب أن يكون سعر الطن أكبر من صفر.'); return; }
+    if (!(paid >= 0)) { showError('#stmtLoadError', 'يجب أن يكون المبلغ المدفوع صفرًا أو أكثر.'); return; }
     hideError('#stmtLoadError');
     db.loads.push({
       id: uid(), personId: id,
       date: date, tons: tons, kg: kg, pricePerTon: price,
       total: calcTotal(tons, kg, price),
-      ticketNo: panel.querySelector('#stmtLoadTicket').value.trim(), note: panel.querySelector('#stmtLoadNote').value.trim()
+      ticketNo: '', note: note
     });
+    if (paid > 0) {
+      db.payments.push({
+        id: uid(), personId: id,
+        date: date, amount: paid, note: note || 'دفعة من حق الحمولة'
+      });
+    }
     saveDB();
     openStatement(id);
     renderAll();
@@ -800,8 +894,18 @@ function openStatement(id){
   panel.querySelector('#stmtRepMonth').addEventListener('change', function(){
     renderPersonReport(id, panel);
   });
+  panel.querySelector('#stmtRepPeriod').addEventListener('change', function(){
+    var weekly = panel.querySelector('#stmtRepPeriod').value === 'week';
+    panel.querySelector('#stmtRepMonthWrap').hidden = weekly;
+    panel.querySelector('#stmtRepWeekWrap').hidden = !weekly;
+    renderPersonReport(id, panel);
+  });
+  panel.querySelector('#stmtRepWeek').addEventListener('change', function(){
+    renderPersonReport(id, panel);
+  });
   panel.querySelector('#stmtRepAllBtn').addEventListener('click', function(){
     panel.querySelector('#stmtRepMonth').value = '';
+    panel.querySelector('#stmtRepWeek').value = '';
     renderPersonReport(id, panel);
   });
   panel.querySelector('#stmtRepPrint').addEventListener('click', function(){
@@ -859,10 +963,40 @@ function monthStats(prefix){
   return { buy: buy, exp: exp, buyTons: buyTons, paid: paid };
 }
 
+/* إحصائيات عامة في نطاق تاريخ (للتقرير الأسبوعي) */
+function statsRange(from, to){
+  var buy = 0, exp = 0, buyTons = 0, paid = 0;
+  db.loads.forEach(function(l){
+    if (l.date < from || l.date > to) return;
+    buy += l.total; buyTons += loadQty(l);
+  });
+  db.payments.forEach(function(p){
+    if (p.date < from || p.date > to) return;
+    paid += p.amount;
+  });
+  db.expenses.forEach(function(e){
+    if (e.date < from || e.date > to) return;
+    exp += e.amount;
+  });
+  return { buy: buy, exp: exp, buyTons: buyTons, paid: paid };
+}
+
 function renderReports(){
-  var m = $('#repMonth').value;
-  $('#repMonthTitle').textContent = m ? ('تقرير شهر ' + m) : 'تقرير كل الشهور';
-  var ms = monthStats(m || null);
+  var period = $('#repPeriod').value;
+  var m = '', range = null, ms, title;
+  if (period === 'week') {
+    var w = $('#repWeek').value;
+    if (w) {
+      var r = isoWeekRange(w);
+      if (r) { range = r; ms = statsRange(r.from, r.to); title = 'تقرير الأسبوع ' + w + ' (' + r.from + ' إلى ' + r.to + ')'; }
+      else { ms = monthStats(null); title = 'تقرير كل الفترات'; }
+    } else { ms = monthStats(null); title = 'تقرير كل الفترات'; }
+  } else {
+    m = $('#repMonth').value;
+    ms = monthStats(m || null);
+    title = m ? ('تقرير شهر ' + m) : 'تقرير كل الشهور';
+  }
+  $('#repMonthTitle').textContent = title;
   $('#repMonthBuy').textContent = fmt(ms.buy) + ' جنيه';
   $('#repMonthBuyTons').textContent = fmtTons(ms.buyTons) + ' طن';
   $('#repMonthPaid').textContent = fmt(ms.paid) + ' جنيه';
@@ -873,10 +1007,17 @@ function renderReports(){
   $('#repAllPaid').textContent = fmt(as.paid) + ' جنيه';
   $('#repAllExp').textContent = fmt(as.exp) + ' جنيه';
 
+  var inPeriod = function(d){
+    if (period === 'week') {
+      if (!range) return true;
+      return d >= range.from && d <= range.to;
+    }
+    return !m || d.slice(0, 7) === m;
+  };
   $('#repSuppliersBody').innerHTML = db.suppliers.map(function(s){
     var tons = 0, tot = 0, paid = 0;
-    db.loads.forEach(function(l){ if (l.personId === s.id && (!m || l.date.slice(0, 7) === m)) { tons += loadQty(l); tot += l.total; } });
-    db.payments.forEach(function(p){ if (p.personId === s.id) paid += p.amount; });
+    db.loads.forEach(function(l){ if (l.personId === s.id && inPeriod(l.date)) { tons += loadQty(l); tot += l.total; } });
+    db.payments.forEach(function(p){ if (p.personId === s.id && inPeriod(p.date)) paid += p.amount; });
     var b = balanceOf(s.id);
     var bl = balanceLabel(b.bal);
     return '<tr><td data-label="العميل">' + esc(s.name) + '</td><td class="num" data-label="الكمية (طن)">' + fmtTons(tons) + '</td><td class="num" data-label="إجمالي المشتريات">' + fmt(tot) + ' جنيه</td><td class="num" data-label="المدفوع له">' + fmt(paid) + ' جنيه</td><td data-label="المتبقي"><span class="' + bl.cls + '">' + esc(bl.text) + '</span></td></tr>';
@@ -940,8 +1081,16 @@ $('#genReportBtn').addEventListener('click', function(){
   if (!p.hidden) renderReports();
 });
 $('#genRepPrint').addEventListener('click', function(){ window.print(); });
+$('#repPeriod').addEventListener('change', function(){
+  var weekly = $('#repPeriod').value === 'week';
+  $('#repMonthWrap').hidden = weekly;
+  $('#repWeekWrap').hidden = !weekly;
+  renderReports();
+});
+$('#repWeek').addEventListener('change', renderReports);
 $('#repAllBtn').addEventListener('click', function(){
   $('#repMonth').value = '';
+  $('#repWeek').value = '';
   renderReports();
 });
 

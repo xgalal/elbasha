@@ -38,8 +38,8 @@ button{font-family:"Cairo",sans-serif;cursor:pointer}
 input,select,textarea{font-family:"Cairo",sans-serif;color:var(--ink);background:var(--input);border:1px solid var(--input-border);border-radius:10px;padding:12px 14px;font-size:16px;width:100%;min-height:48px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 label{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
-.container{max-width:1060px;margin:0 auto;padding:0 14px 60px}
-header.site{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px;background:var(--hbg);border:1px solid #2e2a1c;border-radius:14px}
+.container{max-width:1060px;margin:0 auto;padding:14px 14px 60px}
+header.site{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--hbg);border:1px solid #2e2a1c;border-radius:14px}
 header.site img{height:64px;width:auto;flex:none}
 header.site h1{font-size:30px;font-weight:800;background:linear-gradient(180deg,var(--hgold-light),var(--hgold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 header.site p{margin:0;color:var(--hmuted);font-size:15px}
@@ -54,7 +54,7 @@ header.site p{margin:0;color:var(--hmuted);font-size:15px}
 .btn-outline{background:transparent;color:var(--gold-light);border:1.5px solid var(--gold)}
 .btn-danger{background:transparent;color:var(--danger);border:1.5px solid var(--red)}
 .btn-green{background:var(--green);color:#06280f}
-.btn-sm{padding:8px 14px;min-height:40px;font-size:14px}
+.btn-sm{padding:10px 14px;min-height:44px;font-size:14px}
 .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s ease}
 .drawer-overlay.show{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:85vw;background:var(--card);border-left:1px solid var(--line);z-index:100;transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.35)}
@@ -63,7 +63,7 @@ header.site p{margin:0;color:var(--hmuted);font-size:15px}
 .drawer-brand img{height:48px;width:auto;flex:none}
 .drawer-title{font-family:"Changa",sans-serif;font-size:22px;font-weight:800;background:linear-gradient(180deg,#F6D36E,#B8860B);-webkit-background-clip:text;background-clip:text;color:transparent}
 .drawer-sub{color:#b5b0a6;font-size:13px}
-.drawer-close{background:transparent;border:1.5px solid #C9A227;color:#F6D36E;border-radius:10px;width:40px;height:40px;font-size:16px;flex:none}
+.drawer-close{background:transparent;border:1.5px solid #C9A227;color:#F6D36E;border-radius:10px;width:44px;height:44px;font-size:16px;flex:none}
 #drawerNav{display:flex;flex-direction:column;gap:8px;padding:16px 14px}
 .drawer-item{opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease,background .2s ease;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;text-align:right}
 .drawer.open .drawer-item{opacity:1;transform:none}
@@ -74,7 +74,7 @@ section.tab.active{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .card h2{font-size:22px;margin-bottom:10px}
 .card h3{font-size:18px;margin-bottom:8px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .stat .lbl{color:var(--muted);font-size:14px}
 .stat .val{font-family:"Changa",sans-serif;font-size:24px;font-weight:800;margin-top:2px}
@@ -93,7 +93,32 @@ th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-
 .person-row .ph{color:var(--muted);font-size:14px;direction:ltr;unicode-bidi:isolate;text-align:right}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .form-grid .full{grid-column:1/-1}
-@media (max-width:640px){.form-grid{grid-template-columns:1fr}header.site h1{font-size:24px}}
+.month-input{max-width:280px}
+@media (max-width:640px){
+  body{font-size:17px;line-height:1.8}
+  .form-grid{grid-template-columns:1fr}
+  header.site{gap:8px;padding:10px 12px}
+  header.site img{height:48px}
+  header.site h1{font-size:22px}
+  header.site p{font-size:13px}
+  .card{padding:20px;margin-bottom:20px}
+  .card h2{font-size:23px}
+  label{font-size:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat .val{font-size:26px}
+  .btn{width:100%;display:block}
+  .month-input{max-width:100%}
+  .table-wrap{overflow-x:visible}
+  .table-wrap table{min-width:0}
+  .table-wrap thead{display:none}
+  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%}
+  .table-wrap tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 12px;background:var(--card2)}
+  .table-wrap td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--table-line);padding:8px 0;font-size:16px}
+  .table-wrap td:last-child{border-bottom:none}
+  .table-wrap td::before{content:attr(data-label);font-weight:700;color:var(--gold-light);flex:none}
+  .table-wrap td[data-label=""]::before{display:none}
+  .table-wrap td.num{white-space:normal}
+}
 .total-preview{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:18px;font-weight:700;margin-top:12px}
 .proj-line{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:17px;font-weight:700;margin-top:10px}
 .error{color:var(--error-ink);background:#EF444422;border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
@@ -137,7 +162,7 @@ footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0
       <div id="genReportPanel" hidden style="margin-top:14px">
         <h2>التقرير العام</h2>
         <label for="repMonth">اختر الشهر</label>
-        <input type="month" id="repMonth" style="max-width:280px">
+        <input type="month" id="repMonth" class="month-input">
         <button class="btn btn-outline btn-sm" id="repAllBtn" type="button" style="margin-right:8px">عرض كل الشهور</button>
         <div class="card">
           <h3 id="repMonthTitle">تقرير الشهر</h3>
@@ -442,10 +467,10 @@ function renderDashboard(){
   ops.forEach(function(o){
     if (o.kind === 'load') {
       var l = o.data;
-      html += '<tr><td class="num">' + esc(l.date) + '</td><td><span class="badge badge-buy">شراء</span> ' + esc(qtyText(l.tons, l.kg)) + '</td><td>' + esc(personName(l.personId)) + '</td><td class="num">' + fmt(l.total) + ' جنيه</td></tr>';
+      html += '<tr><td class="num" data-label="التاريخ">' + esc(l.date) + '</td><td data-label="العملية"><span class="badge badge-buy">شراء</span> ' + esc(qtyText(l.tons, l.kg)) + '</td><td data-label="الطرف">' + esc(personName(l.personId)) + '</td><td class="num" data-label="المبلغ">' + fmt(l.total) + ' جنيه</td></tr>';
     } else {
       var p = o.data;
-      html += '<tr><td class="num">' + esc(p.date) + '</td><td>دفعة لعميل</td><td>' + esc(personName(p.personId)) + '</td><td class="num">' + fmt(p.amount) + ' جنيه</td></tr>';
+      html += '<tr><td class="num" data-label="التاريخ">' + esc(p.date) + '</td><td data-label="العملية">دفعة لعميل</td><td data-label="الطرف">' + esc(personName(p.personId)) + '</td><td class="num" data-label="المبلغ">' + fmt(p.amount) + ' جنيه</td></tr>';
     }
   });
   html += '</tbody></table></div>';
@@ -544,9 +569,9 @@ function openStatement(id){
       amt = -pm.amount; running += amt;
     }
     var rl = balanceLabel(running);
-    htmlRows += '<tr><td class="num">' + esc(r.date) + '</td><td>' + desc + '</td><td class="num">' + fmt(amt) + '</td><td class="num"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
+    htmlRows += '<tr><td class="num" data-label="التاريخ">' + esc(r.date) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ">' + fmt(amt) + '</td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
   });
-  if (!rows.length) htmlRows = '<tr><td colspan="4" class="muted">لا توجد عمليات بعد لهذا العميل.</td></tr>';
+  if (!rows.length) htmlRows = '<tr><td colspan="4" class="muted" data-label="">لا توجد عمليات بعد لهذا العميل.</td></tr>';
   /* نص واتساب مفصّل: كل عملية بسطرها (كمية وسعر وإجمالي / مبلغ واتجاه) + رصيد نهائي صريح */
   var waLines = ['كشف حساب ' + p.name + ' — شركة الباشا لتجارة الكرتون', '—————————————'];
   if (!rows.length) waLines.push('لا توجد عمليات بعد.');
@@ -613,7 +638,7 @@ function openStatement(id){
     '<div class="card" id="stmtReportPanel" hidden style="margin-top:14px">' +
       '<h3>تقرير — ' + esc(p.name) + '</h3>' +
       '<label for="stmtRepMonth">اختر الشهر</label>' +
-      '<input type="month" id="stmtRepMonth" style="max-width:280px">' +
+      '<input type="month" id="stmtRepMonth" class="month-input">' +
       '<button class="btn btn-outline btn-sm" id="stmtRepAllBtn" type="button" style="margin-right:8px">عرض كل الشهور</button>' +
       '<div id="stmtRepBody" style="margin-top:12px"></div>' +
       '<button class="btn btn-gold btn-sm" id="stmtRepPrint" type="button">طباعة</button>' +
@@ -760,9 +785,9 @@ function renderExpenses(){
   var monthTotal = db.expenses.filter(function(e){ return e.date.slice(0, 7) === thisMonth; }).reduce(function(a, e){ return a + e.amount; }, 0);
   var allTotal = db.expenses.reduce(function(a, e){ return a + e.amount; }, 0);
   $('#expMonthTotal').textContent = 'إجمالي مصروفات هذا الشهر: ' + fmt(monthTotal) + ' جنيه — الإجمالي العام: ' + fmt(allTotal) + ' جنيه';
-  if (!rows.length) { $('#expensesTableBody').innerHTML = '<tr><td colspan="4" class="muted">لا توجد مصروفات بعد.</td></tr>'; return; }
+  if (!rows.length) { $('#expensesTableBody').innerHTML = '<tr><td colspan="4" class="muted" data-label="">لا توجد مصروفات بعد.</td></tr>'; return; }
   $('#expensesTableBody').innerHTML = rows.map(function(e){
-    return '<tr><td class="num">' + esc(e.date) + '</td><td>' + esc(e.category) + '</td><td class="num">' + fmt(e.amount) + ' جنيه</td><td>' + esc(e.note || '—') + '</td></tr>';
+    return '<tr><td class="num" data-label="التاريخ">' + esc(e.date) + '</td><td data-label="البند">' + esc(e.category) + '</td><td class="num" data-label="المبلغ">' + fmt(e.amount) + ' جنيه</td><td data-label="ملاحظة">' + esc(e.note || '—') + '</td></tr>';
   }).join('');
 }
 
@@ -804,8 +829,8 @@ function renderReports(){
     db.payments.forEach(function(p){ if (p.personId === s.id) paid += p.amount; });
     var b = balanceOf(s.id);
     var bl = balanceLabel(b.bal);
-    return '<tr><td>' + esc(s.name) + '</td><td class="num">' + fmtTons(tons) + '</td><td class="num">' + fmt(tot) + ' جنيه</td><td class="num">' + fmt(paid) + ' جنيه</td><td><span class="' + bl.cls + '">' + esc(bl.text) + '</span></td></tr>';
-  }).join('') || '<tr><td colspan="5" class="muted">لا يوجد عملاء.</td></tr>';
+    return '<tr><td data-label="العميل">' + esc(s.name) + '</td><td class="num" data-label="الكمية (طن)">' + fmtTons(tons) + '</td><td class="num" data-label="إجمالي المشتريات">' + fmt(tot) + ' جنيه</td><td class="num" data-label="المدفوع له">' + fmt(paid) + ' جنيه</td><td data-label="المتبقي"><span class="' + bl.cls + '">' + esc(bl.text) + '</span></td></tr>';
+  }).join('') || '<tr><td colspan="5" class="muted" data-label="">لا يوجد عملاء.</td></tr>';
 }
 
 

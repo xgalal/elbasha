@@ -31,14 +31,14 @@ html[data-theme="light"]{
 html[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
 html{color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo",sans-serif;line-height:1.7}
+body{margin:0;background-color:var(--bg);color:var(--ink);font-family:"Cairo",sans-serif;line-height:1.7}
 h1,h2,h3{font-family:"Changa",sans-serif;line-height:1.4;margin:0}
 a{color:var(--gold-light)}
 button{font-family:"Cairo",sans-serif;cursor:pointer}
 input,select,textarea{font-family:"Cairo",sans-serif;color:var(--ink);background:var(--input);border:1px solid var(--input-border);border-radius:10px;padding:12px 14px;font-size:16px;width:100%;min-height:48px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 label{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
-.container{max-width:1060px;margin:0 auto;padding:14px 14px 60px}
+.container{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:14px 14px 60px}
 header.site{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--hbg);border:1px solid #2e2a1c;border-radius:14px}
 header.site img{height:64px;width:auto;flex:none}
 header.site h1{font-size:30px;font-weight:800;background:linear-gradient(180deg,var(--hgold-light),var(--hgold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -130,9 +130,37 @@ html[data-theme="light"] .badge-buy{background:#f7e8b0;color:#6d4f06;border-colo
 footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0}
 html[data-theme="light"] footer.site{color:#4a4436}
 html[data-theme="light"] .drawer-foot{color:#4a4436}
+
+/* ===== خلفيات مزخرفة + حركات (مستوحاة من مفاهيم UI Moments — تنفيذ أصلي) ===== */
+.bg-shapes{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(640px 420px at 88% -6%,rgba(201,162,39,.16),rgba(201,162,39,0) 62%),radial-gradient(520px 520px at -8% 102%,rgba(201,162,39,.12),rgba(201,162,39,0) 62%),repeating-linear-gradient(45deg,rgba(201,162,39,.035) 0 2px,rgba(201,162,39,0) 2px 26px);background-attachment:fixed;transition:opacity .45s ease}
+html[data-theme="light"] .bg-shapes{background-image:radial-gradient(720px 460px at 8% -8%,rgba(184,134,11,.20),rgba(184,134,11,0) 62%),radial-gradient(560px 560px at 102% 104%,rgba(245,166,35,.16),rgba(245,166,35,0) 62%),radial-gradient(rgba(184,134,11,.07) 1.5px,rgba(184,134,11,0) 1.5px);background-size:auto,auto,26px 26px}
+html.theme-fading .bg-shapes{opacity:0}
+body,.stat,input,select,textarea{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+.drawer{transition:transform .3s ease,background-color .45s ease,border-color .45s ease}
+.drawer-item{transition:opacity .3s ease,transform .3s ease,background-color .45s ease,border-color .45s ease,color .45s ease}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+section.tab.active{animation:viewIn .35s ease both}
+.stats .stat{animation:riseIn .45s ease both}
+.stats .stat:nth-child(2){animation-delay:.07s}
+.stats .stat:nth-child(3){animation-delay:.14s}
+.stats .stat:nth-child(4){animation-delay:.21s}
+.person-row.rise{animation:riseIn .4s ease both}
+.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background-color .45s ease,color .45s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.btn{transition:transform .15s ease,box-shadow .2s ease,filter .2s ease,background-color .45s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.btn:active{transform:scale(.97)}
+.person-row{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .45s ease}
+.person-row:hover{transform:translateY(-1px)}
+.drawer-item:hover{transform:translateY(-1px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;background:#111;color:#F5F1E6;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;z-index:200;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<div class="bg-shapes" aria-hidden="true"></div>
 <div class="container">
   <header class="site">
     <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
@@ -146,7 +174,7 @@ html[data-theme="light"] .drawer-foot{color:#4a4436}
   </header>
 
   <div class="banner" id="demoBanner">
-    <p>نسخة تجريبية — البيانات على المتصفح فقط، والمزامنة بحساب جوجل في التحديث الجاي</p>
+    <p>نسخة تجريبية — البيانات على المتصفح فقط، والمزامنة بحساب جوجل في التحديث القادم</p>
     <button class="btn btn-danger btn-sm" id="wipeDataBtn" type="button">مسح كل البيانات</button>
   </div>
 
@@ -203,7 +231,7 @@ html[data-theme="light"] .drawer-foot{color:#4a4436}
     <div id="peopleListView">
       <div class="card">
         <h2>العملاء</h2>
-        <input type="search" id="peopleSearch" placeholder="ابحث بالاسم أو رقم التليفون...">
+        <input type="search" id="peopleSearch" placeholder="ابحث بالاسم أو رقم الهاتف...">
         <div id="supplierList" style="margin-top:12px"></div>
       </div>
       <div class="card">
@@ -211,7 +239,7 @@ html[data-theme="light"] .drawer-foot{color:#4a4436}
         <form id="supplierForm">
           <div class="form-grid">
             <div><label for="supName">الاسم</label><input id="supName" required placeholder="مثال: مخزن النور"></div>
-            <div><label for="supPhone">رقم التليفون</label><input id="supPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+            <div><label for="supPhone">رقم الهاتف</label><input id="supPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
           </div>
           <div style="margin-top:14px"><button class="btn btn-gold" type="submit">إضافة العميل</button></div>
           <div class="error" id="supError"></div>
@@ -287,6 +315,7 @@ html[data-theme="light"] .drawer-foot{color:#4a4436}
   </nav>
   <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
 </aside>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -299,7 +328,7 @@ function todayISO(){
   var day = String(d.getDate()).padStart(2, '0');
   return d.getFullYear() + '-' + m + '-' + day;
 }
-/* التطبيق يبدأ فاضياً تماماً — لا بيانات تجريبية */
+/* التطبيق يبدأ فارغًا تمامًا — لا بيانات تجريبية */
 function emptyDB(){
   return { suppliers: [], loads: [], payments: [], expenses: [] };
 }
@@ -353,23 +382,23 @@ function balanceOf(id){
 }
 
 function balanceLabel(bal){
-  /* الكلمات من وجهة نظر العميل نفسه: «ليه» = اللي العميل ليه عند أحمد، «عليه» = اللي العميل عليه لأحمد — الألوان زي ما هي (أحمر = أحمد مديون، أخضر = أحمد ليه فلوس) */
-  if (bal > 0) return { text: 'ليه ' + fmt(bal) + ' جنيه', cls: 'neg' };
+  /* الكلمات من وجهة نظر العميل نفسه: «له» = المبلغ المستحق للعميل عند أحمد، «عليه» = المبلغ المستحق على العميل لأحمد — الألوان كما هي (أحمر = أحمد مدين، أخضر = أحمد دائن) */
+  if (bal > 0) return { text: 'له ' + fmt(bal) + ' جنيه', cls: 'neg' };
   if (bal < 0) return { text: 'عليه ' + fmt(-bal) + ' جنيه', cls: 'pos' };
   return { text: 'متعادل', cls: 'muted' };
 }
 
-/* تفكيك الرصيد لوجهتي «ليه» و«عليه» من وجهة نظر الطرف */
-/* تفكيك الرصيد لوجهتي «ليه» و«عليه» من وجهة نظر العميل */
+/* تفكيك الرصيد إلى «له» و«عليه» من وجهة نظر الطرف */
+/* تفكيك الرصيد إلى «له» و«عليه» من وجهة نظر العميل */
 function balanceSplit(bal){
   return { leh: Math.max(bal, 0), aleh: Math.max(-bal, 0) };
 }
 
-/* صيغة «المتبقي ليه/عليه» للرصيد المتوقع بعد عملية */
-/* صيغة «المتبقي ليه/عليه» للرصيد المتوقع بعد عملية */
+/* صيغة «المتبقي له/عليه» للرصيد المتوقع بعد عملية */
+/* صيغة «المتبقي له/عليه» للرصيد المتوقع بعد عملية */
 function balanceProjected(bal){
   var s = balanceSplit(bal);
-  if (s.leh > 0) return { text: 'المتبقي ليه: ' + fmt(s.leh) + ' جنيه', cls: 'neg' };
+  if (s.leh > 0) return { text: 'المتبقي له: ' + fmt(s.leh) + ' جنيه', cls: 'neg' };
   if (s.aleh > 0) return { text: 'المتبقي عليه: ' + fmt(s.aleh) + ' جنيه', cls: 'pos' };
   return { text: 'متعادل', cls: 'muted' };
 }
@@ -385,8 +414,8 @@ function balanceHTML(id){
 /* سطر الرصيد النهائي الصريح في رسالة الواتساب — نفس اتجاه كشف الحساب على الشاشة */
 /* سطر الرصيد النهائي الصريح في رسالة الواتساب — نفس اتجاه كشف الحساب على الشاشة */
 function waBalanceLine(name, bal){
-  if (bal === 0) return 'الحساب متصفر';
-  return bal > 0 ? ('المتبقي ليك عندنا: ' + fmt(bal) + ' جنيه') : ('المتبقي عليك لينا: ' + fmt(-bal) + ' جنيه');
+  if (bal === 0) return 'الحساب متعادل';
+  return bal > 0 ? ('المتبقي لك لدينا: ' + fmt(bal) + ' جنيه') : ('المتبقي عليك لدينا: ' + fmt(-bal) + ' جنيه');
 }
 
 </script>
@@ -404,6 +433,7 @@ function showTab(name){
   });
   /* الرجوع لقسم العملاء يعيد دائماً لقائمة الأشخاص — يغلق أي كشف حساب مفتوح */
   if (name === 'clients') {
+    peopleFirstRender = true;
     var sv = document.getElementById('supStatement');
     var lv = document.getElementById('peopleListView');
     if (sv) sv.hidden = true;
@@ -426,8 +456,18 @@ function applyTheme(){
 function toggleTheme(){
   var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
   var next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.classList.add('theme-fading');
   try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
   applyTheme();
+  setTimeout(function(){ document.documentElement.classList.remove('theme-fading'); }, 260);
+}
+function showToast(msg){
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.classList.remove('show'); }, 2200);
 }
 function openDrawer(){
   document.getElementById('drawer').classList.add('open');
@@ -483,6 +523,7 @@ function renderDashboard(){
 
 
 /* ================= العملاء ================= */
+var peopleFirstRender = true;
 function renderPeople(){
   var q = ($('#peopleSearch').value || '').trim();
   var qDigits = q.replace(/\D/g, '');
@@ -495,11 +536,13 @@ function renderPeople(){
     return false;
   });
   if (!filtered.length) { box.innerHTML = '<p class="muted">لا توجد نتائج مطابقة.</p>'; return; }
-  box.innerHTML = filtered.map(function(p){
-    return '<div class="person-row" data-person-id="' + p.id + '">' +
+  box.innerHTML = filtered.map(function(p, i){
+    var rise = peopleFirstRender ? ' rise" style="animation-delay:' + (i * 60) + 'ms' : '';
+    return '<div class="person-row' + rise + '" data-person-id="' + p.id + '">' +
       '<div><div class="nm">' + esc(p.name) + '</div><div class="ph">' + esc(p.phone || '') + '</div></div>' +
       '<div>' + balanceHTML(p.id) + '</div></div>';
   }).join('');
+  peopleFirstRender = false;
   box.querySelectorAll('.person-row').forEach(function(row){
     row.addEventListener('click', function(){
       openStatement(row.dataset.personId);
@@ -540,7 +583,7 @@ function renderPersonReport(id, panel){
     '<div class="stats">' +
       '<div class="stat"><div class="lbl">إجمالي الحمولات</div><div class="val">' + fmt(all.tot) + ' جنيه</div><div class="sub">' + fmtTons(all.tons) + ' طن</div></div>' +
       '<div class="stat"><div class="lbl">إجمالي الدفعات</div><div class="val">' + fmt(all.pays) + ' جنيه</div></div>' +
-      '<div class="stat"><div class="lbl">ليه</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">له</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
       '<div class="stat"><div class="lbl">عليه</div><div class="val ' + (split.aleh > 0 ? 'pos' : 'muted') + '">' + fmt(split.aleh) + '</div><div class="sub">جنيه</div></div>' +
     '</div>';
 }
@@ -565,7 +608,7 @@ function openStatement(id){
     var desc = '', amt = 0;
     if (r.kind === 'load') {
       var l = r.data;
-      desc = 'حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن' + (l.ticketNo ? ' — كارتة ' + esc(l.ticketNo) : '');
+      desc = 'حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن' + (l.ticketNo ? ' — بطاقة ' + esc(l.ticketNo) : '');
       amt = l.total; running += amt;
     } else {
       var pm = r.data;
@@ -582,7 +625,7 @@ function openStatement(id){
   rows.forEach(function(r){
     if (r.kind === 'load') {
       var l = r.data;
-      waLines.push(r.date + ': حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه' + (l.ticketNo ? ' — كارتة ' + l.ticketNo : ''));
+      waLines.push(r.date + ': حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه' + (l.ticketNo ? ' — بطاقة ' + l.ticketNo : ''));
     } else {
       var pm = r.data;
       waLines.push(r.date + ': دفعة له ' + fmt(pm.amount) + ' جنيه' + (pm.note ? ' — ' + pm.note : ''));
@@ -605,7 +648,7 @@ function openStatement(id){
       '<div class="card"><h3>تعديل بيانات العميل</h3>' +
       '<div class="form-grid">' +
         '<div><label for="stmtEditName">الاسم</label><input id="stmtEditName" value="' + esc(p.name) + '"></div>' +
-        '<div><label for="stmtEditPhone">رقم التليفون</label><input id="stmtEditPhone" inputmode="tel" value="' + esc(p.phone || '') + '"></div>' +
+        '<div><label for="stmtEditPhone">رقم الهاتف</label><input id="stmtEditPhone" inputmode="tel" value="' + esc(p.phone || '') + '"></div>' +
       '</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
         '<button type="button" class="btn btn-gold btn-sm" id="stmtEditSave">حفظ التعديلات</button>' +
@@ -617,7 +660,7 @@ function openStatement(id){
     '<div class="card" style="margin-top:14px"><h3>تسجيل حمولة جديدة لهذا العميل</h3>' +
       '<form id="stmtLoadForm"><div class="form-grid">' +
         '<div><label for="stmtLoadDate">التاريخ</label><input type="date" id="stmtLoadDate"></div>' +
-        '<div><label for="stmtLoadTicket">رقم الكارتة (اختياري)</label><input id="stmtLoadTicket" placeholder="رقم كارتة الميزان"></div>' +
+        '<div><label for="stmtLoadTicket">رقم بطاقة الميزان (اختياري)</label><input id="stmtLoadTicket" placeholder="رقم بطاقة الميزان"></div>' +
         '<div><label for="stmtLoadTons">الكمية — طن</label><input type="number" id="stmtLoadTons" min="0" step="1" placeholder="مثال: 2"></div>' +
         '<div><label for="stmtLoadKg">الكمية — كيلو (0 إلى 999)</label><input type="number" id="stmtLoadKg" min="0" max="999" step="1" placeholder="مثال: 500"></div>' +
         '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="number" id="stmtLoadPrice" min="0" step="0.01" placeholder="مثال: 5000"></div>' +
@@ -632,7 +675,7 @@ function openStatement(id){
       '<form id="stmtPayForm"><div class="form-grid">' +
         '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="number" id="stmtPayAmount" min="0" step="0.01" placeholder="مثال: 8000"></div>' +
         '<div><label for="stmtPayDate">التاريخ</label><input type="date" id="stmtPayDate"></div>' +
-        '<div class="full"><label for="stmtPayNote">ملاحظة (دفعة / حسبة)</label><input id="stmtPayNote" placeholder="مثال: حسبة قبل الحمولة"></div>' +
+        '<div class="full"><label for="stmtPayNote">ملاحظة (دفعة / تسوية)</label><input id="stmtPayNote" placeholder="مثال: تسوية قبل الحمولة"></div>' +
       '</div>' +
       '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الدفعة</button></div>' +
       '<div class="error" id="stmtPayError"></div></form>' +
@@ -651,11 +694,11 @@ function openStatement(id){
     '<div class="card">' +
     '<button type="button" class="btn btn-outline btn-sm" data-back>← رجوع</button>' +
     '<h2>كشف حساب — ' + esc(p.name) + '</h2>' +
-    '<p class="muted">تليفون: <span style="direction:ltr;unicode-bidi:isolate">' + esc(p.phone || '') + '</span></p>' +
+    '<p class="muted">الهاتف: <span style="direction:ltr;unicode-bidi:isolate">' + esc(p.phone || '') + '</span></p>' +
     '<div class="stats">' +
       '<div class="stat"><div class="lbl">إجمالي الحمولات</div><div class="val">' + fmt(b.loads) + '</div><div class="sub">جنيه</div></div>' +
       '<div class="stat"><div class="lbl">إجمالي المدفوع</div><div class="val">' + fmt(b.pays) + '</div><div class="sub">جنيه</div></div>' +
-      '<div class="stat"><div class="lbl">ليه</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">له</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
       '<div class="stat"><div class="lbl">عليه</div><div class="val ' + (split.aleh > 0 ? 'pos' : 'muted') + '">' + fmt(split.aleh) + '</div><div class="sub">جنيه</div></div>' +
     '</div>' +
     '<a class="btn btn-green" id="stmtWa-supplier" href="' + waHref + '" target="_blank" rel="noopener">إرسال كشف الحساب على واتساب</a>' +
@@ -675,6 +718,9 @@ function openStatement(id){
     panel.hidden = true;
     listView.hidden = false;
   });
+  panel.querySelector('#stmtWa-supplier').addEventListener('click', function(){
+    showToast('تم فتح واتساب لإرسال كشف الحساب');
+  });
   /* (أ) تعديل بيانات العميل */
   var stmtEditForm = panel.querySelector('#stmtEditForm');
   panel.querySelector('#stmtEditBtn').addEventListener('click', function(){
@@ -686,8 +732,8 @@ function openStatement(id){
   panel.querySelector('#stmtEditSave').addEventListener('click', function(){
     var nm = panel.querySelector('#stmtEditName').value.trim();
     var ph = panel.querySelector('#stmtEditPhone').value.trim();
-    if (!nm) { showError('#stmtEditError', 'اكتب اسم العميل.'); return; }
-    if (!ph) { showError('#stmtEditError', 'اكتب رقم تليفون العميل.'); return; }
+    if (!nm) { showError('#stmtEditError', 'أدخل اسم العميل.'); return; }
+    if (!ph) { showError('#stmtEditError', 'أدخل رقم هاتف العميل.'); return; }
     hideError('#stmtEditError');
     p.name = nm; p.phone = ph;
     saveDB();
@@ -700,7 +746,7 @@ function openStatement(id){
     var total = calcTotal(panel.querySelector('#stmtLoadTons').value, panel.querySelector('#stmtLoadKg').value, panel.querySelector('#stmtLoadPrice').value);
     panel.querySelector('#stmtLoadPreview').textContent = 'الإجمالي: ' + fmt(total) + ' جنيه  (' + qtyText(panel.querySelector('#stmtLoadTons').value, panel.querySelector('#stmtLoadKg').value) + ')';
     var proj = balanceProjected(b.bal + total);
-    panel.querySelector('#stmtLoadProjected').innerHTML = 'الرصيد بعد الحمولة دي: <span class="' + proj.cls + '">' + esc(proj.text) + '</span>';
+    panel.querySelector('#stmtLoadProjected').innerHTML = 'الرصيد بعد هذه الحمولة: <span class="' + proj.cls + '">' + esc(proj.text) + '</span>';
   };
   ['stmtLoadTons', 'stmtLoadKg', 'stmtLoadPrice'].forEach(function(cid){
     panel.querySelector('#' + cid).addEventListener('input', updateStmtPreview);
@@ -712,10 +758,10 @@ function openStatement(id){
     var kg = +panel.querySelector('#stmtLoadKg').value;
     var price = +panel.querySelector('#stmtLoadPrice').value;
     var date = panel.querySelector('#stmtLoadDate').value || todayISO();
-    if (!(tons >= 0)) { showError('#stmtLoadError', 'كمية الطن لازم تكون صفر أو أكتر.'); return; }
-    if (!(kg >= 0 && kg <= 999)) { showError('#stmtLoadError', 'الكيلو لازم يكون بين 0 و 999.'); return; }
-    if (!(tons > 0 || kg > 0)) { showError('#stmtLoadError', 'اكتب الكمية بالطن أو بالكيلو.'); return; }
-    if (!(price > 0)) { showError('#stmtLoadError', 'سعر الطن لازم يكون أكبر من صفر.'); return; }
+    if (!(tons >= 0)) { showError('#stmtLoadError', 'يجب أن تكون كمية الطن صفرًا أو أكثر.'); return; }
+    if (!(kg >= 0 && kg <= 999)) { showError('#stmtLoadError', 'يجب أن تكون الكمية بالكيلو بين 0 و 999.'); return; }
+    if (!(tons > 0 || kg > 0)) { showError('#stmtLoadError', 'أدخل الكمية بالطن أو بالكيلو.'); return; }
+    if (!(price > 0)) { showError('#stmtLoadError', 'يجب أن يكون سعر الطن أكبر من صفر.'); return; }
     hideError('#stmtLoadError');
     db.loads.push({
       id: uid(), personId: id,
@@ -733,7 +779,7 @@ function openStatement(id){
     e.preventDefault();
     var amount = +panel.querySelector('#stmtPayAmount').value;
     var date = panel.querySelector('#stmtPayDate').value || todayISO();
-    if (!(amount > 0)) { showError('#stmtPayError', 'المبلغ لازم يكون أكبر من صفر.'); return; }
+    if (!(amount > 0)) { showError('#stmtPayError', 'يجب أن يكون المبلغ أكبر من صفر.'); return; }
     hideError('#stmtPayError');
     db.payments.push({
       id: uid(), personId: id,
@@ -860,8 +906,8 @@ $('#supplierForm').addEventListener('submit', function(e){
   e.preventDefault();
   var name = $('#supName').value.trim();
   var phone = $('#supPhone').value.trim();
-  if (!name) { showError('#supError', 'اكتب اسم العميل.'); return; }
-  if (!phone) { showError('#supError', 'اكتب رقم تليفون العميل.'); return; }
+  if (!name) { showError('#supError', 'أدخل اسم العميل.'); return; }
+  if (!phone) { showError('#supError', 'أدخل رقم هاتف العميل.'); return; }
   hideError('#supError');
   db.suppliers.push({ id: uid(), name: name, phone: phone });
   saveDB(); renderAll();
@@ -871,7 +917,7 @@ $('#expForm').addEventListener('submit', function(e){
   e.preventDefault();
   var amount = +$('#expAmount').value;
   var date = $('#expDate').value || todayISO();
-  if (!(amount > 0)) { showError('#expError', 'المبلغ لازم يكون أكبر من صفر.'); return; }
+  if (!(amount > 0)) { showError('#expError', 'يجب أن يكون المبلغ أكبر من صفر.'); return; }
   hideError('#expError');
   db.expenses.push({
     id: uid(), date: date, category: $('#expCategory').value,
@@ -882,7 +928,7 @@ $('#expForm').addEventListener('submit', function(e){
   $('#expDate').value = todayISO();
 });
 
-/* البحث — يفلتر العملاء بالاسم أو رقم التليفون */
+/* البحث — يفلتر العملاء بالاسم أو رقم الهاتف */
 $('#peopleSearch').addEventListener('input', function(){ renderPeople(); });
 
 /* التقارير */

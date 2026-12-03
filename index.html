@@ -192,11 +192,11 @@ footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0
           </div>
           <div>
             <label for="loadTons">الكمية — طن</label>
-            <input type="number" id="loadTons" min="0" step="1" value="0">
+            <input type="number" id="loadTons" min="0" step="1" placeholder="مثال: 2">
           </div>
           <div>
             <label for="loadKg">الكمية — كيلو (0 إلى 999)</label>
-            <input type="number" id="loadKg" min="0" max="999" step="1" value="0">
+            <input type="number" id="loadKg" min="0" max="999" step="1" placeholder="مثال: 500">
           </div>
           <div>
             <label for="loadPrice">سعر الطن (جنيه)</label>
@@ -622,8 +622,8 @@ function openStatement(type, id){
       '<form id="stmtLoadForm"><div class="form-grid">' +
         '<div><label for="stmtLoadDate">التاريخ</label><input type="date" id="stmtLoadDate"></div>' +
         '<div><label for="stmtLoadTicket">رقم الكارتة (اختياري)</label><input id="stmtLoadTicket" placeholder="رقم كارتة الميزان"></div>' +
-        '<div><label for="stmtLoadTons">الكمية — طن</label><input type="number" id="stmtLoadTons" min="0" step="1" value="0"></div>' +
-        '<div><label for="stmtLoadKg">الكمية — كيلو (0 إلى 999)</label><input type="number" id="stmtLoadKg" min="0" max="999" step="1" value="0"></div>' +
+        '<div><label for="stmtLoadTons">الكمية — طن</label><input type="number" id="stmtLoadTons" min="0" step="1" placeholder="مثال: 2"></div>' +
+        '<div><label for="stmtLoadKg">الكمية — كيلو (0 إلى 999)</label><input type="number" id="stmtLoadKg" min="0" max="999" step="1" placeholder="مثال: 500"></div>' +
         '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="number" id="stmtLoadPrice" min="0" step="0.01" placeholder="مثال: 5000"></div>' +
         '<div><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
       '</div>' +
@@ -903,7 +903,7 @@ $('#loadForm').addEventListener('submit', function(e){
   saveDB(); renderAll();
   e.target.reset();
   $('#loadDate').value = todayISO();
-  $('#loadTons').value = 0; $('#loadKg').value = 0;
+  $('#loadTons').value = ''; $('#loadKg').value = '';
   updateLoadPreview();
 });
 

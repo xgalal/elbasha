@@ -184,18 +184,6 @@ section.tab.active{animation:viewIn .35s ease both}
 .splash-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));animation:splashFill 3.4s ease forwards}
 @keyframes splashFill{from{width:0}to{width:100%}}
 .splash-credit{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:var(--muted);font-size:15px;font-weight:700}
-/* شاشة الصيانة — تظهر بعد شاشة التحميل وتغطي التطبيق كاملاً طالما وضع الصيانة مفعّل */
-.maintenance{position:fixed;inset:0;z-index:250;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0e0e0e;color:#F5F1E6;text-align:center;padding:0 24px}
-.maintenance[hidden]{display:none}
-.maintenance-logo{width:150px;height:150px;object-fit:contain;animation:maintPulse 2.2s ease-in-out infinite}
-@keyframes maintPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.92}}
-.maintenance-title{font-family:"Changa",sans-serif;font-size:34px;font-weight:800;line-height:1.3;background:linear-gradient(180deg,#F6D36E,#B8860B);-webkit-background-clip:text;background-clip:text;color:transparent}
-.maintenance-sub{font-size:19px;font-weight:700;color:#d8d2c4}
-.maintenance-dots{display:flex;gap:8px}
-.maintenance-dots span{width:9px;height:9px;border-radius:50%;background:#C9A227;animation:maintDot 1.4s ease-in-out infinite}
-.maintenance-dots span:nth-child(2){animation-delay:.2s}
-.maintenance-dots span:nth-child(3){animation-delay:.4s}
-@keyframes maintDot{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-7px);opacity:1}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -207,12 +195,6 @@ section.tab.active{animation:viewIn .35s ease both}
     <div class="splash-bar" role="progressbar" aria-label="جارٍ التحميل"><span class="splash-fill"></span></div>
   </div>
   <div class="splash-credit">برمجة وتصميم — المهندس جلال مسعد</div>
-</div>
-<div class="maintenance" id="maintenance" hidden aria-hidden="true">
-  <img src="logo.png" alt="شعار الباشا" class="maintenance-logo">
-  <div class="maintenance-title">التطبيق في فترة صيانة</div>
-  <div class="maintenance-sub">يعمل عليها المهندس جلال مسعد</div>
-  <div class="maintenance-dots" aria-hidden="true"><span></span><span></span><span></span></div>
 </div>
 <div class="bg-shapes" aria-hidden="true"></div>
 <div class="container">
@@ -332,9 +314,6 @@ section.tab.active{animation:viewIn .35s ease both}
 
 <script>
 'use strict';
-/* ================= وضع الصيانة ================= */
-/* التطبيق مغلق حالياً بشاشة صيانة. لفتح التطبيق مجددًا: غيّر MAINTENANCE_MODE إلى false ثم انشر النسخة الجديدة — لا حاجة لأي تغيير آخر. */
-const MAINTENANCE_MODE = true;
 /* ================= البيانات ================= */
 var DB_KEY = 'elbasha-db-v2';
 function uid(){ return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -404,7 +383,6 @@ function balanceLabel(bal){
   return { text: 'متعادل', cls: 'muted' };
 }
 
-/* تفكيك الرصيد إلى «له» و«عليه» من وجهة نظر الطرف */
 /* تفكيك الرصيد إلى «له» و«عليه» من وجهة نظر العميل */
 function balanceSplit(bal){
   return { leh: Math.max(bal, 0), aleh: Math.max(-bal, 0) };
@@ -417,11 +395,8 @@ function balanceHTML(id){
   return '<span class="' + l.cls + '">' + esc(l.text) + '</span>';
 }
 
-/* إجمالي الكمية (طن) لطرف معين */
-
 /* سطر الرصيد النهائي الصريح في رسالة الواتساب — نفس اتجاه كشف الحساب على الشاشة */
-/* سطر الرصيد النهائي الصريح في رسالة الواتساب — نفس اتجاه كشف الحساب على الشاشة */
-function waBalanceLine(name, bal){
+function waBalanceLine(bal){
   if (bal === 0) return 'الحساب متعادل';
   return bal > 0 ? ('المتبقي ليك عندنا: ' + fmt(bal) + ' جنيه') : ('المتبقي عليك لينا: ' + fmt(-bal) + ' جنيه');
 }
@@ -688,7 +663,7 @@ function openStatement(id){
     var desc = '', amt = 0;
     if (r.kind === 'load') {
       var l = r.data;
-      desc = 'حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن' + (l.ticketNo ? ' — بطاقة ' + esc(l.ticketNo) : '');
+      desc = 'حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن';
       amt = l.total; running += amt;
     } else {
       var pm = r.data;
@@ -705,7 +680,7 @@ function openStatement(id){
   rows.forEach(function(r){
     if (r.kind === 'load') {
       var l = r.data;
-      waLines.push(r.date + ': حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه' + (l.ticketNo ? ' — بطاقة ' + l.ticketNo : ''));
+      waLines.push(r.date + ': حمولة — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه');
     } else {
       var pm = r.data;
       waLines.push(r.date + ': فلوس دفعتها له ' + fmt(pm.amount) + ' جنيه' + (pm.note ? ' — ' + pm.note : ''));
@@ -714,7 +689,7 @@ function openStatement(id){
   waLines.push('—————————————');
   waLines.push('إجمالي الحمولات: ' + fmt(b.loads) + ' جنيه');
   waLines.push('إجمالي الفلوس اللي دفعتها: ' + fmt(b.pays) + ' جنيه');
-  waLines.push(waBalanceLine(p.name, b.bal));
+  waLines.push(waBalanceLine(b.bal));
   var waText = waLines.join('\n');
   var waHref = 'https://wa.me/' + normPhone(p.phone) + '?text=' + encodeURIComponent(waText);
   var panel = $('#supStatement');
@@ -846,7 +821,7 @@ function openStatement(id){
       id: uid(), personId: id,
       date: date, tons: tons, kg: kg, pricePerTon: price,
       total: calcTotal(tons, kg, price),
-      ticketNo: '', note: note
+      note: note
     });
     if (paid > 0) {
       db.payments.push({
@@ -1073,20 +1048,12 @@ renderAll();
   var fadeDelay = reduced ? 100 : 3600;
   var removeDelay = reduced ? 300 : 4000;
   var fadeTimer = setTimeout(function(){ splash.classList.add('fading'); }, fadeDelay);
-  var removeTimer = setTimeout(function(){ splash.remove(); showMaintenance(); }, removeDelay);
+  var removeTimer = setTimeout(function(){ splash.remove(); }, removeDelay);
+  /* خطاف للاختبارات: إخفاء شاشة التحميل فوراً */
   window.__hideSplash = function(){
     clearTimeout(fadeTimer); clearTimeout(removeTimer);
     splash.remove();
-    showMaintenance();
   };
-  /* بعد انتهاء شاشة التحميل: لو وضع الصيانة مفعّل، تظهر شاشة الصيانة وتغطي التطبيق */
-  function showMaintenance(){
-    if (!MAINTENANCE_MODE) return;
-    var m = document.getElementById('maintenance');
-    if (!m) return;
-    m.hidden = false;
-    m.setAttribute('aria-hidden', 'false');
-  }
 })();
 </script>
 </body>

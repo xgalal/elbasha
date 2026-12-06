@@ -57,17 +57,6 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 @keyframes themePop{0%{transform:rotate(-120deg) scale(.4)}60%{transform:rotate(10deg) scale(1.15)}100%{transform:rotate(0) scale(1)}}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .banner{margin:14px 0;background:#C9A22722;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-/* ===== v21: بوابة الدخول بحساب جوجل ===== */
-.auth-gate{position:relative;z-index:1;max-width:480px;margin:60px auto 0;background:var(--card);border:1.5px solid var(--gold);border-radius:16px;padding:28px 22px;text-align:center}
-.auth-gate-logo{width:110px;height:110px;object-fit:contain}
-.auth-gate-name{font-family:"Changa",sans-serif;font-size:30px;font-weight:800;margin-top:6px}
-.auth-gate-note{color:var(--muted);font-weight:700;font-size:16px;line-height:1.7;margin:10px 0 18px}
-.auth-gate .btn{width:100%;min-height:48px;font-size:17px}
-.auth-gate-status{margin:12px 0 0}
-.auth-gate[hidden],#appMain[hidden],#signOutBtn[hidden],#authUserLine[hidden]{display:none}
-.drawer-auth{padding:0 14px 16px}
-.drawer-auth .btn{width:100%;min-height:44px}
-#authUserLine{text-align:center;font-size:13px;margin:8px 0 0;overflow-wrap:anywhere}
 .banner p{margin:0;font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;word-spacing:normal;letter-spacing:normal;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
 .btn-gold{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111}
@@ -235,13 +224,6 @@ section.tab.active{animation:viewIn .35s ease both}
   <div class="splash-credit">برمجة وتصميم — المهندس جلال مسعد</div>
 </div>
 <div class="bg-shapes" aria-hidden="true"></div>
-<div class="auth-gate" id="authGate" hidden>
-  <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون" class="auth-gate-logo">
-  <div class="auth-gate-name">الباشا</div>
-  <p class="auth-gate-note">سجّل الدخول بحساب جوجل لعرض بياناتك ومزامنتها على جميع أجهزتك.</p>
-  <button class="btn btn-gold" id="googleSignInBtn" type="button">المتابعة بحساب جوجل</button>
-  <p class="muted auth-gate-status" id="authGateStatus"></p>
-</div>
 <div class="container" id="appMain">
   <header class="site">
     <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
@@ -258,7 +240,7 @@ section.tab.active{animation:viewIn .35s ease both}
   </header>
 
   <div class="banner" id="demoBanner">
-    <p>نسخة تجريبية — البيانات على المتصفح فقط، والمزامنة بحساب جوجل في التحديث القادم</p>
+    <p>نسخة تجريبية — البيانات محفوظة على جهازك وتُزامَن على السحابة دون تسجيل دخول</p>
   </div>
 
   <!-- ===== العملاء (الصفحة الافتتاحية — بلا لوحة تحكم) ===== -->
@@ -425,10 +407,6 @@ section.tab.active{animation:viewIn .35s ease both}
     <button type="button" class="drawer-item" data-tab="factory">المصنع</button>
     <button type="button" class="drawer-item" data-tab="appointments">المواعيد</button>
   </nav>
-  <div class="drawer-auth">
-    <button class="btn btn-outline btn-sm" id="signOutBtn" type="button" hidden>تسجيل الخروج</button>
-    <p class="muted" id="authUserLine" hidden></p>
-  </div>
   <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -486,15 +464,16 @@ function saveDB(){
   }
 }
 
-/* ================= المزامنة بحساب جوجل (Firebase) ================= */
-/* يعمل التطبيق من غير Firebase تماماً: إن تعذّر تحميل مكتبات جوجل أو كان الجهاز من غير اتصال، تبقى البيانات على المتصفح فقط ولا يظهر أي خطأ */
+/* ================= المزامنة مع قاعدة البيانات (Firebase) ================= */
+/* يعمل التطبيق من غير Firebase تماماً: إن تعذّر تحميل مكتبات Firebase أو كان الجهاز من غير اتصال، تبقى البيانات على المتصفح فقط ولا يظهر أي خطأ.
+   لا شاشة دخول ولا حساب: يُنشئ Firebase هوية مجهولة لهذا الجهاز في الخلفية، وتُحفظ البيانات في مستندها الخاص فقط. */
 var FIREBASE_CONFIG = { apiKey: 'AIzaSyAnRONMtJG7SEf4660AWHaGCK00SW_mWEc', authDomain: 'elbasha-6a2fd.firebaseapp.com', projectId: 'elbasha-6a2fd', storageBucket: 'elbasha-6a2fd.firebasestorage.app', messagingSenderId: '461897207353', appId: '1:461897207353:web:2953bcfc631658f85007e8' };
 var MIGRATED_KEY = 'elbasha-migrated';
 var BACKUP_KEY = 'elbasha-db-v2-backup';
 var firebaseReady = false;
-var authStateKnown = false;
 var firebaseUser = null;
 var cloudSyncTimer = null;
+var anonSignInTried = false;
 function firebaseAvailable(){
   try { return typeof firebase !== 'undefined' && firebase && firebase.apps && firebase.auth && firebase.firestore; }
   catch (e) { return false; }
@@ -525,67 +504,70 @@ function scheduleCloudSync(){
     } catch (e) { /* يعمل التطبيق من غير اتصال */ }
   }, 500);
 }
-/* بوابة الدخول تظهر فقط بعد حسم حالة المصادقة — قبل ذلك تبقى الحالة الأولى للصفحة (البوابة مخفية والتطبيق ظاهر)، فلا تظهر البوابة خطأً أثناء فحص الجلسة المحفوظة */
-function updateAuthUI(){
-  if (!firebaseReady || !authStateKnown) return;
-  var gate = document.getElementById('authGate');
-  var main = document.getElementById('appMain');
-  var outBtn = document.getElementById('signOutBtn');
-  var userLine = document.getElementById('authUserLine');
-  if (firebaseUser) {
-    if (gate) gate.hidden = true;
-    if (main) main.hidden = false;
-    if (outBtn) outBtn.hidden = false;
-    if (userLine) { userLine.hidden = false; userLine.textContent = firebaseUser.email || ''; }
-  } else {
-    if (gate) gate.hidden = false;
-    if (main) main.hidden = true;
-    if (outBtn) outBtn.hidden = true;
-    if (userLine) userLine.hidden = true;
-  }
-}
-/* بعد الدخول: إن وُجد مستند الحساب تُستخدم نسخته (بعد حفظ نسخة احتياطية محلية من بيانات الجهاز)، وإن لم يوجد وكانت على الجهاز بيانات تُرفع مرة واحدة */
-function loadCloudData(user){
+/* مزامنة أولية مع السحابة عند وصول الهوية المجهولة — تُنفَّذ مرة واحدة لكل هوية:
+   - علامة الترحيل مربوطة بالهوية الحالية: قيمة قديمة (مثلاً من محاولة سابقة) لا تُحسب ترحيلاً لهذه الهوية.
+   - إن وُجد مستند سحابي لهذه الهوية: عند أول ترحيل تُحفظ بيانات الجهاز نسخة احتياطية محلية أولاً ثم تُستخدم نسخة السحابة، وإن كانت بيانات الجهاز موجودة أصلاً تبقى هي المرجع وتُرفع للسحابة مع الحفظ التالي.
+   - إن لم يوجد مستند وكانت على الجهاز بيانات: تُرفع مرة واحدة.
+   - إن فشل أي شيء يبقى التطبيق يعمل محلياً بالكامل. */
+function syncFromCloud(user){
   var ref = cloudDocRef();
-  if (!ref) { updateAuthUI(); return; }
+  if (!ref) return;
   try {
+    var migratedUid = null;
+    try { migratedUid = localStorage.getItem(MIGRATED_KEY); } catch (e) {}
+    var migrated = (migratedUid === user.uid);
+    var done = function(){
+      try { localStorage.setItem(MIGRATED_KEY, user.uid); } catch (e) {}
+    };
     ref.get().then(function(snap){
       try {
         if (snap && snap.exists) {
           var data = snap.data();
           if (data && typeof data === 'object') {
-            try { localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); } catch (e) {}
-            db = data;
-            migrateDB();
-            saveDB();
-            renderAll();
+            if (!migrated || isDbEmpty(db)) {
+              try { localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); } catch (e) {}
+              db = data;
+              migrateDB();
+              saveDB();
+              renderAll();
+            }
+            done();
           }
         } else if (!isDbEmpty(db)) {
-          var copy = JSON.parse(JSON.stringify(db));
-          ref.set(copy).then(function(){
-            try { localStorage.setItem(MIGRATED_KEY, user.uid); } catch (e) {}
-          }).catch(function(){});
+          var up = ref.set(JSON.parse(JSON.stringify(db)));
+          if (up && up.then) up.then(done, function(){});
+          else done();
         } else {
-          ref.set(JSON.parse(JSON.stringify(db))).catch(function(){});
+          var upEmpty = ref.set(JSON.parse(JSON.stringify(db)));
+          if (upEmpty && upEmpty.then) upEmpty.then(done, function(){});
+          else done();
         }
       } catch (e) { /* تبقى النسخة المحلية */ }
-      updateAuthUI();
-    }).catch(function(){ updateAuthUI(); });
-  } catch (e) { updateAuthUI(); }
+    }).catch(function(){ /* يعمل التطبيق من غير اتصال */ });
+  } catch (e) { /* يعمل التطبيق من غير اتصال */ }
 }
+/* حالة المصادقة: الواجهة مفتوحة أصلاً على العملاء من غير انتظار — وصول الهوية المجهولة يبدأ المزامنة السحابية في الخلفية فقط */
 function handleAuthState(user){
   if (user) {
     firebaseUser = user;
-    /* وصول مستخدم يعني أن حالة المصادقة حُسمت: تُحدَّث الواجهة فوراً، ثم تُجلب بيانات السحابة في الخلفية من غير أن توقف الواجهة */
-    authStateKnown = true;
-    updateAuthUI();
-    loadCloudData(user);
-  } else {
-    var wasSignedIn = !!firebaseUser;
-    firebaseUser = null;
-    if (wasSignedIn) { db = emptyDB(); renderAll(); }
-    updateAuthUI();
+    syncFromCloud(user);
+  } else if (!anonSignInTried) {
+    anonSignInTried = true;
+    startAnonymousSignIn();
   }
+  /* إن فشل الدخول المجهول يبقى التطبيق يعمل محلياً بالكامل من غير أي خطأ */
+}
+/* دخول مجهول غير مرئي: بلا أي إجراء من المستخدم وبلا شاشة دخول — هوية خاصة بهذا الجهاز فقط */
+function startAnonymousSignIn(){
+  try {
+    if (!firebaseAvailable()) return;
+    var authObj = firebase.auth();
+    if (!authObj || typeof authObj.signInAnonymously !== 'function') return;
+    var p = authObj.signInAnonymously();
+    if (p && p.catch) p.catch(function(err){
+      try { console.warn('الدخول المجهول:', err && err.code ? err.code : err); } catch (e2) {}
+    });
+  } catch (e) { /* يعمل التطبيق من غير اتصال */ }
 }
 /* تحميل مكتبات Firebase ديناميكياً: أي حجب أو بطء في الشبكة لا يوقف التطبيق أبداً */
 function initFirebaseApp(){
@@ -593,8 +575,7 @@ function initFirebaseApp(){
     if (typeof firebase === 'undefined' || !firebase.apps) return;
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     firebaseReady = true;
-    firebase.auth().onAuthStateChanged(handleAuthState);
-    /* تثبيت استمرارية الجلسة على هذا الجهاز */
+    /* تثبيت استمرارية الجلسة المجهولة على هذا الجهاز */
     try {
       var authObj = firebase.auth();
       if (authObj.setPersistence && firebase.auth.Auth && firebase.auth.Auth.Persistence && firebase.auth.Auth.Persistence.LOCAL) {
@@ -602,27 +583,7 @@ function initFirebaseApp(){
         if (persistInit && persistInit.catch) persistInit.catch(function(){});
       }
     } catch (e) {}
-    /* حسم حالة المصادقة قبل إظهار بوابة الدخول أو إخفائها: عند اكتمال الفحص الأول تُحدَّث الواجهة، وإن تأخر الفحص يتدخل مؤقت احتياطي بعد 6 ثوانٍ حتى يرى المستخدم الخارج فعلاً بوابة الدخول */
-    var authKnownTimer = setTimeout(function(){ authStateKnown = true; updateAuthUI(); }, 6000);
-    try {
-      var authObj2 = firebase.auth();
-      if (authObj2 && typeof authObj2.authStateReady === 'function') {
-        var readyPromise = authObj2.authStateReady();
-        if (readyPromise && readyPromise.then) {
-          readyPromise.then(function(){ clearTimeout(authKnownTimer); authStateKnown = true; updateAuthUI(); });
-          if (readyPromise.catch) readyPromise.catch(function(){ clearTimeout(authKnownTimer); authStateKnown = true; updateAuthUI(); });
-        }
-      }
-    } catch (e) { /* يعمل المؤقت الاحتياطي */ }
-    /* إكمال نتيجة الدخول بإعادة التوجيه: المستخدم يصل عبر onAuthStateChanged، وهنا تُسجَّل أي مشكلة فقط */
-    try {
-      var redirectResult = firebase.auth().getRedirectResult();
-      if (redirectResult && redirectResult.catch) redirectResult.catch(function(err){
-        try { console.warn('تسجيل الدخول بإعادة التوجيه:', err && err.code ? err.code : err); } catch (e2) {}
-        var st = document.getElementById('authGateStatus');
-        if (st) st.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
-      });
-    } catch (e) { /* تُكمل حالة المصادقة عبر onAuthStateChanged */ }
+    firebase.auth().onAuthStateChanged(handleAuthState);
   } catch (e) { firebaseReady = false; }
 }
 function initFirebase(){
@@ -647,46 +608,6 @@ function initFirebase(){
     loadNext(0);
   } catch (e) { /* يعمل التطبيق من غير Firebase */ }
 }
-document.getElementById('googleSignInBtn').addEventListener('click', function(){
-  if (!firebaseAvailable()) {
-    var st = document.getElementById('authGateStatus');
-    if (st) st.textContent = 'تعذّر الاتصال بخدمة جوجل — تحقق من الاتصال ثم أعد المحاولة.';
-    return;
-  }
-  function showSignInError(err){
-    try { console.warn('تسجيل الدخول بإعادة التوجيه:', err && err.code ? err.code : err); } catch (e2) {}
-    var stErr = document.getElementById('authGateStatus');
-    if (stErr) stErr.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
-  }
-  try {
-    var provider = new firebase.auth.GoogleAuthProvider();
-    /* الدخول بإعادة التوجيه بدل النافذة المنبثقة: النافذة غير موثوقة على الهاتف */
-    var authForSignIn = firebase.auth();
-    var persistPromise = null;
-    try {
-      if (authForSignIn.setPersistence && firebase.auth.Auth && firebase.auth.Auth.Persistence && firebase.auth.Auth.Persistence.LOCAL) {
-        persistPromise = authForSignIn.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-      }
-    } catch (e2) {}
-    var startRedirect = function(){
-      try {
-        var p = authForSignIn.signInWithRedirect(provider);
-        if (p && p.catch) p.catch(showSignInError);
-      } catch (e3) { showSignInError(e3); }
-    };
-    if (persistPromise && persistPromise.then) persistPromise.then(startRedirect, startRedirect);
-    else startRedirect();
-  } catch (e) {
-    showSignInError(e);
-  }
-});
-document.getElementById('signOutBtn').addEventListener('click', function(){
-  if (!firebaseAvailable()) return;
-  try {
-    var p = firebase.auth().signOut();
-    if (p && p.catch) p.catch(function(){});
-  } catch (e) {}
-});
 
 /* ================= أدوات ================= */
 function $(s){ return document.querySelector(s); }

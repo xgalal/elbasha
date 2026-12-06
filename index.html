@@ -492,6 +492,7 @@ var FIREBASE_CONFIG = { apiKey: 'AIzaSyAnRONMtJG7SEf4660AWHaGCK00SW_mWEc', authD
 var MIGRATED_KEY = 'elbasha-migrated';
 var BACKUP_KEY = 'elbasha-db-v2-backup';
 var firebaseReady = false;
+var authStateKnown = false;
 var firebaseUser = null;
 var cloudSyncTimer = null;
 function firebaseAvailable(){
@@ -524,9 +525,9 @@ function scheduleCloudSync(){
     } catch (e) { /* يعمل التطبيق من غير اتصال */ }
   }, 500);
 }
-/* بوابة الدخول تظهر فقط عند تحميل Firebase ووجود حالة خروج فعلية — في الوضع المحلي تبقى مخفية */
+/* بوابة الدخول تظهر فقط بعد حسم حالة المصادقة — قبل ذلك تبقى الحالة الأولى للصفحة (البوابة مخفية والتطبيق ظاهر)، فلا تظهر البوابة خطأً أثناء فحص الجلسة المحفوظة */
 function updateAuthUI(){
-  if (!firebaseReady) return;
+  if (!firebaseReady || !authStateKnown) return;
   var gate = document.getElementById('authGate');
   var main = document.getElementById('appMain');
   var outBtn = document.getElementById('signOutBtn');
@@ -575,6 +576,9 @@ function loadCloudData(user){
 function handleAuthState(user){
   if (user) {
     firebaseUser = user;
+    /* وصول مستخدم يعني أن حالة المصادقة حُسمت: تُحدَّث الواجهة فوراً، ثم تُجلب بيانات السحابة في الخلفية من غير أن توقف الواجهة */
+    authStateKnown = true;
+    updateAuthUI();
     loadCloudData(user);
   } else {
     var wasSignedIn = !!firebaseUser;
@@ -590,6 +594,26 @@ function initFirebaseApp(){
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     firebaseReady = true;
     firebase.auth().onAuthStateChanged(handleAuthState);
+    /* تثبيت استمرارية الجلسة على هذا الجهاز */
+    try {
+      var authObj = firebase.auth();
+      if (authObj.setPersistence && firebase.auth.Auth && firebase.auth.Auth.Persistence && firebase.auth.Auth.Persistence.LOCAL) {
+        var persistInit = authObj.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        if (persistInit && persistInit.catch) persistInit.catch(function(){});
+      }
+    } catch (e) {}
+    /* حسم حالة المصادقة قبل إظهار بوابة الدخول أو إخفائها: عند اكتمال الفحص الأول تُحدَّث الواجهة، وإن تأخر الفحص يتدخل مؤقت احتياطي بعد 6 ثوانٍ حتى يرى المستخدم الخارج فعلاً بوابة الدخول */
+    var authKnownTimer = setTimeout(function(){ authStateKnown = true; updateAuthUI(); }, 6000);
+    try {
+      var authObj2 = firebase.auth();
+      if (authObj2 && typeof authObj2.authStateReady === 'function') {
+        var readyPromise = authObj2.authStateReady();
+        if (readyPromise && readyPromise.then) {
+          readyPromise.then(function(){ clearTimeout(authKnownTimer); authStateKnown = true; updateAuthUI(); });
+          if (readyPromise.catch) readyPromise.catch(function(){ clearTimeout(authKnownTimer); authStateKnown = true; updateAuthUI(); });
+        }
+      }
+    } catch (e) { /* يعمل المؤقت الاحتياطي */ }
     /* إكمال نتيجة الدخول بإعادة التوجيه: المستخدم يصل عبر onAuthStateChanged، وهنا تُسجَّل أي مشكلة فقط */
     try {
       var redirectResult = firebase.auth().getRedirectResult();
@@ -608,20 +632,19 @@ function initFirebase(){
       'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
       'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
     ];
-    var loaded = 0, settled = false;
+    var settled = false;
     var timer = setTimeout(function(){ settled = true; /* يبقى الوضع المحلي */ }, 8000);
-    urls.forEach(function(src){
+    /* تحميل متسلسل: كل مكتبة بعد اكتمال سابقتها، لضمان ترتيب التهيئة (التطبيق ثم المصادقة ثم قاعدة البيانات) */
+    function loadNext(i){
+      if (settled) return;
+      if (i >= urls.length) { settled = true; clearTimeout(timer); initFirebaseApp(); return; }
       var s = document.createElement('script');
-      s.src = src;
-      s.async = true;
-      s.onload = function(){
-        if (settled) return;
-        loaded++;
-        if (loaded === urls.length) { settled = true; clearTimeout(timer); initFirebaseApp(); }
-      };
+      s.src = urls[i];
+      s.onload = function(){ loadNext(i + 1); };
       s.onerror = function(){ if (!settled) { settled = true; clearTimeout(timer); } };
       document.head.appendChild(s);
-    });
+    }
+    loadNext(0);
   } catch (e) { /* يعمل التطبيق من غير Firebase */ }
 }
 document.getElementById('googleSignInBtn').addEventListener('click', function(){
@@ -630,19 +653,31 @@ document.getElementById('googleSignInBtn').addEventListener('click', function(){
     if (st) st.textContent = 'تعذّر الاتصال بخدمة جوجل — تحقق من الاتصال ثم أعد المحاولة.';
     return;
   }
+  function showSignInError(err){
+    try { console.warn('تسجيل الدخول بإعادة التوجيه:', err && err.code ? err.code : err); } catch (e2) {}
+    var stErr = document.getElementById('authGateStatus');
+    if (stErr) stErr.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
+  }
   try {
     var provider = new firebase.auth.GoogleAuthProvider();
     /* الدخول بإعادة التوجيه بدل النافذة المنبثقة: النافذة غير موثوقة على الهاتف */
-    var p = firebase.auth().signInWithRedirect(provider);
-    if (p && p.catch) p.catch(function(err){
-      try { console.warn('تسجيل الدخول بإعادة التوجيه:', err && err.code ? err.code : err); } catch (e2) {}
-      var st2 = document.getElementById('authGateStatus');
-      if (st2) st2.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
-    });
+    var authForSignIn = firebase.auth();
+    var persistPromise = null;
+    try {
+      if (authForSignIn.setPersistence && firebase.auth.Auth && firebase.auth.Auth.Persistence && firebase.auth.Auth.Persistence.LOCAL) {
+        persistPromise = authForSignIn.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      }
+    } catch (e2) {}
+    var startRedirect = function(){
+      try {
+        var p = authForSignIn.signInWithRedirect(provider);
+        if (p && p.catch) p.catch(showSignInError);
+      } catch (e3) { showSignInError(e3); }
+    };
+    if (persistPromise && persistPromise.then) persistPromise.then(startRedirect, startRedirect);
+    else startRedirect();
   } catch (e) {
-    try { console.warn('تسجيل الدخول بإعادة التوجيه:', e && e.code ? e.code : e); } catch (e2) {}
-    var st3 = document.getElementById('authGateStatus');
-    if (st3) st3.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
+    showSignInError(e);
   }
 });
 document.getElementById('signOutBtn').addEventListener('click', function(){

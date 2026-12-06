@@ -337,20 +337,6 @@ section.tab.active{animation:viewIn .35s ease both}
       </div>
     </div>
     <div class="card">
-      <h3>تسجيل توريد جديد للمصنع</h3>
-      <form id="facDelForm">
-        <div class="form-grid">
-          <div><label for="facDelDate">التاريخ</label><input type="date" id="facDelDate"></div>
-          <div><label for="facDelPrice">سعر الطن (جنيه)</label><input type="number" id="facDelPrice" min="0" step="0.01" placeholder="مثال: 10000"></div>
-          <div><label for="facDelTons">الكمية — طن</label><input type="number" id="facDelTons" min="0" step="1" placeholder="3"></div>
-          <div><label for="facDelKg">الكمية — كيلو</label><input type="number" id="facDelKg" min="0" max="999" step="1" placeholder="0"></div>
-          <div class="full"><label for="facDelNote">ملاحظة (اختياري)</label><input id="facDelNote" placeholder="مثال: نقلة أولى"></div>
-        </div>
-        <div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ التوريد</button></div>
-        <div class="error" id="facDelError"></div>
-      </form>
-    </div>
-    <div class="card">
       <h3>تسجيل فلوس وردت من المصنع</h3>
       <form id="facRecForm">
         <div class="form-grid">
@@ -1811,24 +1797,6 @@ $('#diaryPrintBtn').addEventListener('click', function(){
 });
 
 /* المصنع */
-$('#facDelForm').addEventListener('submit', function(e){
-  e.preventDefault();
-  var tons = +$('#facDelTons').value;
-  var kg = +$('#facDelKg').value;
-  var price = +$('#facDelPrice').value;
-  var date = $('#facDelDate').value || todayISO();
-  if (!(tons > 0 || kg > 0)) { showError('#facDelError', 'أدخل كمية التوريد.'); return; }
-  if (!(price > 0)) { showError('#facDelError', 'أدخل سعر الطن.'); return; }
-  hideError('#facDelError');
-  db.factory.deliveries.push({
-    id: uid(), date: date, tons: tons, kg: kg, pricePerTon: price,
-    total: calcTotal(tons, kg, price), note: $('#facDelNote').value.trim(), source: 'manual'
-  });
-  saveDB();
-  e.target.reset();
-  $('#facDelDate').value = todayISO();
-  renderAll();
-});
 $('#facRecForm').addEventListener('submit', function(e){
   e.preventDefault();
   var amount = +$('#facRecAmount').value;
@@ -1905,7 +1873,6 @@ loadDB();
 applyTheme();
 refreshContactsNote();
 $('#diaryDate').value = todayISO();
-$('#facDelDate').value = todayISO();
 $('#facRecDate').value = todayISO();
 $('#facDayDate').value = todayISO();
 $('#apptDate').value = todayISO();

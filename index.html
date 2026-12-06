@@ -57,6 +57,17 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 @keyframes themePop{0%{transform:rotate(-120deg) scale(.4)}60%{transform:rotate(10deg) scale(1.15)}100%{transform:rotate(0) scale(1)}}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .banner{margin:14px 0;background:#C9A22722;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+/* ===== v21: بوابة الدخول بحساب جوجل ===== */
+.auth-gate{position:relative;z-index:1;max-width:480px;margin:60px auto 0;background:var(--card);border:1.5px solid var(--gold);border-radius:16px;padding:28px 22px;text-align:center}
+.auth-gate-logo{width:110px;height:110px;object-fit:contain}
+.auth-gate-name{font-family:"Changa",sans-serif;font-size:30px;font-weight:800;margin-top:6px}
+.auth-gate-note{color:var(--muted);font-weight:700;font-size:16px;line-height:1.7;margin:10px 0 18px}
+.auth-gate .btn{width:100%;min-height:48px;font-size:17px}
+.auth-gate-status{margin:12px 0 0}
+.auth-gate[hidden],#appMain[hidden],#signOutBtn[hidden],#authUserLine[hidden]{display:none}
+.drawer-auth{padding:0 14px 16px}
+.drawer-auth .btn{width:100%;min-height:44px}
+#authUserLine{text-align:center;font-size:13px;margin:8px 0 0;overflow-wrap:anywhere}
 .banner p{margin:0;font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;word-spacing:normal;letter-spacing:normal;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
 .btn-gold{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111}
@@ -224,7 +235,14 @@ section.tab.active{animation:viewIn .35s ease both}
   <div class="splash-credit">برمجة وتصميم — المهندس جلال مسعد</div>
 </div>
 <div class="bg-shapes" aria-hidden="true"></div>
-<div class="container">
+<div class="auth-gate" id="authGate" hidden>
+  <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون" class="auth-gate-logo">
+  <div class="auth-gate-name">الباشا</div>
+  <p class="auth-gate-note">سجّل الدخول بحساب جوجل لعرض بياناتك ومزامنتها على جميع أجهزتك.</p>
+  <button class="btn btn-gold" id="googleSignInBtn" type="button">المتابعة بحساب جوجل</button>
+  <p class="muted auth-gate-status" id="authGateStatus"></p>
+</div>
+<div class="container" id="appMain">
   <header class="site">
     <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
     <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون">
@@ -241,7 +259,6 @@ section.tab.active{animation:viewIn .35s ease both}
 
   <div class="banner" id="demoBanner">
     <p>نسخة تجريبية — البيانات على المتصفح فقط، والمزامنة بحساب جوجل في التحديث القادم</p>
-    <button class="btn btn-danger btn-sm" id="wipeDataBtn" type="button">مسح كل البيانات</button>
   </div>
 
   <!-- ===== العملاء (الصفحة الافتتاحية — بلا لوحة تحكم) ===== -->
@@ -298,8 +315,9 @@ section.tab.active{animation:viewIn .35s ease both}
         <div><label for="diaryExpLabel">البند</label><select id="diaryExpLabel"><option value="نقل">نقل</option><option value="أجرة عمال">أجرة عمال</option><option value="كارتة / ميزان">كارتة / ميزان</option><option value="أخرى">أخرى</option></select></div>
         <div><label for="diaryExpAmount">المبلغ (جنيه)</label><input type="number" id="diaryExpAmount" min="0" step="0.01" placeholder="مثال: 1500"></div>
         <div><label for="diaryExpKind">طريقة الدفع</label><select id="diaryExpKind"><option value="نقدي">نقدي</option><option value="حساب">حساب متبقٍّ للعامل</option></select></div>
-        <div><label for="diaryExpWorker">اسم العامل (لأجرة العمال)</label><input id="diaryExpWorker" placeholder="مثال: محمد"></div>
+        <div id="diaryExpWorkerWrap" hidden><label for="diaryExpWorker">اسم العامل</label><input id="diaryExpWorker" placeholder="مثال: محمد"></div>
       </div>
+      <div class="total-preview" id="diaryExpWorkerInfo" hidden></div>
       <div style="margin-top:10px"><button class="btn btn-outline btn-sm" type="button" id="diaryExpAddBtn">إضافة المصروف</button></div>
       <div class="total-preview" id="diaryNetPreview">الصافي: —</div>
       <div class="error" id="diaryError"></div>
@@ -407,6 +425,10 @@ section.tab.active{animation:viewIn .35s ease both}
     <button type="button" class="drawer-item" data-tab="factory">المصنع</button>
     <button type="button" class="drawer-item" data-tab="appointments">المواعيد</button>
   </nav>
+  <div class="drawer-auth">
+    <button class="btn btn-outline btn-sm" id="signOutBtn" type="button" hidden>تسجيل الخروج</button>
+    <p class="muted" id="authUserLine" hidden></p>
+  </div>
   <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -450,17 +472,174 @@ function loadDB(){
 function saveDB(){
   try {
     localStorage.setItem(DB_KEY, JSON.stringify(db));
+    scheduleCloudSync();
     return true;
   } catch (e) {
     try {
       var slim = JSON.parse(JSON.stringify(db));
       slim.loads.forEach(function(l){ delete l.photo; });
       localStorage.setItem(DB_KEY, JSON.stringify(slim));
+      scheduleCloudSync();
       showToast('مساحة التخزين امتلأت — حُفظت البيانات من غير صور الكارتات');
       return false;
     } catch (e2) { return false; }
   }
 }
+
+/* ================= المزامنة بحساب جوجل (Firebase) ================= */
+/* يعمل التطبيق من غير Firebase تماماً: إن تعذّر تحميل مكتبات جوجل أو كان الجهاز من غير اتصال، تبقى البيانات على المتصفح فقط ولا يظهر أي خطأ */
+var FIREBASE_CONFIG = { apiKey: 'AIzaSyAnRONMtJG7SEf4660AWHaGCK00SW_mWEc', authDomain: 'elbasha-6a2fd.firebaseapp.com', projectId: 'elbasha-6a2fd', storageBucket: 'elbasha-6a2fd.firebasestorage.app', messagingSenderId: '461897207353', appId: '1:461897207353:web:2953bcfc631658f85007e8' };
+var MIGRATED_KEY = 'elbasha-migrated';
+var BACKUP_KEY = 'elbasha-db-v2-backup';
+var firebaseReady = false;
+var firebaseUser = null;
+var cloudSyncTimer = null;
+function firebaseAvailable(){
+  try { return typeof firebase !== 'undefined' && firebase && firebase.apps && firebase.auth && firebase.firestore; }
+  catch (e) { return false; }
+}
+function cloudDocRef(){
+  if (!firebaseAvailable() || !firebaseUser) return null;
+  try { return firebase.firestore().doc('users/' + firebaseUser.uid + '/data/main'); }
+  catch (e) { return null; }
+}
+function isDbEmpty(d){
+  d = d || db;
+  if (!d) return true;
+  var facDel = d.factory && d.factory.deliveries ? d.factory.deliveries.length : 0;
+  var facRec = d.factory && d.factory.receipts ? d.factory.receipts.length : 0;
+  return !(d.suppliers && d.suppliers.length) && !(d.loads && d.loads.length) && !(d.payments && d.payments.length) && !(d.invoices && d.invoices.length) && !(d.receipts && d.receipts.length) && !(d.diary && d.diary.length) && !(d.appointments && d.appointments.length) && !facDel && !facRec;
+}
+/* حفظ سحابي مؤجل: يكتب نسخة البيانات كاملة في مستند الحساب، من غير أن يعطّل الحفظ المحلي */
+function scheduleCloudSync(){
+  if (!firebaseAvailable() || !firebaseUser) return;
+  if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(function(){
+    cloudSyncTimer = null;
+    var ref = cloudDocRef();
+    if (!ref) return;
+    try {
+      var p = ref.set(JSON.parse(JSON.stringify(db)));
+      if (p && p.catch) p.catch(function(){ /* تبقى النسخة المحلية، وتُعاد المزامنة مع الحفظ التالي */ });
+    } catch (e) { /* يعمل التطبيق من غير اتصال */ }
+  }, 500);
+}
+/* بوابة الدخول تظهر فقط عند تحميل Firebase ووجود حالة خروج فعلية — في الوضع المحلي تبقى مخفية */
+function updateAuthUI(){
+  if (!firebaseReady) return;
+  var gate = document.getElementById('authGate');
+  var main = document.getElementById('appMain');
+  var outBtn = document.getElementById('signOutBtn');
+  var userLine = document.getElementById('authUserLine');
+  if (firebaseUser) {
+    if (gate) gate.hidden = true;
+    if (main) main.hidden = false;
+    if (outBtn) outBtn.hidden = false;
+    if (userLine) { userLine.hidden = false; userLine.textContent = firebaseUser.email || ''; }
+  } else {
+    if (gate) gate.hidden = false;
+    if (main) main.hidden = true;
+    if (outBtn) outBtn.hidden = true;
+    if (userLine) userLine.hidden = true;
+  }
+}
+/* بعد الدخول: إن وُجد مستند الحساب تُستخدم نسخته (بعد حفظ نسخة احتياطية محلية من بيانات الجهاز)، وإن لم يوجد وكانت على الجهاز بيانات تُرفع مرة واحدة */
+function loadCloudData(user){
+  var ref = cloudDocRef();
+  if (!ref) { updateAuthUI(); return; }
+  try {
+    ref.get().then(function(snap){
+      try {
+        if (snap && snap.exists) {
+          var data = snap.data();
+          if (data && typeof data === 'object') {
+            try { localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); } catch (e) {}
+            db = data;
+            migrateDB();
+            saveDB();
+            renderAll();
+          }
+        } else if (!isDbEmpty(db)) {
+          var copy = JSON.parse(JSON.stringify(db));
+          ref.set(copy).then(function(){
+            try { localStorage.setItem(MIGRATED_KEY, user.uid); } catch (e) {}
+          }).catch(function(){});
+        } else {
+          ref.set(JSON.parse(JSON.stringify(db))).catch(function(){});
+        }
+      } catch (e) { /* تبقى النسخة المحلية */ }
+      updateAuthUI();
+    }).catch(function(){ updateAuthUI(); });
+  } catch (e) { updateAuthUI(); }
+}
+function handleAuthState(user){
+  if (user) {
+    firebaseUser = user;
+    loadCloudData(user);
+  } else {
+    var wasSignedIn = !!firebaseUser;
+    firebaseUser = null;
+    if (wasSignedIn) { db = emptyDB(); renderAll(); }
+    updateAuthUI();
+  }
+}
+/* تحميل مكتبات Firebase ديناميكياً: أي حجب أو بطء في الشبكة لا يوقف التطبيق أبداً */
+function initFirebaseApp(){
+  try {
+    if (typeof firebase === 'undefined' || !firebase.apps) return;
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    firebaseReady = true;
+    firebase.auth().onAuthStateChanged(handleAuthState);
+  } catch (e) { firebaseReady = false; }
+}
+function initFirebase(){
+  try {
+    var urls = [
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
+    ];
+    var loaded = 0, settled = false;
+    var timer = setTimeout(function(){ settled = true; /* يبقى الوضع المحلي */ }, 8000);
+    urls.forEach(function(src){
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = function(){
+        if (settled) return;
+        loaded++;
+        if (loaded === urls.length) { settled = true; clearTimeout(timer); initFirebaseApp(); }
+      };
+      s.onerror = function(){ if (!settled) { settled = true; clearTimeout(timer); } };
+      document.head.appendChild(s);
+    });
+  } catch (e) { /* يعمل التطبيق من غير Firebase */ }
+}
+document.getElementById('googleSignInBtn').addEventListener('click', function(){
+  if (!firebaseAvailable()) {
+    var st = document.getElementById('authGateStatus');
+    if (st) st.textContent = 'تعذّر الاتصال بخدمة جوجل — تحقق من الاتصال ثم أعد المحاولة.';
+    return;
+  }
+  try {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    var p = firebase.auth().signInWithPopup(provider);
+    if (p && p.catch) p.catch(function(){
+      var st2 = document.getElementById('authGateStatus');
+      if (st2) st2.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
+    });
+  } catch (e) {
+    var st3 = document.getElementById('authGateStatus');
+    if (st3) st3.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
+  }
+});
+document.getElementById('signOutBtn').addEventListener('click', function(){
+  if (!firebaseAvailable()) return;
+  try {
+    var p = firebase.auth().signOut();
+    if (p && p.catch) p.catch(function(){});
+  } catch (e) {}
+});
 
 /* ================= أدوات ================= */
 function $(s){ return document.querySelector(s); }
@@ -1539,6 +1718,29 @@ function updateDiaryNetPreview(){
   var net = sell - l.total - diaryExpTotal(diaryPendingExpenses);
   el.textContent = 'الصافي: ' + fmt(net) + ' جنيه ' + (net >= 0 ? 'مكسب' : 'خسارة');
 }
+/* نموذج المصروف — اسم العامل والرصيد المتبقي له يظهران فقط عند بند أجرة عمال */
+function diaryWorkerOwed(name){
+  var total = 0;
+  db.diary.forEach(function(t){
+    (t.expenses || []).forEach(function(e){
+      if (e.label === 'أجرة عمال' && e.kind === 'حساب' && e.worker === name) total += (+e.amount || 0);
+    });
+  });
+  return total;
+}
+function updateDiaryExpWorkerInfo(){
+  var info = $('#diaryExpWorkerInfo');
+  var name = $('#diaryExpWorker').value.trim();
+  if (!name) { info.textContent = 'أدخل اسم العامل لعرض المبلغ المتبقي له.'; return; }
+  var owed = diaryWorkerOwed(name);
+  info.textContent = owed > 0 ? 'باقي ليه ' + fmt(owed) + ' جنيه' : 'لا يوجد مبلغ متبقٍّ لهذا العامل';
+}
+function updateDiaryExpForm(){
+  var isWorker = $('#diaryExpLabel').value === 'أجرة عمال';
+  $('#diaryExpWorkerWrap').hidden = !isWorker;
+  $('#diaryExpWorkerInfo').hidden = !isWorker;
+  if (isWorker) updateDiaryExpWorkerInfo();
+}
 /* التوريد يُسجَّل مرة واحدة فقط: عند تسجيل البيع في اليومية يُضاف توريداً في كشف المصنع */
 function addFactoryDeliveryFromTrip(t){
   if (!t.sell) return;
@@ -1744,16 +1946,23 @@ $('#diaryLoadSelect').addEventListener('change', function(){
 ['diarySellTons', 'diarySellKg', 'diarySellPrice'].forEach(function(cid){
   document.getElementById(cid).addEventListener('input', updateDiaryNetPreview);
 });
+$('#diaryExpLabel').addEventListener('change', updateDiaryExpForm);
+$('#diaryExpWorker').addEventListener('input', updateDiaryExpWorkerInfo);
 $('#diaryExpAddBtn').addEventListener('click', function(){
   var amount = +$('#diaryExpAmount').value;
   if (!(amount > 0)) { showError('#diaryError', 'أدخل مبلغ المصروف.'); return; }
+  var label = $('#diaryExpLabel').value;
+  var kind = $('#diaryExpKind').value;
+  var worker = $('#diaryExpWorker').value.trim();
+  if (label === 'أجرة عمال' && kind === 'حساب' && !worker) { showError('#diaryError', 'أدخل اسم العامل.'); return; }
   hideError('#diaryError');
   diaryPendingExpenses.push({
-    label: $('#diaryExpLabel').value, amount: amount,
-    kind: $('#diaryExpKind').value, worker: $('#diaryExpWorker').value.trim()
+    label: label, amount: amount,
+    kind: kind, worker: worker
   });
   $('#diaryExpAmount').value = '';
   $('#diaryExpWorker').value = '';
+  updateDiaryExpWorkerInfo();
   renderDiaryExpList();
   updateDiaryNetPreview();
 });
@@ -1868,16 +2077,6 @@ $('#apptForm').addEventListener('submit', function(e){
   renderAll();
 });
 
-/* مسح كل البيانات نهائياً */
-$('#wipeDataBtn').addEventListener('click', function(){
-  if (!confirm('سيتم مسح كل البيانات نهائياً. هل أنت متأكد؟')) return;
-  db = emptyDB();
-  saveDB();
-  $('#supStatement').hidden = true;
-  $('#peopleListView').hidden = false;
-  renderAll();
-});
-
 /* ================= تشغيل ================= */
 loadDB();
 applyTheme();
@@ -1888,6 +2087,8 @@ $('#facDayDate').value = todayISO();
 $('#apptDate').value = todayISO();
 refreshApptPersonSelect();
 renderAll();
+updateDiaryExpForm();
+initFirebase();
 
 /* شاشة التحميل — تظهر عند كل فتح للتطبيق، ثم تختفي بعد امتلاء الشريط */
 (function(){

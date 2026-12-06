@@ -590,6 +590,15 @@ function initFirebaseApp(){
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     firebaseReady = true;
     firebase.auth().onAuthStateChanged(handleAuthState);
+    /* إكمال نتيجة الدخول بإعادة التوجيه: المستخدم يصل عبر onAuthStateChanged، وهنا تُسجَّل أي مشكلة فقط */
+    try {
+      var redirectResult = firebase.auth().getRedirectResult();
+      if (redirectResult && redirectResult.catch) redirectResult.catch(function(err){
+        try { console.warn('تسجيل الدخول بإعادة التوجيه:', err && err.code ? err.code : err); } catch (e2) {}
+        var st = document.getElementById('authGateStatus');
+        if (st) st.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
+      });
+    } catch (e) { /* تُكمل حالة المصادقة عبر onAuthStateChanged */ }
   } catch (e) { firebaseReady = false; }
 }
 function initFirebase(){
@@ -623,12 +632,15 @@ document.getElementById('googleSignInBtn').addEventListener('click', function(){
   }
   try {
     var provider = new firebase.auth.GoogleAuthProvider();
-    var p = firebase.auth().signInWithPopup(provider);
-    if (p && p.catch) p.catch(function(){
+    /* الدخول بإعادة التوجيه بدل النافذة المنبثقة: النافذة غير موثوقة على الهاتف */
+    var p = firebase.auth().signInWithRedirect(provider);
+    if (p && p.catch) p.catch(function(err){
+      try { console.warn('تسجيل الدخول بإعادة التوجيه:', err && err.code ? err.code : err); } catch (e2) {}
       var st2 = document.getElementById('authGateStatus');
       if (st2) st2.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
     });
   } catch (e) {
+    try { console.warn('تسجيل الدخول بإعادة التوجيه:', e && e.code ? e.code : e); } catch (e2) {}
     var st3 = document.getElementById('authGateStatus');
     if (st3) st3.textContent = 'تعذّر تسجيل الدخول — أعد المحاولة.';
   }

@@ -20,7 +20,7 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
   --green:#22C55E; --red:#EF4444; --line:#2e2a1c; --input:#111111;
   --input-border:#3a3a3a; --table-line:#2a2a2a; --danger:#ff8a8a; --error-ink:#ff9a9a;
   --btn-gold-light:#F6D36E; --btn-gold-deep:#B8860B;
-  --hbg:#111111; --hink:#F5F1E6; --hmuted:#b5b0a6; --hgold-light:#F6D36E; --hgold-deep:#B8860B;
+  --hbg:#111111; --hmuted:#b5b0a6; --hgold-light:#F6D36E; --hgold-deep:#B8860B;
   --spring:cubic-bezier(.3, 1.45, .5, 1);
 }
 html[data-theme="light"]{
@@ -66,7 +66,7 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 .btn-sm{padding:10px 14px;min-height:44px;font-size:14px}
 .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s ease}
 .drawer-overlay.show{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:85vw;background:var(--card);border-left:1px solid var(--line);z-index:100;transform:translateX(105%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.35)}
+.drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:85vw;background:var(--card);border-left:1px solid var(--line);z-index:100;transform:translateX(105%);display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.35)}
 .drawer.open{transform:translateX(0)}
 .drawer-brand{display:flex;align-items:center;gap:12px;background:#0e0e0e;color:#F5F1E6;padding:16px 14px;border-bottom:1px solid #2e2a1c}
 .drawer-brand img{height:48px;width:auto;flex:none}
@@ -204,7 +204,6 @@ section.tab.active{animation:viewIn .35s ease both}
 .load-row{cursor:pointer}
 .load-row:hover td{background:#C9A22714}
 .reminder{border:1.5px solid var(--gold);background:#C9A22718;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:16px}
-.appt-booked{opacity:.75}
 .warn-note{color:var(--error-ink);font-weight:700}
 @media print{
   body *{visibility:hidden}
@@ -470,7 +469,6 @@ function saveDB(){
 var FIREBASE_CONFIG = { apiKey: 'AIzaSyAnRONMtJG7SEf4660AWHaGCK00SW_mWEc', authDomain: 'elbasha-6a2fd.firebaseapp.com', projectId: 'elbasha-6a2fd', storageBucket: 'elbasha-6a2fd.firebasestorage.app', messagingSenderId: '461897207353', appId: '1:461897207353:web:2953bcfc631658f85007e8' };
 var MIGRATED_KEY = 'elbasha-migrated';
 var BACKUP_KEY = 'elbasha-db-v2-backup';
-var firebaseReady = false;
 var firebaseUser = null;
 var cloudSyncTimer = null;
 var anonSignInTried = false;
@@ -533,13 +531,9 @@ function syncFromCloud(user){
             }
             done();
           }
-        } else if (!isDbEmpty(db)) {
+        } else {
           var up = ref.set(JSON.parse(JSON.stringify(db)));
           if (up && up.then) up.then(done, function(){});
-          else done();
-        } else {
-          var upEmpty = ref.set(JSON.parse(JSON.stringify(db)));
-          if (upEmpty && upEmpty.then) upEmpty.then(done, function(){});
           else done();
         }
       } catch (e) { /* تبقى النسخة المحلية */ }
@@ -574,7 +568,6 @@ function initFirebaseApp(){
   try {
     if (typeof firebase === 'undefined' || !firebase.apps) return;
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    firebaseReady = true;
     /* تثبيت استمرارية الجلسة المجهولة على هذا الجهاز */
     try {
       var authObj = firebase.auth();
@@ -584,7 +577,7 @@ function initFirebaseApp(){
       }
     } catch (e) {}
     firebase.auth().onAuthStateChanged(handleAuthState);
-  } catch (e) { firebaseReady = false; }
+  } catch (e) { /* يعمل التطبيق من غير Firebase */ }
 }
 function initFirebase(){
   try {
@@ -716,9 +709,7 @@ function lastMovementBefore(id, date){
 
 <script>
 /* ================= التبويبات ================= */
-var currentTab = 'clients';
 function showTab(name){
-  currentTab = name;
   document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
     b.classList.toggle('active', b.dataset.tab === name);
   });

@@ -282,9 +282,9 @@ section.tab.active{animation:viewIn .35s ease both}
     </div>
     <div class="card">
       <h3>نقلة جديدة</h3>
-      <label for="diaryLoadSelect">سحب الشراء من فاتورة اليوم</label>
+      <label for="diaryLoadSelect">سحب الشراء من فاتورة (اليوم أو آخر 7 أيام)</label>
       <select id="diaryLoadSelect"></select>
-      <div class="total-preview" id="diaryBuyInfo">اختر حمولة من فواتير اليوم لسحب بيانات الشراء منها.</div>
+      <div class="total-preview" id="diaryBuyInfo">اختر حمولة من فواتير اليوم أو الأيام اللي فاتت لسحب بيانات الشراء منها.</div>
       <div class="form-grid">
         <div><label for="diarySellTons">البيع — طن</label><input type="number" id="diarySellTons" min="0" step="1" placeholder="2"></div>
         <div><label for="diarySellKg">البيع — كيلو</label><input type="number" id="diarySellKg" min="0" max="999" step="1" placeholder="0"></div>
@@ -1386,16 +1386,26 @@ function diaryTripNet(t){
   if (!t.sell) return null;
   return Math.round(((+t.sell.total || 0) - (+t.buyTotal || 0) - diaryExpTotal(t.expenses)) * 100) / 100;
 }
+function isoAddDays(iso, n){
+  var d = new Date(iso + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
 function renderDiary(){
   var date = $('#diaryDate').value || todayISO();
-  /* فواتير اليوم: حمولات بتاريخ اليوم لسحب بيانات الشراء منها */
+  /* فواتير آخر 7 أيام حتى تاريخ اليومية: حمولة اليوم أو من الأيام السابقة،
+     والحمولة الواحدة يمكن سحبها في أكثر من نقلة عند تقسيم توريدها على نقلتين */
   var sel = $('#diaryLoadSelect');
-  var todaysLoads = db.loads.filter(function(l){ return l.date === date; });
+  var fromDate = isoAddDays(date, -7);
+  var recentLoads = db.loads.filter(function(l){ return l.date <= date && l.date >= fromDate; });
+  recentLoads.sort(function(a, b){ return (a.date < b.date ? 1 : a.date > b.date ? -1 : 0); });
   var cur = diarySelectedLoadId;
-  sel.innerHTML = '<option value="">— اختر حمولة من فواتير اليوم —</option>' + todaysLoads.map(function(l){
-    return '<option value="' + l.id + '">حمولة رقم ' + loadSeq(l) + ' — ' + esc(personName(l.personId)) + ' — ' + esc(qtyText(l.tons, l.kg)) + '</option>';
+  sel.innerHTML = '<option value="">— اختر حمولة —</option>' + recentLoads.map(function(l){
+    return '<option value="' + l.id + '">حمولة رقم ' + loadSeq(l) + ' — ' + esc(personName(l.personId)) + ' — ' + esc(qtyText(l.tons, l.kg)) + ' — ' + esc(fmtDate(l.date)) + '</option>';
   }).join('');
-  if (cur && todaysLoads.some(function(l){ return l.id === cur; })) sel.value = cur;
+  if (cur && recentLoads.some(function(l){ return l.id === cur; })) sel.value = cur;
   else diarySelectedLoadId = '';
   updateDiaryBuyInfo();
   renderDiaryExpList();
@@ -1495,7 +1505,7 @@ function renderDiary(){
 function updateDiaryBuyInfo(){
   var info = $('#diaryBuyInfo');
   var l = db.loads.find(function(x){ return x.id === diarySelectedLoadId; });
-  if (!l) { info.textContent = 'اختر حمولة من فواتير اليوم لسحب بيانات الشراء منها.'; return; }
+  if (!l) { info.textContent = 'اختر حمولة من فواتير اليوم أو الأيام اللي فاتت لسحب بيانات الشراء منها.'; return; }
   info.textContent = 'الشراء: ' + personName(l.personId) + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' = ' + fmt(l.total) + ' جنيه';
 }
 function renderDiaryExpList(){
@@ -1750,7 +1760,7 @@ $('#diaryExpAddBtn').addEventListener('click', function(){
 $('#diarySaveBtn').addEventListener('click', function(){
   var date = $('#diaryDate').value || todayISO();
   var l = db.loads.find(function(x){ return x.id === diarySelectedLoadId; });
-  if (!l) { showError('#diaryError', 'اختر حمولة من فواتير اليوم أولاً.'); return; }
+  if (!l) { showError('#diaryError', 'اختر حمولة أولاً.'); return; }
   var sellTotal = diarySellCalc();
   var trip = {
     id: uid(), date: date, loadId: l.id, personId: l.personId, personName: personName(l.personId),

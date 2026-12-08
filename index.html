@@ -79,6 +79,9 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 .drawer-brand,.drawer-foot{opacity:0;transform:translateX(28px);transition:opacity .35s ease,transform .35s var(--spring)}
 .drawer.open .drawer-brand,.drawer.open .drawer-foot{opacity:1;transform:translateX(0)}
 .drawer-item.active{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111;border-color:transparent}
+.drawer-auth{display:flex;flex-direction:column;gap:8px;padding:0 14px 8px}
+.drawer-user{padding:10px 14px;font-size:14px;color:var(--muted);text-align:center;word-break:break-all}
+.drawer-user span{direction:ltr;unicode-bidi:plaintext}
 .drawer-foot{margin-top:auto;padding:16px 14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 section.tab{display:none}
 section.tab.active{display:block}
@@ -406,6 +409,11 @@ section.tab.active{animation:viewIn .35s ease both}
     <button type="button" class="drawer-item" data-tab="factory">المصنع</button>
     <button type="button" class="drawer-item" data-tab="appointments">المواعيد</button>
   </nav>
+  <div class="drawer-auth" id="drawerAuth">
+    <button type="button" class="drawer-item" id="googleSignInBtn">تسجيل الدخول بحساب جوجل</button>
+    <div class="drawer-user" id="authUserLine" hidden>متصل بحساب <span id="authUserEmail" dir="ltr"></span></div>
+    <button type="button" class="drawer-item" id="signOutBtn" hidden>تسجيل الخروج</button>
+  </div>
   <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -465,7 +473,8 @@ function saveDB(){
 
 /* ================= المزامنة مع قاعدة البيانات (Firebase) ================= */
 /* يعمل التطبيق من غير Firebase تماماً: إن تعذّر تحميل مكتبات Firebase أو كان الجهاز من غير اتصال، تبقى البيانات على المتصفح فقط ولا يظهر أي خطأ.
-   لا شاشة دخول ولا حساب: يُنشئ Firebase هوية مجهولة لهذا الجهاز في الخلفية، وتُحفظ البيانات في مستندها الخاص فقط. */
+   لا شاشة دخول إجبارية: يُنشئ Firebase هوية مجهولة لهذا الجهاز في الخلفية، وتُحفظ البيانات في مستندها الخاص فقط.
+   الدخول بحساب جوجل اختياري من القايمة الجانبية — بيربط الهوية المجهولة بحساب جوجل (نفس الـ UID) فالبيانات تتبع الحساب على أي جهاز، وكل حساب جوجل ليه مستنده وبياناته الخاصة. */
 var FIREBASE_CONFIG = { apiKey: 'AIzaSyAnRONMtJG7SEf4660AWHaGCK00SW_mWEc', authDomain: 'elbasha-6a2fd.firebaseapp.com', projectId: 'elbasha-6a2fd', storageBucket: 'elbasha-6a2fd.firebasestorage.app', messagingSenderId: '461897207353', appId: '1:461897207353:web:2953bcfc631658f85007e8' };
 var MIGRATED_KEY = 'elbasha-migrated';
 var BACKUP_KEY = 'elbasha-db-v2-backup';
@@ -540,16 +549,121 @@ function syncFromCloud(user){
     }).catch(function(){ /* يعمل التطبيق من غير اتصال */ });
   } catch (e) { /* يعمل التطبيق من غير اتصال */ }
 }
-/* حالة المصادقة: الواجهة مفتوحة أصلاً على العملاء من غير انتظار — وصول الهوية المجهولة يبدأ المزامنة السحابية في الخلفية فقط */
+/* حالة المصادقة: الواجهة مفتوحة أصلاً على العملاء من غير انتظار — وصول الهوية يبدأ المزامنة السحابية في الخلفية فقط */
 function handleAuthState(user){
   if (user) {
     firebaseUser = user;
+    if (user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
+    updateAuthUI();
     syncFromCloud(user);
   } else if (!anonSignInTried) {
     anonSignInTried = true;
     startAnonymousSignIn();
   }
   /* إن فشل الدخول المجهول يبقى التطبيق يعمل محلياً بالكامل من غير أي خطأ */
+}
+/* ============ الدخول بحساب جوجل (اختياري، من القايمة الجانبية) ============
+   - الربط: الهوية المجهولة الحالية تُربط بحساب جوجل (linkWithRedirect — إعادة توجيه مش popup،
+     لأن الـ popup بيفشل على الموبايل). الربط بيحافظ على نفس الـ UID، فكل البيانات الحالية
+     (عملاء وحمولات وفلوس ويومية ومصنع ومواعيد) بتفضل زي ما هي وبتتبع حساب جوجل على أي جهاز.
+   - لو حساب جوجل مربوط أصلاً بهوية تانية (auth/credential-already-in-use) يُسجَّل دخول بيه
+     مباشرة (signInWithRedirect) حتى يفتح التطبيق بيانات الهوية دي.
+   - بعد الخروج: البيانات المحلية تتمسح ويرجع التطبيق لهوية مجهولة جديدة فاضية — ممنوع بيانات
+     الحساب اللي خرج تظهر بعد الخروج. */
+var GOOGLE_FALLBACK_KEY = 'elbasha-google-fallback';
+function isGoogleUser(u){ return !!(u && u.email); }
+function updateAuthUI(){
+  var btn = document.getElementById('googleSignInBtn');
+  var line = document.getElementById('authUserLine');
+  var out = document.getElementById('signOutBtn');
+  var emailEl = document.getElementById('authUserEmail');
+  if (!btn || !line || !out) return;
+  var g = isGoogleUser(firebaseUser);
+  btn.hidden = g;
+  line.hidden = !g;
+  out.hidden = !g;
+  if (emailEl) emailEl.textContent = g ? firebaseUser.email : '';
+}
+function googleProvider(){
+  try {
+    var p = new firebase.auth.GoogleAuthProvider();
+    if (p && p.setCustomParameters) p.setCustomParameters({ prompt: 'select_account' });
+    return p;
+  } catch (e) { return null; }
+}
+function handleGoogleLinkError(err, authObj){
+  try {
+    if (err && err.code === 'auth/credential-already-in-use') {
+      var tried = null;
+      try { tried = sessionStorage.getItem(GOOGLE_FALLBACK_KEY); } catch (e) {}
+      if (tried) { showToast('حساب جوجل ده مربوط ببيانات تانية — جرّب حساب تاني'); return; }
+      try { sessionStorage.setItem(GOOGLE_FALLBACK_KEY, '1'); } catch (e) {}
+      var provider = googleProvider();
+      if (provider && authObj && typeof authObj.signInWithRedirect === 'function') {
+        authObj.signInWithRedirect(provider);
+      }
+      return;
+    }
+    if (err && err.code === 'auth/unauthorized-domain') {
+      showToast('النطاق ده مش مسموح في إعدادات الدخول — كلم جلال');
+      return;
+    }
+    showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
+  } catch (e) {}
+}
+function signInWithGoogle(){
+  try {
+    if (!firebaseAvailable()) { showToast('تعذّر الاتصال — تحقق من الإنترنت وحاول مجدداً'); return; }
+    var authObj = firebase.auth();
+    if (!authObj) return;
+    var provider = googleProvider();
+    if (!provider) return;
+    var cur = authObj.currentUser || firebaseUser;
+    if (cur && typeof cur.linkWithRedirect === 'function' && !cur.email) {
+      var p = cur.linkWithRedirect(provider);
+      if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); });
+    } else if (!cur) {
+      if (typeof authObj.signInWithRedirect === 'function') authObj.signInWithRedirect(provider);
+    }
+    /* لو داخل بجوجل أصلاً الزرار مخفي — مفيش حاجة تتعمل */
+  } catch (e) { showToast('تعذّر تسجيل الدخول بحساب جوجل'); }
+}
+function checkGoogleRedirectResult(){
+  try {
+    if (!firebaseAvailable()) return;
+    var authObj = firebase.auth();
+    if (!authObj || typeof authObj.getRedirectResult !== 'function') return;
+    var p = authObj.getRedirectResult();
+    var onErr = function(err){ handleGoogleLinkError(err, authObj); };
+    var onOk = function(res){
+      if (res && res.user) {
+        firebaseUser = res.user;
+        if (res.user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
+        updateAuthUI();
+      }
+    };
+    if (p && p.then) p.then(onOk, onErr);
+    else if (p && p.catch) p.catch(onErr);
+  } catch (e) {}
+}
+function signOutGoogle(){
+  try {
+    /* امسح البيانات المحلية قبل الخروج حتى لا تظهر بيانات الحساب بعد الخروج */
+    firebaseUser = null;
+    updateAuthUI();
+    db = emptyDB();
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    try { localStorage.removeItem(MIGRATED_KEY); } catch (e) {}
+    anonSignInTried = false;
+    renderAll();
+    if (firebaseAvailable()) {
+      var authObj = firebase.auth();
+      if (authObj && typeof authObj.signOut === 'function') {
+        var p = authObj.signOut();
+        if (p && p.catch) p.catch(function(){});
+      }
+    }
+  } catch (e) {}
 }
 /* دخول مجهول غير مرئي: بلا أي إجراء من المستخدم وبلا شاشة دخول — هوية خاصة بهذا الجهاز فقط */
 function startAnonymousSignIn(){
@@ -577,6 +691,8 @@ function initFirebaseApp(){
       }
     } catch (e) {}
     firebase.auth().onAuthStateChanged(handleAuthState);
+    /* نتيجة أي إعادة توجيه دخول سابقة (ربط جوجل أو دخول مباشر) — الخطأ هنا يفعّل بديل already-in-use */
+    checkGoogleRedirectResult();
   } catch (e) { /* يعمل التطبيق من غير Firebase */ }
 }
 function initFirebase(){
@@ -773,6 +889,8 @@ function closeDrawer(){
 }
 document.getElementById('menuBtn').addEventListener('click', openDrawer);
 document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+document.getElementById('googleSignInBtn').addEventListener('click', function(){ closeDrawer(); signInWithGoogle(); });
+document.getElementById('signOutBtn').addEventListener('click', function(){ closeDrawer(); signOutGoogle(); });
 document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
 document.getElementById('themeToggle').addEventListener('click', toggleTheme);

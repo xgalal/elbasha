@@ -590,7 +590,7 @@ function updateAuthStatus(){
     el.classList.remove('err');
   }
 }
-/* v31: تقرير تشخيصي صغير في السحابة عن نتيجة إعادة التوجيه — مستند منفصل فيه النتيجة والكود والوقت بس، من غير أي بيانات عملاء */
+/* v31: تقرير تشخيصي صغير في السحابة عن نتيجة إعادة التوجيه — مستند منفصل فيه النتيجة والكود والوقت فقط، دون أي بيانات عملاء */
 function reportAuthDiag(outcome, code){
   try {
     if (!firebaseAvailable()) return;
@@ -664,8 +664,8 @@ function handleGoogleSuccess(res){
     }
   } catch (e) {}
 }
-/* v32: إعادة التوجيه بقت بديلاً احتياطياً فقط (لما النافذة المنبثقة تتمنع) — حالتها بتتخزن في sessionStorage
-   فممكن تضيع لو الرجوع من جوجل فتح تبويب تاني، وده اللي كان بيحصل (redirect-result-missing) */
+/* v32: إعادة التوجيه أصبحت بديلاً احتياطياً فقط (عندما تُمنع النافذة المنبثقة) — حالتها تُخزَّن في sessionStorage
+   فقد تضيع إذا فتح الرجوع من جوجل تبويباً آخر، وهذا ما كان يحدث (redirect-result-missing) */
 function startGoogleRedirect(authObj){
   try {
     try { localStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now())); localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
@@ -695,17 +695,8 @@ function handleGooglePopupError(err, authObj){
       showToast('أغلقت نافذة الدخول قبل إكمالها');
       return;
     }
-    if (err && err.code === 'auth/credential-already-in-use') {
-      var tried = null;
-      try { tried = sessionStorage.getItem(GOOGLE_FALLBACK_KEY); } catch (e) {}
-      if (tried) { showToast('حساب جوجل ده مربوط ببيانات تانية — جرّب حساب تاني'); return; }
-      try { sessionStorage.setItem(GOOGLE_FALLBACK_KEY, '1'); } catch (e) {}
-      var provider = googleProvider();
-      if (provider && authObj && typeof authObj.signInWithPopup === 'function') {
-        var p2 = authObj.signInWithPopup(provider);
-        if (p2 && p2.then) p2.then(handleGoogleSuccess, function(err2){ handleGooglePopupError(err2, authObj); });
-        else if (p2 && p2.catch) p2.catch(function(err2){ handleGooglePopupError(err2, authObj); });
-      }
+    if (err && err.code === 'auth/account-exists-with-different-credential') {
+      showToast('الحساب ده مسجّل بطريقة دخول تانية — جرّب حساب تاني');
       return;
     }
     if (err && err.code === 'auth/unauthorized-domain') {
@@ -733,18 +724,15 @@ function signInWithGoogle(){
     if (!provider) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
     var cur = authObj.currentUser || firebaseUser;
     if (cur && cur.email) { showToast('أنت مسجّل دخول بحساب جوجل أصلاً'); return; }
-    /* v32: النافذة المنبثقة أولاً — نتيجتها بترجع لنفس التبويب اللي فتحها، فمش بتضيع زي إعادة التوجيه */
-    if (cur && typeof cur.linkWithPopup === 'function' && !cur.email) {
-      var p = cur.linkWithPopup(provider);
+    /* v33: دخول مباشر بحساب جوجل (من غير ربط) — الربط كان يطلق auth/credential-already-in-use بعد الخروج
+       ثم الدخول مرة أخرى، والبديل المنبثق كان يُمنع لأنه خارج إيماءة الضغطة؛ الدخول المباشر يدخل بنفس الحساب
+       فوراً والبيانات المحلية تُرفع إلى حسابه عند أول مرة */
+    if (typeof authObj.signInWithPopup === 'function') {
+      var p = authObj.signInWithPopup(provider);
       if (p && p.then) p.then(handleGoogleSuccess, function(err){ handleGooglePopupError(err, authObj); });
       else if (p && p.catch) p.catch(function(err){ handleGooglePopupError(err, authObj); });
-    } else if (!cur) {
-      if (typeof authObj.signInWithPopup === 'function') { var p2 = authObj.signInWithPopup(provider); if (p2 && p2.then) p2.then(handleGoogleSuccess, function(err){ handleGooglePopupError(err, authObj); }); else if (p2 && p2.catch) p2.catch(function(err){ handleGooglePopupError(err, authObj); }); }
-      else startGoogleRedirect(authObj);
     } else {
-      /* هوية موجودة من غير linkWithPopup: ادخل مباشرة بحساب جوجل */
-      if (typeof authObj.signInWithPopup === 'function') { var p3 = authObj.signInWithPopup(provider); if (p3 && p3.then) p3.then(handleGoogleSuccess, function(err){ handleGooglePopupError(err, authObj); }); else if (p3 && p3.catch) p3.catch(function(err){ handleGooglePopupError(err, authObj); }); }
-      else startGoogleRedirect(authObj);
+      startGoogleRedirect(authObj);
     }
   } catch (e) { showToast('تعذّر تسجيل الدخول بحساب جوجل'); }
 }
@@ -830,6 +818,8 @@ function initFirebaseApp(){
       }
     } catch (e) {}
     firebase.auth().onAuthStateChanged(handleAuthState);
+    /* v33: إذا لم تكن هناك إعادة توجيه معلّقة، فأي خطأ دخول قديم مسجّل يصبح بائداً — احذفه حتى لا يعرض سطر الحالة خطأً قديماً */
+    try { if (!localStorage.getItem(REDIRECT_PENDING_KEY)) localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
     /* نتيجة أي إعادة توجيه دخول سابقة (ربط جوجل أو دخول مباشر) — الخطأ هنا يفعّل بديل already-in-use */
     checkGoogleRedirectResult();
   } catch (e) { /* يعمل التطبيق من غير Firebase */ }

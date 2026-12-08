@@ -595,7 +595,8 @@ function handleGoogleLinkError(err, authObj){
       try { sessionStorage.setItem(GOOGLE_FALLBACK_KEY, '1'); } catch (e) {}
       var provider = googleProvider();
       if (provider && authObj && typeof authObj.signInWithRedirect === 'function') {
-        authObj.signInWithRedirect(provider);
+        var p2 = authObj.signInWithRedirect(provider);
+        if (p2 && p2.catch) p2.catch(function(err2){ handleGoogleLinkError(err2, authObj); });
       }
       return;
     }
@@ -625,11 +626,11 @@ function signInWithGoogle(){
       var p = cur.linkWithRedirect(provider);
       if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); });
     } else if (!cur) {
-      if (typeof authObj.signInWithRedirect === 'function') authObj.signInWithRedirect(provider);
+      if (typeof authObj.signInWithRedirect === 'function') { var p = authObj.signInWithRedirect(provider); if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); }); }
       else showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
     } else {
       /* هوية موجودة من غير linkWithRedirect: ادخل مباشرة بحساب جوجل */
-      if (typeof authObj.signInWithRedirect === 'function') authObj.signInWithRedirect(provider);
+      if (typeof authObj.signInWithRedirect === 'function') { var p3 = authObj.signInWithRedirect(provider); if (p3 && p3.catch) p3.catch(function(err){ handleGoogleLinkError(err, authObj); }); }
       else showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
     }
   } catch (e) { showToast('تعذّر تسجيل الدخول بحساب جوجل'); }

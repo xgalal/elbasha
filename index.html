@@ -56,8 +56,6 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 .theme-toggle.pop svg{animation:themePop .5s var(--spring)}
 @keyframes themePop{0%{transform:rotate(-120deg) scale(.4)}60%{transform:rotate(10deg) scale(1.15)}100%{transform:rotate(0) scale(1)}}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
-.banner{margin:14px 0;background:#C9A22722;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.banner p{margin:0;font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;word-spacing:normal;letter-spacing:normal;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
 .btn-gold{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111}
 .btn-outline{background:transparent;color:var(--gold-light);border:1.5px solid var(--gold)}
@@ -240,10 +238,6 @@ section.tab.active{animation:viewIn .35s ease both}
       <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
   </header>
-
-  <div class="banner" id="demoBanner">
-    <p>نسخة تجريبية — البيانات محفوظة على جهازك وتُزامَن على السحابة دون تسجيل دخول</p>
-  </div>
 
   <!-- ===== العملاء (الصفحة الافتتاحية — بلا لوحة تحكم) ===== -->
   <section class="tab active" id="tab-clients">
@@ -482,7 +476,7 @@ var firebaseUser = null;
 var cloudSyncTimer = null;
 var anonSignInTried = false;
 function firebaseAvailable(){
-  try { return typeof firebase !== 'undefined' && firebase && firebase.apps && firebase.auth && firebase.firestore; }
+  try { return !!(typeof firebase !== 'undefined' && firebase && firebase.apps && firebase.apps.length > 0 && firebase.auth && firebase.firestore); }
   catch (e) { return false; }
 }
 function cloudDocRef(){
@@ -613,19 +607,30 @@ function handleGoogleLinkError(err, authObj){
 }
 function signInWithGoogle(){
   try {
-    if (!firebaseAvailable()) { showToast('تعذّر الاتصال — تحقق من الإنترنت وحاول مجدداً'); return; }
+    /* إصلاح v26: لو المكتبات اتحمّلت بس التهيئة ما تمتش (زي ما كان بيحصل لما التحميل يتأخر)،
+       هيّئها الآن وأكمل الضغطة بدل ما الزر يسكت — مفيش مسار صامت هنا: كل نتيجة ليها رسالة */
+    if (typeof firebase !== 'undefined' && firebase && firebase.apps && firebase.apps.length === 0 && firebase.auth && firebase.firestore) {
+      try { initFirebaseApp(); } catch (e) {}
+    }
+    if (!firebaseAvailable()) { try { initFirebase(); } catch (e) {} showToast('تعذّر الاتصال — تحقق من الإنترنت وحاول مجدداً'); return; }
+    showToast('جاري فتح تسجيل الدخول بحساب جوجل…');
     var authObj = firebase.auth();
-    if (!authObj) return;
+    if (!authObj) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
     var provider = googleProvider();
-    if (!provider) return;
+    if (!provider) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
     var cur = authObj.currentUser || firebaseUser;
+    if (cur && cur.email) { showToast('أنت مسجّل دخول بحساب جوجل أصلاً'); return; }
     if (cur && typeof cur.linkWithRedirect === 'function' && !cur.email) {
       var p = cur.linkWithRedirect(provider);
       if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); });
     } else if (!cur) {
       if (typeof authObj.signInWithRedirect === 'function') authObj.signInWithRedirect(provider);
+      else showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
+    } else {
+      /* هوية موجودة من غير linkWithRedirect: ادخل مباشرة بحساب جوجل */
+      if (typeof authObj.signInWithRedirect === 'function') authObj.signInWithRedirect(provider);
+      else showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
     }
-    /* لو داخل بجوجل أصلاً الزرار مخفي — مفيش حاجة تتعمل */
   } catch (e) { showToast('تعذّر تسجيل الدخول بحساب جوجل'); }
 }
 function checkGoogleRedirectResult(){
@@ -677,11 +682,17 @@ function startAnonymousSignIn(){
     });
   } catch (e) { /* يعمل التطبيق من غير اتصال */ }
 }
-/* تحميل مكتبات Firebase ديناميكياً: أي حجب أو بطء في الشبكة لا يوقف التطبيق أبداً */
+/* تحميل مكتبات Firebase ديناميكياً: أي حجب أو بطء في الشبكة لا يوقف التطبيق أبداً.
+   التهيئة مرة واحدة فقط — وإن نوديت قبل اكتمال تحميل المكتبات ترجع من غير ما تعلّم إنها
+   خلصت، فيعيد المحاوِل لاحقاً. (إصلاح v26: مؤقت الـ 8 ثواني القديم كان ممكن يلغي التهيئة
+   نهائياً لو تأخر تحميل المكتبات، فيفضل التطبيق محلياً والزر لا يفعل شيئاً.) */
+var firebaseInitDone = false;
 function initFirebaseApp(){
+  if (firebaseInitDone) return;
   try {
-    if (typeof firebase === 'undefined' || !firebase.apps) return;
+    if (typeof firebase === 'undefined' || !firebase.apps || !firebase.auth || !firebase.firestore) return;
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    firebaseInitDone = true;
     /* تثبيت استمرارية الجلسة المجهولة على هذا الجهاز */
     try {
       var authObj = firebase.auth();
@@ -695,26 +706,39 @@ function initFirebaseApp(){
     checkGoogleRedirectResult();
   } catch (e) { /* يعمل التطبيق من غير Firebase */ }
 }
+var firebaseLoaderStarted = false;
 function initFirebase(){
+  if (firebaseLoaderStarted) return;
+  firebaseLoaderStarted = true;
   try {
     var urls = [
       'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
       'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
       'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
     ];
-    var settled = false;
-    var timer = setTimeout(function(){ settled = true; /* يبقى الوضع المحلي */ }, 8000);
     /* تحميل متسلسل: كل مكتبة بعد اكتمال سابقتها، لضمان ترتيب التهيئة (التطبيق ثم المصادقة ثم قاعدة البيانات) */
+    var loadRetries = {};
     function loadNext(i){
-      if (settled) return;
-      if (i >= urls.length) { settled = true; clearTimeout(timer); initFirebaseApp(); return; }
+      if (firebaseInitDone) return;
+      if (i >= urls.length) { initFirebaseApp(); return; }
       var s = document.createElement('script');
       s.src = urls[i];
       s.onload = function(){ loadNext(i + 1); };
-      s.onerror = function(){ if (!settled) { settled = true; clearTimeout(timer); } };
+      s.onerror = function(){
+        var r = (loadRetries[i] || 0) + 1;
+        loadRetries[i] = r;
+        if (r <= 2) setTimeout(function(){ loadNext(i); }, 1500);
+      };
       document.head.appendChild(s);
     }
     loadNext(0);
+    /* حارس: لو علّق تحميل مكتبة من غير onload ولا onerror، جرّب التهيئة كل ثانيتين طول ما المكتبات موجودة — وإن خلصت التهيئة يوقف نفسه */
+    var guardTries = 0;
+    var guard = setInterval(function(){
+      guardTries++;
+      if (firebaseInitDone || guardTries > 30) { clearInterval(guard); return; }
+      try { initFirebaseApp(); } catch (e) {}
+    }, 2000);
   } catch (e) { /* يعمل التطبيق من غير Firebase */ }
 }
 

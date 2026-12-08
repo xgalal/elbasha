@@ -46,8 +46,9 @@ header.site img{height:64px;width:auto;flex:none}
 header.site h1{font-size:30px;font-weight:800;background:linear-gradient(180deg,var(--hgold-light),var(--hgold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 header.site p{margin:0;color:var(--hmuted);font-size:15px}
 .header-spacer{flex:1}
-.icon-btn{background:transparent;border:1.5px solid var(--gold);color:var(--hgold-light);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;min-height:44px;flex:none}
+.icon-btn{background:transparent;border:1.5px solid var(--gold);color:var(--hgold-light);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;min-height:44px;flex:none;transition:transform .15s ease,border-color .2s ease}
 .icon-btn:hover{border-color:var(--hgold-light)}
+.icon-btn:active{transform:scale(.9)}
 .theme-toggle{width:44px;height:44px;min-height:44px;padding:0;border:none;background:transparent;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .theme-toggle:hover{background:rgba(201,162,39,.12)}
 .theme-toggle svg{width:24px;height:24px;flex:none}
@@ -56,7 +57,8 @@ html[data-theme="light"] .theme-toggle .sun{display:block}
 html[data-theme="light"] .theme-toggle .moon{display:none}
 .theme-toggle.pop svg{animation:themePop .5s var(--spring)}
 @keyframes themePop{0%{opacity:0;transform:rotate(-120deg) scale(.4)}60%{opacity:1;transform:rotate(10deg) scale(1.15)}100%{opacity:1;transform:rotate(0) scale(1)}}
-.account-chip{width:40px;height:40px;min-height:40px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:rgba(201,162,39,.14);color:var(--hgold-light);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.account-chip{width:40px;height:40px;min-height:40px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:rgba(201,162,39,.14);color:var(--hgold-light);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;animation:chipPop .45s var(--spring) both}
+@keyframes chipPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 .account-chip[hidden]{display:none}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;word-spacing:normal;letter-spacing:normal;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
@@ -83,6 +85,14 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 .drawer-auth{display:flex;flex-direction:column;gap:8px;padding:0 14px 8px}
 .drawer-user{padding:10px 14px;font-size:14px;color:var(--muted);text-align:center;word-break:break-all}
 .auth-status.err{color:var(--danger)}
+/* زر الدخول بحساب جوجل على طراز زر جوجل الرسمي — أبيض مستدير مع شعار G، تفاعلي عند التحويم والضغط */
+.drawer-item.google-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #747775;color:#1f1f1f;border-radius:999px;padding:11px 16px;box-shadow:0 1px 2px rgba(0,0,0,.15);text-align:center}
+.drawer-item.google-btn .google-g{flex:none;width:22px;height:22px;display:flex}
+.drawer-item.google-btn .google-g svg{width:22px;height:22px;display:block}
+.drawer.open .drawer-item.google-btn .google-g{animation:googlePop .5s var(--spring) .2s both}
+@keyframes googlePop{from{opacity:0;transform:scale(.4) rotate(-30deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.drawer-item.google-btn:hover{background:#f8f9fa;border-color:var(--gold);box-shadow:0 4px 14px rgba(201,162,39,.35);transform:translateY(-1px)}
+.drawer-item.google-btn:active{transform:scale(.96);box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .drawer-user span{direction:ltr;unicode-bidi:plaintext}
 .drawer-foot{margin-top:auto;padding:16px 14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 section.tab{display:none}
@@ -161,10 +171,28 @@ body,.stat,input,select,textarea{transition:background-color .45s ease,color .45
 @keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 section.tab.active{animation:viewIn .35s ease both}
 .stats .stat{animation:riseIn .45s ease both}
+/* بطاقات الإحصاء تدخل متتابعة */
+.stats .stat:nth-child(2){animation-delay:.07s}
+.stats .stat:nth-child(3){animation-delay:.14s}
+.stats .stat:nth-child(4){animation-delay:.21s}
+/* قائمة العملاء وكشف الحساب يدخلان بحركة خفيفة عند ظهورهما */
+#peopleListView,#supStatement{animation:viewIn .35s ease both}
+@media (prefers-reduced-motion: reduce){
+  .person-row.rise,.account-chip,#peopleListView,#supStatement,.stats .stat{animation:none}
+  .drawer-item.google-btn{transition:none}
+}
 .stats .stat:nth-child(2){animation-delay:.07s}
 .stats .stat:nth-child(3){animation-delay:.14s}
 .stats .stat:nth-child(4){animation-delay:.21s}
 .person-row.rise{animation:riseIn .4s ease both}
+/* صفوف العملاء تدخل متتابعة — كل صف بعد سابقه بقليل */
+.person-row.rise:nth-child(2){animation-delay:.05s}
+.person-row.rise:nth-child(3){animation-delay:.1s}
+.person-row.rise:nth-child(4){animation-delay:.15s}
+.person-row.rise:nth-child(5){animation-delay:.2s}
+.person-row.rise:nth-child(6){animation-delay:.25s}
+.person-row.rise:nth-child(7){animation-delay:.3s}
+.person-row.rise:nth-child(8){animation-delay:.35s}
 .card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background-color .45s ease,color .45s ease}
 .card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
 .btn{transition:transform .15s ease,box-shadow .2s ease,filter .2s ease,background-color .45s ease}
@@ -177,11 +205,12 @@ section.tab.active{animation:viewIn .35s ease both}
 .splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity .5s ease}
 .splash.fading{opacity:0;pointer-events:none}
 .splash-inner{display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 24px;text-align:center}
-.splash-logo{width:150px;height:150px;object-fit:contain;animation:splashPop .6s var(--spring) both}
+.splash-logo{width:150px;height:150px;object-fit:contain;animation:splashPop .6s var(--spring) both,splashBreathe 2.4s ease-in-out .7s infinite}
+@keyframes splashBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes splashPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .splash-name{font-family:"Changa",sans-serif;font-size:46px;font-weight:800;line-height:1.2;background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .splash-bar{width:min(260px,70vw);height:8px;border-radius:999px;background:rgba(201,162,39,.18);border:1px solid var(--gold);overflow:hidden}
-.splash-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));animation:splashFill 1.2s ease forwards}
+.splash-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));animation:splashFill 2.4s ease forwards}
 @keyframes splashFill{from{width:0}to{width:100%}}
 .splash-credit{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:var(--muted);font-size:15px;font-weight:700}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -409,7 +438,7 @@ section.tab.active{animation:viewIn .35s ease both}
     <button type="button" class="drawer-item" data-tab="appointments">المواعيد</button>
   </nav>
   <div class="drawer-auth" id="drawerAuth">
-    <button type="button" class="drawer-item" id="googleSignInBtn">تسجيل الدخول بحساب جوجل</button>
+    <button type="button" class="drawer-item google-btn" id="googleSignInBtn"><span class="google-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span>تسجيل الدخول بحساب جوجل</span></button>
     <div class="drawer-user" id="authUserLine" hidden>متصل بحساب <span id="authUserEmail" dir="ltr"></span></div>
     <button type="button" class="drawer-item" id="signOutBtn" hidden>تسجيل الخروج</button>
     <div class="drawer-user auth-status" id="authStatus">غير مسجّل بحساب جوجل — البيانات على هذا الجهاز فقط</div>
@@ -2315,8 +2344,8 @@ initFirebase();
   var splash = document.getElementById('splash');
   if (!splash) return;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fadeDelay = reduced ? 100 : 1200;
-  var removeDelay = reduced ? 300 : 1600;
+  var fadeDelay = reduced ? 100 : 2500;
+  var removeDelay = reduced ? 300 : 3000;
   var fadeTimer = setTimeout(function(){ splash.classList.add('fading'); }, fadeDelay);
   var removeTimer = setTimeout(function(){ splash.remove(); }, removeDelay);
   /* خطاف للاختبارات: إخفاء شاشة التحميل فوراً */

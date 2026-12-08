@@ -56,6 +56,8 @@ html[data-theme="light"] .theme-toggle .sun{display:block}
 html[data-theme="light"] .theme-toggle .moon{display:none}
 .theme-toggle.pop svg{animation:themePop .5s var(--spring)}
 @keyframes themePop{0%{opacity:0;transform:rotate(-120deg) scale(.4)}60%{opacity:1;transform:rotate(10deg) scale(1.15)}100%{opacity:1;transform:rotate(0) scale(1)}}
+.account-chip{width:40px;height:40px;min-height:40px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:rgba(201,162,39,.14);color:var(--hgold-light);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.account-chip[hidden]{display:none}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;word-spacing:normal;letter-spacing:normal;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
 .btn-gold{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111}
@@ -234,6 +236,7 @@ section.tab.active{animation:viewIn .35s ease both}
       <p>شركة الباشا لتجارة الكرتون</p>
     </div>
     <div class="header-spacer"></div>
+    <button class="account-chip" id="accountChip" type="button" hidden title="الحساب المسجّل" aria-label="الحساب المسجّل">ج</button>
     <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="تبديل الوضع النهاري / الليلي" aria-label="تبديل الوضع النهاري / الليلي">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -578,6 +581,11 @@ function updateAuthUI(){
   line.hidden = !g;
   out.hidden = !g;
   if (emailEl) emailEl.textContent = g ? firebaseUser.email : '';
+  var chip = document.getElementById('accountChip');
+  if (chip) {
+    chip.hidden = !g;
+    if (g && firebaseUser.email) chip.textContent = firebaseUser.email.charAt(0).toUpperCase();
+  }
 }
 function googleProvider(){
   try {
@@ -647,6 +655,7 @@ function checkGoogleRedirectResult(){
         firebaseUser = res.user;
         if (res.user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
         updateAuthUI();
+        if (res.user.email) showToast('تم تسجيل الدخول بحساب جوجل — تتم مزامنة بياناتك مع هذا الحساب');
       }
     };
     if (p && p.then) p.then(onOk, onErr);
@@ -920,6 +929,7 @@ document.getElementById('signOutBtn').addEventListener('click', function(){ clos
 document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
 document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+document.getElementById('accountChip').addEventListener('click', openDrawer);
 document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
   b.addEventListener('click', function(){ showTab(b.dataset.tab); closeDrawer(); });
 });

@@ -649,6 +649,75 @@ function handleGoogleLinkError(err, authObj){
     showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً', 6000);
   } catch (e) {}
 }
+/* v32: نجاح الدخول بحساب جوجل — مشترك بين النافذة المنبثقة وإعادة التوجيه */
+function handleGoogleSuccess(res){
+  try {
+    if (res && res.user) {
+      firebaseUser = res.user;
+      if (res.user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
+      try { localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
+      updateAuthUI();
+      if (res.user.email) {
+        reportAuthDiag('signed-in', '');
+        showToast('تم تسجيل الدخول بحساب جوجل — تتم مزامنة بياناتك مع هذا الحساب');
+      }
+    }
+  } catch (e) {}
+}
+/* v32: إعادة التوجيه بقت بديلاً احتياطياً فقط (لما النافذة المنبثقة تتمنع) — حالتها بتتخزن في sessionStorage
+   فممكن تضيع لو الرجوع من جوجل فتح تبويب تاني، وده اللي كان بيحصل (redirect-result-missing) */
+function startGoogleRedirect(authObj){
+  try {
+    try { localStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now())); localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
+    var provider = googleProvider();
+    if (!provider) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
+    var cur = authObj.currentUser || firebaseUser;
+    if (cur && typeof cur.linkWithRedirect === 'function' && !cur.email) {
+      var p = cur.linkWithRedirect(provider);
+      if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); });
+    } else if (typeof authObj.signInWithRedirect === 'function') {
+      var p2 = authObj.signInWithRedirect(provider);
+      if (p2 && p2.catch) p2.catch(function(err){ handleGoogleLinkError(err, authObj); });
+    } else {
+      showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
+    }
+  } catch (e) { showToast('تعذّر تسجيل الدخول بحساب جوجل'); }
+}
+/* v32: أخطاء النافذة المنبثقة — المنع يحوّل لإعادة توجيه، والإغلاق من المستخدم يتوقف بهدوء */
+function handleGooglePopupError(err, authObj){
+  try {
+    if (err && err.code === 'auth/popup-blocked') {
+      showToast('المتصفح منع نافذة الدخول — جرّبنا طريقة تانية…');
+      startGoogleRedirect(authObj);
+      return;
+    }
+    if (err && err.code === 'auth/popup-closed-by-user') {
+      showToast('أغلقت نافذة الدخول قبل إكمالها');
+      return;
+    }
+    if (err && err.code === 'auth/credential-already-in-use') {
+      var tried = null;
+      try { tried = sessionStorage.getItem(GOOGLE_FALLBACK_KEY); } catch (e) {}
+      if (tried) { showToast('حساب جوجل ده مربوط ببيانات تانية — جرّب حساب تاني'); return; }
+      try { sessionStorage.setItem(GOOGLE_FALLBACK_KEY, '1'); } catch (e) {}
+      var provider = googleProvider();
+      if (provider && authObj && typeof authObj.signInWithPopup === 'function') {
+        var p2 = authObj.signInWithPopup(provider);
+        if (p2 && p2.then) p2.then(handleGoogleSuccess, function(err2){ handleGooglePopupError(err2, authObj); });
+        else if (p2 && p2.catch) p2.catch(function(err2){ handleGooglePopupError(err2, authObj); });
+      }
+      return;
+    }
+    if (err && err.code === 'auth/unauthorized-domain') {
+      showToast('النطاق ده مش مسموح في إعدادات الدخول — كلم جلال');
+      return;
+    }
+    try { localStorage.setItem(REDIRECT_ERROR_KEY, (err && err.code) ? err.code : 'unknown-error'); } catch (e) {}
+    updateAuthStatus();
+    reportAuthDiag('error', (err && err.code) ? err.code : 'unknown-error');
+    showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً', 6000);
+  } catch (e) {}
+}
 function signInWithGoogle(){
   try {
     /* إصلاح v26: لو المكتبات اتحمّلت بس التهيئة ما تمتش (زي ما كان بيحصل لما التحميل يتأخر)،
@@ -664,18 +733,18 @@ function signInWithGoogle(){
     if (!provider) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
     var cur = authObj.currentUser || firebaseUser;
     if (cur && cur.email) { showToast('أنت مسجّل دخول بحساب جوجل أصلاً'); return; }
-    /* v30: علّم إن إعادة توجيه دخول بدأت — لو رجعنا من جوجل من غير نتيجة نعرف إنها اتفقدت */
-    try { localStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now())); localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
-    if (cur && typeof cur.linkWithRedirect === 'function' && !cur.email) {
-      var p = cur.linkWithRedirect(provider);
-      if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); });
+    /* v32: النافذة المنبثقة أولاً — نتيجتها بترجع لنفس التبويب اللي فتحها، فمش بتضيع زي إعادة التوجيه */
+    if (cur && typeof cur.linkWithPopup === 'function' && !cur.email) {
+      var p = cur.linkWithPopup(provider);
+      if (p && p.then) p.then(handleGoogleSuccess, function(err){ handleGooglePopupError(err, authObj); });
+      else if (p && p.catch) p.catch(function(err){ handleGooglePopupError(err, authObj); });
     } else if (!cur) {
-      if (typeof authObj.signInWithRedirect === 'function') { var p = authObj.signInWithRedirect(provider); if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); }); }
-      else showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
+      if (typeof authObj.signInWithPopup === 'function') { var p2 = authObj.signInWithPopup(provider); if (p2 && p2.then) p2.then(handleGoogleSuccess, function(err){ handleGooglePopupError(err, authObj); }); else if (p2 && p2.catch) p2.catch(function(err){ handleGooglePopupError(err, authObj); }); }
+      else startGoogleRedirect(authObj);
     } else {
-      /* هوية موجودة من غير linkWithRedirect: ادخل مباشرة بحساب جوجل */
-      if (typeof authObj.signInWithRedirect === 'function') { var p3 = authObj.signInWithRedirect(provider); if (p3 && p3.catch) p3.catch(function(err){ handleGoogleLinkError(err, authObj); }); }
-      else showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
+      /* هوية موجودة من غير linkWithPopup: ادخل مباشرة بحساب جوجل */
+      if (typeof authObj.signInWithPopup === 'function') { var p3 = authObj.signInWithPopup(provider); if (p3 && p3.then) p3.then(handleGoogleSuccess, function(err){ handleGooglePopupError(err, authObj); }); else if (p3 && p3.catch) p3.catch(function(err){ handleGooglePopupError(err, authObj); }); }
+      else startGoogleRedirect(authObj);
     }
   } catch (e) { showToast('تعذّر تسجيل الدخول بحساب جوجل'); }
 }
@@ -697,14 +766,7 @@ function checkGoogleRedirectResult(){
     var onOk = function(res){
       try { localStorage.removeItem(REDIRECT_PENDING_KEY); } catch (e) {}
       if (res && res.user) {
-        firebaseUser = res.user;
-        if (res.user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
-        try { localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
-        updateAuthUI();
-        if (res.user.email) {
-          reportAuthDiag('signed-in', '');
-          showToast('تم تسجيل الدخول بحساب جوجل — تتم مزامنة بياناتك مع هذا الحساب');
-        }
+        handleGoogleSuccess(res);
       } else if (pendingAt && (Date.now() - pendingAt) < 10 * 60 * 1000) {
         /* رجعنا من جوجل بس مفيش نتيجة دخول — الحالة اتفقدت في الطريق */
         try { localStorage.setItem(REDIRECT_ERROR_KEY, 'redirect-result-missing'); } catch (e) {}

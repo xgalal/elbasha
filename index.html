@@ -82,6 +82,7 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 .drawer-item.active{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111;border-color:transparent}
 .drawer-auth{display:flex;flex-direction:column;gap:8px;padding:0 14px 8px}
 .drawer-user{padding:10px 14px;font-size:14px;color:var(--muted);text-align:center;word-break:break-all}
+.auth-status.err{color:var(--danger)}
 .drawer-user span{direction:ltr;unicode-bidi:plaintext}
 .drawer-foot{margin-top:auto;padding:16px 14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 section.tab{display:none}
@@ -411,6 +412,7 @@ section.tab.active{animation:viewIn .35s ease both}
     <button type="button" class="drawer-item" id="googleSignInBtn">تسجيل الدخول بحساب جوجل</button>
     <div class="drawer-user" id="authUserLine" hidden>متصل بحساب <span id="authUserEmail" dir="ltr"></span></div>
     <button type="button" class="drawer-item" id="signOutBtn" hidden>تسجيل الخروج</button>
+    <div class="drawer-user auth-status" id="authStatus">غير مسجّل بحساب جوجل — البيانات على هذا الجهاز فقط</div>
   </div>
   <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
 </aside>
@@ -569,6 +571,25 @@ function handleAuthState(user){
    - بعد الخروج: البيانات المحلية تتمسح ويرجع التطبيق لهوية مجهولة جديدة فاضية — ممنوع بيانات
      الحساب اللي خرج تظهر بعد الخروج. */
 var GOOGLE_FALLBACK_KEY = 'elbasha-google-fallback';
+/* v30: تشخيص مرئي لإعادة التوجيه — علّامة قبل الدخول، وكود آخر خطأ محفوظ يظهر في القايمة */
+var REDIRECT_PENDING_KEY = 'elbasha-redirect-pending';
+var REDIRECT_ERROR_KEY = 'elbasha-redirect-error';
+function updateAuthStatus(){
+  var el = document.getElementById('authStatus');
+  if (!el) return;
+  var errCode = null;
+  try { errCode = localStorage.getItem(REDIRECT_ERROR_KEY); } catch (e) {}
+  if (isGoogleUser(firebaseUser)) {
+    el.textContent = 'مسجّل بحساب: ' + firebaseUser.email;
+    el.classList.remove('err');
+  } else if (errCode) {
+    el.textContent = 'تعذّر إكمال الدخول: ' + errCode + ' — حاول مجدداً';
+    el.classList.add('err');
+  } else {
+    el.textContent = 'غير مسجّل بحساب جوجل — البيانات على هذا الجهاز فقط';
+    el.classList.remove('err');
+  }
+}
 function isGoogleUser(u){ return !!(u && u.email); }
 function updateAuthUI(){
   var btn = document.getElementById('googleSignInBtn');
@@ -586,6 +607,7 @@ function updateAuthUI(){
     chip.hidden = !g;
     if (g && firebaseUser.email) chip.textContent = firebaseUser.email.charAt(0).toUpperCase();
   }
+  updateAuthStatus();
 }
 function googleProvider(){
   try {
@@ -603,6 +625,7 @@ function handleGoogleLinkError(err, authObj){
       try { sessionStorage.setItem(GOOGLE_FALLBACK_KEY, '1'); } catch (e) {}
       var provider = googleProvider();
       if (provider && authObj && typeof authObj.signInWithRedirect === 'function') {
+        try { localStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now())); localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
         var p2 = authObj.signInWithRedirect(provider);
         if (p2 && p2.catch) p2.catch(function(err2){ handleGoogleLinkError(err2, authObj); });
       }
@@ -612,7 +635,7 @@ function handleGoogleLinkError(err, authObj){
       showToast('النطاق ده مش مسموح في إعدادات الدخول — كلم جلال');
       return;
     }
-    showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
+    showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً', 6000);
   } catch (e) {}
 }
 function signInWithGoogle(){
@@ -630,6 +653,8 @@ function signInWithGoogle(){
     if (!provider) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
     var cur = authObj.currentUser || firebaseUser;
     if (cur && cur.email) { showToast('أنت مسجّل دخول بحساب جوجل أصلاً'); return; }
+    /* v30: علّم إن إعادة توجيه دخول بدأت — لو رجعنا من جوجل من غير نتيجة نعرف إنها اتفقدت */
+    try { localStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now())); localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
     if (cur && typeof cur.linkWithRedirect === 'function' && !cur.email) {
       var p = cur.linkWithRedirect(provider);
       if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); });
@@ -648,14 +673,28 @@ function checkGoogleRedirectResult(){
     if (!firebaseAvailable()) return;
     var authObj = firebase.auth();
     if (!authObj || typeof authObj.getRedirectResult !== 'function') return;
+    var pendingAt = null;
+    try { pendingAt = parseInt(localStorage.getItem(REDIRECT_PENDING_KEY) || '', 10) || null; } catch (e) {}
     var p = authObj.getRedirectResult();
-    var onErr = function(err){ handleGoogleLinkError(err, authObj); };
+    var onErr = function(err){
+      try { localStorage.removeItem(REDIRECT_PENDING_KEY); } catch (e) {}
+      try { localStorage.setItem(REDIRECT_ERROR_KEY, (err && err.code) ? err.code : 'unknown-error'); } catch (e2) {}
+      updateAuthStatus();
+      handleGoogleLinkError(err, authObj);
+    };
     var onOk = function(res){
+      try { localStorage.removeItem(REDIRECT_PENDING_KEY); } catch (e) {}
       if (res && res.user) {
         firebaseUser = res.user;
         if (res.user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
+        try { localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
         updateAuthUI();
         if (res.user.email) showToast('تم تسجيل الدخول بحساب جوجل — تتم مزامنة بياناتك مع هذا الحساب');
+      } else if (pendingAt && (Date.now() - pendingAt) < 10 * 60 * 1000) {
+        /* رجعنا من جوجل بس مفيش نتيجة دخول — الحالة اتفقدت في الطريق */
+        try { localStorage.setItem(REDIRECT_ERROR_KEY, 'redirect-result-missing'); } catch (e) {}
+        updateAuthStatus();
+        showToast('ما وصلتش نتيجة الدخول — حاول مجدداً', 6000);
       }
     };
     if (p && p.then) p.then(onOk, onErr);
@@ -897,13 +936,13 @@ function toggleTheme(){
   if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
   setTimeout(function(){ document.documentElement.classList.remove('theme-fading'); }, 260);
 }
-function showToast(msg){
+function showToast(msg, ms){
   var t = document.getElementById('toast');
   if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(t._h);
-  t._h = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  t._h = setTimeout(function(){ t.classList.remove('show'); }, ms || 2200);
 }
 function openDrawer(){
   document.getElementById('drawer').classList.add('open');

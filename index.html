@@ -228,6 +228,8 @@ section.tab.active{animation:viewIn .35s ease both}
 .auth-celebration.out{animation:celeOut .35s ease both}
 @keyframes celeOut{to{opacity:0}}
 .account-chip img.account-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.admin-meta{color:var(--muted);font-size:14px}
+.admin-photo{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* ===== v17: مستندات قابلة للطباعة (فاتورة / إيصال / شريط) ===== */
 .doc-panel{display:none}
@@ -435,6 +437,18 @@ section.tab.active{animation:viewIn .35s ease both}
     </div>
   </section>
 
+  <!-- ===== لوحة التحكم (لجلال فقط) ===== -->
+  <section class="tab" id="tab-admin">
+    <div class="card">
+      <h2>لوحة التحكم</h2>
+      <p class="muted">كل الحسابات المسجلة في التطبيق — عدد العملاء والحمولات وآخر تحديث لكل حساب. حذف البيانات يمسح مستند الحساب من السحابة فقط، وحساب الدخول نفسه يُمسح من لوحة تحكم Firebase.</p>
+      <div class="stats" id="adminStats"></div>
+      <div id="adminList"></div>
+      <p class="muted" id="adminError" hidden></p>
+      <div style="margin-top:14px"><button class="btn btn-outline" type="button" id="adminRefreshBtn">تحديث القائمة</button></div>
+    </div>
+  </section>
+
   <footer class="site">
     <div>برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
     <div>© 2026 جميع الحقوق محفوظة — شركة الباشا لتجارة الكرتون</div>
@@ -456,6 +470,7 @@ section.tab.active{animation:viewIn .35s ease both}
     <button type="button" class="drawer-item" data-tab="diary">اليومية</button>
     <button type="button" class="drawer-item" data-tab="factory">المصنع</button>
     <button type="button" class="drawer-item" data-tab="appointments">المواعيد</button>
+    <button type="button" class="drawer-item" data-tab="admin" id="adminNavBtn" hidden>لوحة التحكم</button>
   </nav>
   <div class="drawer-auth" id="drawerAuth">
     <button type="button" class="drawer-item google-btn" id="googleSignInBtn"><span class="google-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span>تسجيل الدخول بحساب جوجل</span></button>
@@ -648,12 +663,125 @@ function handleAuthState(user){
     firebaseUser = user;
     if (user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
     updateAuthUI();
+    stampAccountInfo();
     syncFromCloud(user);
   } else if (!anonSignInTried) {
     anonSignInTried = true;
     startAnonymousSignIn();
   }
   /* إن فشل الدخول المجهول يبقى التطبيق يعمل محلياً بالكامل من غير أي خطأ */
+}
+/* ============ لوحة التحكم (لجلال فقط) ============
+   - تظهر في القايمة الجانبية لحساب جلال فقط (بالبريد الإلكتروني).
+   - تعرض كل مستندات البيانات: هوية كل حساب (البريد والاسم والصورة إن وُجدت، أو «جهاز مجهول»)،
+     وعدد العملاء والحمولات، وآخر تحديث — من غير عرض تفاصيل العملاء أو المبالغ.
+   - حذف البيانات يمسح مستند الحساب من السحابة فقط؛ حساب الدخول نفسه يُمسح من لوحة تحكم Firebase.
+   - تعتمد على قواعد Firestore التي تسمح لبريد جلال فقط بسرد مستندات المستخدمين وقراءتها وحذفها. */
+var ADMIN_EMAIL = 'galalmosadmosadelsayed@gmail.com';
+function isAdminUser(u){ return !!(u && u.email === ADMIN_EMAIL); }
+/* ختم هوية الحساب في المستند عند الدخول بحساب جوجل حتى تعرف اللوحة صاحب كل مستند */
+function stampAccountInfo(){
+  try {
+    if (!firebaseUser || !firebaseUser.email) return;
+    var acc = { email: firebaseUser.email, name: firebaseUser.displayName || '', photo: firebaseUser.photoURL || '' };
+    var cur = db && db._account;
+    if (cur && cur.email === acc.email && cur.name === acc.name && cur.photo === acc.photo) return;
+    db._account = acc;
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    scheduleCloudSync();
+  } catch (e) {}
+}
+function renderAdmin(){
+  var listEl = document.getElementById('adminList');
+  var errEl = document.getElementById('adminError');
+  var statsEl = document.getElementById('adminStats');
+  if (!listEl) return;
+  if (errEl) errEl.hidden = true;
+  if (!isAdminUser(firebaseUser)) {
+    listEl.innerHTML = '';
+    if (statsEl) statsEl.innerHTML = '';
+    if (errEl) { errEl.hidden = false; errEl.textContent = 'لوحة التحكم متاحة لحساب جلال فقط.'; }
+    return;
+  }
+  if (!firebaseAvailable()) {
+    listEl.innerHTML = '';
+    if (errEl) { errEl.hidden = false; errEl.textContent = 'تعذر الاتصال — تحقق من الإنترنت وحاول مجدداً'; }
+    return;
+  }
+  listEl.innerHTML = '<p class="muted">جارٍ تحميل الحسابات…</p>';
+  var fsdb = firebase.firestore();
+  var listP = fsdb.collection('users').get();
+  var done = function(rows){
+    var googleCount = 0, anonCount = 0, totalClients = 0, totalLoads = 0;
+    var htmlRows = '';
+    rows.forEach(function(row){
+      var data = row.data;
+      var acc = data && data._account;
+      var isGoogle = !!(acc && acc.email);
+      if (isGoogle) googleCount++; else anonCount++;
+      var clients = data && data.suppliers ? data.suppliers.length : 0;
+      var loads = data && data.loads ? data.loads.length : 0;
+      totalClients += clients;
+      totalLoads += loads;
+      var lastUp = data && data._updatedAt ? new Date(data._updatedAt).toLocaleDateString('ar-EG') : '—';
+      var name = isGoogle ? esc(acc.name || acc.email) : 'جهاز مجهول';
+      var sub = isGoogle ? esc(acc.email) : esc(row.uid.slice(0, 8)) + '…';
+      var photo = (isGoogle && acc.photo) ? '<img class="admin-photo" src="' + esc(acc.photo) + '" alt="">' : '';
+      var isSelf = !!(firebaseUser && row.uid === firebaseUser.uid);
+      var action = isSelf ? '<span class="admin-meta">حسابك الحالي</span>' :
+        '<button type="button" class="btn btn-outline btn-sm" data-admin-del="' + esc(row.uid) + '">حذف البيانات</button>';
+      htmlRows += '<div class="person-row"><div style="display:flex;align-items:center;gap:10px;min-width:0">' + photo +
+        '<div style="min-width:0"><div class="nm">' + name + '</div><div class="admin-meta">' + sub + ' • ' + clients + ' عملاء • ' + loads + ' حمولات • آخر تحديث ' + lastUp + '</div></div></div>' +
+        action + '</div>';
+    });
+    if (statsEl) statsEl.innerHTML =
+      '<div class="stat"><div class="lbl">إجمالي الحسابات</div><div class="val">' + rows.length + '</div></div>' +
+      '<div class="stat"><div class="lbl">حسابات جوجل</div><div class="val">' + googleCount + '</div></div>' +
+      '<div class="stat"><div class="lbl">أجهزة مجهولة</div><div class="val">' + anonCount + '</div></div>' +
+      '<div class="stat"><div class="lbl">إجمالي العملاء</div><div class="val">' + totalClients + '</div></div>';
+    listEl.innerHTML = htmlRows || '<p class="muted">لا توجد حسابات بعد.</p>';
+    listEl.querySelectorAll('[data-admin-del]').forEach(function(b){
+      b.addEventListener('click', function(){ deleteAdminAccount(b.dataset.adminDel, b); });
+    });
+  };
+  var fail = function(){
+    listEl.innerHTML = '';
+    if (errEl) { errEl.hidden = false; errEl.textContent = 'تعذر تحميل القائمة — تأكد من نشر قواعد Firestore.'; }
+  };
+  if (listP && listP.then) listP.then(function(snap){
+    var ids = [];
+    if (snap && snap.forEach) snap.forEach(function(d){ ids.push(d.id); });
+    var jobs = ids.map(function(uid){
+      return fsdb.doc('users/' + uid + '/data/main').get().then(function(s){
+        return { uid: uid, data: (s && s.exists) ? s.data() : null };
+      }).catch(function(){ return { uid: uid, data: null }; });
+    });
+    if (jobs.length && Promise && Promise.all) Promise.all(jobs).then(done, fail);
+    else done([]);
+  }, fail);
+  else fail();
+}
+function deleteAdminAccount(uid, btn){
+  try {
+    if (!isAdminUser(firebaseUser) || !firebaseAvailable() || !uid) return;
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = '1';
+      btn.textContent = 'تأكيد حذف البيانات؟';
+      setTimeout(function(){ try { delete btn.dataset.armed; btn.textContent = 'حذف البيانات'; } catch (e) {} }, 5000);
+      return;
+    }
+    var fsdb = firebase.firestore();
+    var mainDel = fsdb.doc('users/' + uid + '/data/main').delete();
+    var diagDel = fsdb.doc('users/' + uid + '/data/diag').delete();
+    var after = function(){
+      showToast('تم حذف بيانات الحساب');
+      renderAdmin();
+    };
+    if (mainDel && mainDel.then) mainDel.then(function(){
+      if (diagDel && diagDel.then) diagDel.then(after, after); else after();
+    }, function(){ showToast('تعذر حذف بيانات الحساب — حاول مجدداً'); });
+    else after();
+  } catch (e) {}
 }
 /* ============ الدخول بحساب جوجل (اختياري، من القايمة الجانبية) ============
    - دخول مباشر بحساب جوجل (signInWithPopup — نافذة منبثقة، نتيجتها ترجع لنفس التبويب).
@@ -718,6 +846,8 @@ function updateAuthUI(){
       }
     }
   }
+  var adminBtn = document.getElementById('adminNavBtn');
+  if (adminBtn) adminBtn.hidden = !isAdminUser(firebaseUser);
   updateAuthStatus();
 }
 /* نافذة الاحتفال بنجاح الدخول أو الخروج — تظهر مرة واحدة بعد العملية ثم تختفي وحدها */
@@ -784,6 +914,7 @@ function handleGoogleSuccess(res){
       if (res.user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
       try { localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
       updateAuthUI();
+      stampAccountInfo();
       if (res.user.email) {
         reportAuthDiag('signed-in', '');
         var dispName = res.user.displayName || (res.user.email ? res.user.email.split('@')[0] : '');
@@ -1098,6 +1229,8 @@ function lastMovementBefore(id, date){
 <script>
 /* ================= التبويبات ================= */
 function showTab(name){
+  /* لوحة التحكم لجلال فقط — أي محاولة لفتحها من غير حسابه ترجع لقسم العملاء */
+  if (name === 'admin' && !isAdminUser(firebaseUser)) name = 'clients';
   document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
     b.classList.toggle('active', b.dataset.tab === name);
   });
@@ -1112,6 +1245,7 @@ function showTab(name){
     if (sv) sv.hidden = true;
     if (lv) lv.hidden = false;
   }
+  if (name === 'admin') renderAdmin();
   renderAll();
 }
 /* ================= القائمة الجانبية والوضع النهاري/الليلي ================= */
@@ -1147,9 +1281,9 @@ function openDrawer(){
   document.getElementById('drawerOverlay').classList.add('show');
   document.querySelector('header.site').classList.remove('header-hidden');
   lastScrollY = window.scrollY || document.documentElement.scrollTop || 0;
-  /* دخول متدرج لكل عناصر القائمة بالترتيب: الشعار، ثم الأقسام، ثم التذييل */
+  /* دخول متدرج لكل عناصر القائمة بالترتيب: الشعار، ثم الأقسام، ثم التذييل — العناصر المخفية (مثل لوحة التحكم لغير جلال) لا تحجز موضعاً في التدرج */
   var seq = [document.querySelector('.drawer-brand')]
-    .concat(Array.prototype.slice.call(document.querySelectorAll('#drawerNav .drawer-item')))
+    .concat(Array.prototype.slice.call(document.querySelectorAll('#drawerNav .drawer-item')).filter(function(b){ return !b.hidden; }))
     .concat([document.querySelector('.drawer-foot')]);
   seq.forEach(function(el, i){
     if (el) el.style.transitionDelay = (30 + i * 70) + 'ms';
@@ -1170,6 +1304,7 @@ document.getElementById('accountChip').addEventListener('click', openDrawer);
 document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
   b.addEventListener('click', function(){ showTab(b.dataset.tab); closeDrawer(); });
 });
+document.getElementById('adminRefreshBtn').addEventListener('click', renderAdmin);
 
 /* إخفاء الهيدر تلقائياً عند التمرير لأسفل، وإظهاره فوراً عند التمرير لأعلى */
 var lastScrollY = 0;

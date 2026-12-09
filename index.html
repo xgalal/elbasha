@@ -213,6 +213,21 @@ section.tab.active{animation:viewIn .35s ease both}
 .splash-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));animation:splashFill 2.4s ease forwards}
 @keyframes splashFill{from{width:0}to{width:100%}}
 .splash-credit{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:var(--muted);font-size:15px;font-weight:700}
+/* نافذة الاحتفال بنجاح الدخول أو الخروج — علامة صح خضراء ترسم ببطء */
+.auth-celebration{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+.auth-celebration[hidden]{display:none}
+.auth-celebration.signout{--cele-color:var(--gold)}
+.cele-card{--cele-color:#22c55e;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:34px 28px;min-width:min(320px,84vw);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:celeCardIn .5s var(--spring) both}
+@keyframes celeCardIn{from{opacity:0;transform:scale(.8) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.cele-check{width:84px;height:84px}
+.cele-circle{fill:none;stroke:var(--cele-color);stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:celeDraw 1.1s ease-out .15s forwards}
+.cele-mark{fill:none;stroke:var(--cele-color);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:celeDraw .7s ease-out .9s forwards}
+@keyframes celeDraw{to{stroke-dashoffset:0}}
+.cele-title{font-size:20px;font-weight:800}
+.cele-sub{color:var(--muted);font-size:16px}
+.auth-celebration.out{animation:celeOut .35s ease both}
+@keyframes celeOut{to{opacity:0}}
+.account-chip img.account-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* ===== v17: مستندات قابلة للطباعة (فاتورة / إيصال / شريط) ===== */
 .doc-panel{display:none}
@@ -226,15 +241,12 @@ section.tab.active{animation:viewIn .35s ease both}
 .doc-kv .k{color:var(--muted);font-weight:700}
 .doc-kv .v{font-weight:700;text-align:left}
 .doc-total{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:18px;font-weight:700;margin-top:12px}
-.doc-photo{max-width:100%;border-radius:12px;border:1px solid var(--line);margin-top:10px}
 .sig-row{display:flex;justify-content:space-between;gap:14px;margin-top:22px}
 .sig-box{flex:1;text-align:center}
 .sig-line{border-top:1.5px solid var(--ink);margin-top:34px;padding-top:4px;font-weight:700;font-size:15px}
 .stamp-box{flex:1;text-align:center}
 .stamp-frame{border:1.5px dashed var(--gold);border-radius:12px;min-height:74px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:14px}
 .doc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.photo-preview{margin-top:10px}
-.photo-preview img{max-width:100%;border-radius:12px;border:1px solid var(--line)}
 .load-row{cursor:pointer}
 .load-row:hover td{background:#C9A22714}
 .reminder{border:1.5px solid var(--gold);background:#C9A22718;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:16px}
@@ -255,6 +267,14 @@ section.tab.active{animation:viewIn .35s ease both}
     <div class="splash-bar" role="progressbar" aria-label="جارٍ التحميل"><span class="splash-fill"></span></div>
   </div>
   <div class="splash-credit">برمجة وتصميم — المهندس جلال مسعد</div>
+</div>
+<!-- نافذة الاحتفال بنجاح الدخول أو الخروج — علامة صح ترسم ببطء مع رسالة ترحيب -->
+<div class="auth-celebration" id="authCelebration" hidden>
+  <div class="cele-card" id="authCelebrationCard">
+    <svg class="cele-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="cele-circle" cx="26" cy="26" r="24"/><path class="cele-mark" d="M14 27l8 8 16-16"/></svg>
+    <div class="cele-title" id="authCelebrationTitle"></div>
+    <div class="cele-sub" id="authCelebrationSub"></div>
+  </div>
 </div>
 <div class="bg-shapes" aria-hidden="true"></div>
 <div class="container" id="appMain">
@@ -473,6 +493,9 @@ function migrateDB(){
   if (!db.factory.deliveries) db.factory.deliveries = [];
   if (!db.factory.receipts) db.factory.receipts = [];
   if (!db.appointments) db.appointments = [];
+  /* صور الكارتات أُلغيت نهائياً — أي صور محفوظة قديماً تُحذف عند أول تحميل */
+  if (db.loads) db.loads.forEach(function(l){ delete l.photo; });
+  if (db.invoices) db.invoices.forEach(function(v){ delete v.photo; });
 }
 function loadDB(){
   try {
@@ -482,7 +505,7 @@ function loadDB(){
   db = emptyDB();
   saveDB();
 }
-/* الحفظ مع حماية من امتلاء التخزين بسبب صور الكارتات: عند امتلاء المساحة تُحفظ البيانات من غير الصور ويُعلم المستخدم */
+/* الحفظ مع حماية من امتلاء التخزين: عند امتلاء المساحة يُعلم المستخدم */
 function saveDB(){
   try {
     if (db) db._updatedAt = Date.now();
@@ -490,14 +513,8 @@ function saveDB(){
     scheduleCloudSync();
     return true;
   } catch (e) {
-    try {
-      var slim = JSON.parse(JSON.stringify(db));
-      slim.loads.forEach(function(l){ delete l.photo; });
-      localStorage.setItem(DB_KEY, JSON.stringify(slim));
-      scheduleCloudSync();
-      showToast('مساحة التخزين امتلأت — حُفظت البيانات من غير صور الكارتات');
-      return false;
-    } catch (e2) { return false; }
+    showToast('مساحة التخزين امتلأت — لم تُحفظ البيانات');
+    return false;
   }
 }
 
@@ -693,9 +710,42 @@ function updateAuthUI(){
   var chip = document.getElementById('accountChip');
   if (chip) {
     chip.hidden = !g;
-    if (g && firebaseUser.email) chip.textContent = firebaseUser.email.charAt(0).toUpperCase();
+    if (g && firebaseUser) {
+      if (firebaseUser.photoURL) {
+        chip.innerHTML = '<img class="account-photo" src="' + esc(firebaseUser.photoURL) + '" alt="الصورة الشخصية">';
+      } else if (firebaseUser.email) {
+        chip.textContent = firebaseUser.email.charAt(0).toUpperCase();
+      }
+    }
   }
   updateAuthStatus();
+}
+/* نافذة الاحتفال بنجاح الدخول أو الخروج — تظهر مرة واحدة بعد العملية ثم تختفي وحدها */
+var celeTimer = null;
+function showAuthCelebration(kind, name){
+  try {
+    var ov = document.getElementById('authCelebration');
+    if (!ov) return;
+    var title = document.getElementById('authCelebrationTitle');
+    var sub = document.getElementById('authCelebrationSub');
+    ov.classList.toggle('signout', kind === 'signout');
+    if (title) title.textContent = kind === 'signout' ? 'تم تسجيل الخروج بنجاح' : 'تم تسجيل الدخول بنجاح';
+    if (sub) sub.textContent = kind === 'signout' ? 'نراك قريباً' : ('أهلاً بك' + (name ? '، ' + name : ''));
+    ov.hidden = true;
+    void ov.offsetWidth;
+    ov.hidden = false;
+    ov.classList.remove('out');
+    if (celeTimer) clearTimeout(celeTimer);
+    celeTimer = setTimeout(hideAuthCelebration, 3000);
+  } catch (e) {}
+}
+function hideAuthCelebration(){
+  try {
+    var ov = document.getElementById('authCelebration');
+    if (!ov || ov.hidden) return;
+    ov.classList.add('out');
+    setTimeout(function(){ ov.hidden = true; ov.classList.remove('out'); }, 350);
+  } catch (e) {}
 }
 function googleProvider(){
   try {
@@ -736,7 +786,8 @@ function handleGoogleSuccess(res){
       updateAuthUI();
       if (res.user.email) {
         reportAuthDiag('signed-in', '');
-        showToast('تم تسجيل الدخول بحساب جوجل — تتم مزامنة بياناتك مع هذا الحساب');
+        var dispName = res.user.displayName || (res.user.email ? res.user.email.split('@')[0] : '');
+        showAuthCelebration('signin', dispName);
       }
     }
   } catch (e) {}
@@ -862,6 +913,7 @@ function signOutGoogle(){
         if (p && p.catch) p.catch(function(){});
       }
     }
+    showAuthCelebration('signout');
   } catch (e) {}
 }
 /* دخول مجهول غير مرئي: بلا أي إجراء من المستخدم وبلا شاشة دخول — هوية خاصة بهذا الجهاز فقط */
@@ -1294,52 +1346,6 @@ function renderPersonReport(id, panel){
 }
 
 /* ================= كشف حساب العميل ================= */
-var pendingLoadPhoto = null;
-function renderPhotoPreview(panel){
-  var box = panel.querySelector('#stmtLoadPhotoPreview');
-  if (!box) return;
-  if (!pendingLoadPhoto) { box.innerHTML = ''; return; }
-  box.innerHTML = '<div class="photo-preview"><img src="' + pendingLoadPhoto + '" alt="صورة كارتة الوزن"><div style="margin-top:8px"><button type="button" class="btn btn-outline btn-sm" id="stmtLoadPhotoRemove">حذف الصورة</button></div></div>';
-  var rm = panel.querySelector('#stmtLoadPhotoRemove');
-  if (rm) rm.addEventListener('click', function(){ pendingLoadPhoto = null; renderPhotoPreview(panel); });
-}
-/* تصغير صورة الكارتة قبل حفظها حتى لا تمتلئ مساحة التخزين (الحد الأقصى 900 بكسل وجودة 0.8) */
-function handlePhotoFile(file, panel){
-  if (!file) return;
-  var done = function(dataUrl){
-    var img = new Image();
-    img.onload = function(){
-      try {
-        var canvas = document.createElement('canvas');
-        var scale = Math.min(1, 900 / Math.max(img.width || 1, img.height || 1));
-        canvas.width = Math.max(1, Math.round((img.width || 900) * scale));
-        canvas.height = Math.max(1, Math.round((img.height || 900) * scale));
-        var ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('no canvas');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        pendingLoadPhoto = canvas.toDataURL('image/jpeg', 0.8);
-      } catch (e) {
-        pendingLoadPhoto = dataUrl;
-      }
-      renderPhotoPreview(panel);
-    };
-    img.onerror = function(){ pendingLoadPhoto = dataUrl; renderPhotoPreview(panel); };
-    img.src = dataUrl;
-  };
-  try {
-    var reader = new FileReader();
-    reader.onload = function(){ done(reader.result); };
-    reader.onerror = function(){ showToast('تعذر قراءة الصورة'); };
-    reader.readAsDataURL(file);
-  } catch (e) { showToast('تعذر قراءة الصورة'); }
-}
-/* خطاف للاختبارات: محاكاة اختيار صورة كارتة */
-window.__setLoadPhoto = function(dataUrl){
-  pendingLoadPhoto = dataUrl || null;
-  var panel = document.getElementById('supStatement');
-  if (panel) renderPhotoPreview(panel);
-};
-
 function openStatement(id){
   var p = db.suppliers.find(function(x){ return x.id === id; });
   if (!p) return;
@@ -1351,7 +1357,7 @@ function openStatement(id){
     if (r.kind === 'load') {
       var l = r.data;
       var seq = loadSeq(l);
-      desc = 'حمولة رقم ' + seq + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن' + (l.photo ? ' — 📷 كارتة' : ' — <span class="warn-note">من غير صورة كارتة</span>');
+      desc = 'حمولة رقم ' + seq + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن';
       amt = l.total; running += amt;
     } else {
       var pm = r.data;
@@ -1388,7 +1394,6 @@ function openStatement(id){
   var listView = $('#peopleListView');
   var carried = balanceLabel(b.bal);
   var nextSeq = personLoads(id).length + 1;
-  pendingLoadPhoto = null;
   /* لوحة تحكم العميل — تعديل البيانات + تسجيل حمولة + تسجيل دفعة */
   var ctrlHtml =
     '<div id="stmtEditForm" hidden style="margin-top:14px">' +
@@ -1419,15 +1424,6 @@ function openStatement(id){
         '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="number" id="stmtLoadPrice" min="0" step="0.01" placeholder="مثال: 5000"></div>' +
         '<div><label for="stmtLoadPaid">وصل له (جنيه)</label><input type="number" id="stmtLoadPaid" min="0" step="0.01" placeholder="مثال: 8000"></div>' +
         '<div class="full"><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
-      '</div>' +
-      '<div style="margin-top:14px"><label>صورة كارتة الوزن</label>' +
-        '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-          '<button type="button" class="btn btn-outline btn-sm" id="stmtLoadPhotoCamBtn">تصوير</button>' +
-          '<button type="button" class="btn btn-outline btn-sm" id="stmtLoadPhotoLibBtn">اختيار من المعرض</button>' +
-        '</div>' +
-        '<input type="file" id="stmtLoadPhotoCam" accept="image/*" capture="environment" hidden>' +
-        '<input type="file" id="stmtLoadPhotoLib" accept="image/*" hidden>' +
-        '<div id="stmtLoadPhotoPreview"></div>' +
       '</div>' +
       '<div class="total-preview" id="stmtLoadPreview">إجمالي الحمولة: 0 جنيه</div>' +
       '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الحمولة</button></div>' +
@@ -1515,7 +1511,6 @@ function buildInvoiceHTML(inv, p){
     (inv.paidWithLoad > 0 ? docKV('فلوس وصلت مع الحمولة', fmt(inv.paidWithLoad) + ' جنيه') : '') +
     (inv.note ? docKV('ملاحظة', esc(inv.note)) : '') +
     '<div class="doc-total">الرصيد بعد الحمولة: ' + esc(waBalanceLine(inv.balanceAfter)) + '</div>' +
-    (inv.photo ? '<img class="doc-photo" src="' + inv.photo + '" alt="صورة كارتة الوزن">' : '<p class="warn-note">من غير صورة كارتة</p>') +
     docSign() + '</div>';
   var waHref = 'https://wa.me/' + normPhone(p.phone) + '?text=' + encodeURIComponent(invoiceWaText(inv, p));
   html += '<div class="doc-actions">' +
@@ -1591,7 +1586,6 @@ function showLoadDetail(loadId){
     docKV('الرصيد قبلها', '<span class="' + bl.cls + '">' + esc(bl.text) + '</span>') +
     docKV('الرصيد بعدها', '<span class="' + al.cls + '">' + esc(al.text) + '</span>') +
     (l.note ? docKV('ملاحظة', esc(l.note)) : '') +
-    (l.photo ? '<img class="doc-photo" src="' + l.photo + '" alt="صورة كارتة الوزن" data-zoom>' : '<p class="warn-note">من غير صورة كارتة</p>') +
     '</div><div class="doc-actions">' +
     '<button type="button" class="btn btn-gold btn-sm" id="detailReviewBtn">راجع الحساب من الحمولة دي</button>' +
     (inv ? '<button type="button" class="btn btn-outline btn-sm" id="detailInvoiceBtn">عرض الفاتورة</button>' : '') +
@@ -1691,10 +1685,6 @@ function bindStatementHandlers(id, p, panel, listView){
     panel.querySelector('#' + cid).addEventListener('input', updateStmtPreview);
   });
   updateStmtPreview();
-  panel.querySelector('#stmtLoadPhotoCamBtn').addEventListener('click', function(){ panel.querySelector('#stmtLoadPhotoCam').click(); });
-  panel.querySelector('#stmtLoadPhotoLibBtn').addEventListener('click', function(){ panel.querySelector('#stmtLoadPhotoLib').click(); });
-  panel.querySelector('#stmtLoadPhotoCam').addEventListener('change', function(e){ handlePhotoFile(e.target.files && e.target.files[0], panel); });
-  panel.querySelector('#stmtLoadPhotoLib').addEventListener('change', function(e){ handlePhotoFile(e.target.files && e.target.files[0], panel); });
   panel.querySelector('#stmtLoadForm').addEventListener('submit', function(e){
     e.preventDefault();
     var tons = +panel.querySelector('#stmtLoadTons').value;
@@ -1715,7 +1705,7 @@ function bindStatementHandlers(id, p, panel, listView){
       id: uid(), personId: id,
       date: date, tons: tons, kg: kg, pricePerTon: price,
       total: calcTotal(tons, kg, price),
-      note: note, photo: pendingLoadPhoto || ''
+      note: note
     };
     db.loads.push(load);
     if (paid > 0) {
@@ -1728,10 +1718,9 @@ function bindStatementHandlers(id, p, panel, listView){
       id: uid(), personId: id, loadId: load.id, seq: loadSeq(load), date: date,
       carriedBefore: carriedBefore, loadTons: tons, loadKg: kg, pricePerTon: price,
       loadTotal: load.total, paidWithLoad: paid, balanceAfter: balanceOf(id).bal,
-      photo: pendingLoadPhoto || '', note: note
+      note: note
     };
     db.invoices.push(inv);
-    pendingLoadPhoto = null;
     saveDB();
     openStatement(id);
     renderAll();
@@ -2387,6 +2376,11 @@ refreshApptPersonSelect();
 renderAll();
 updateDiaryExpForm();
 initFirebase();
+/* الضغط على نافذة الاحتفال يغلقها فوراً */
+(function(){
+  var ov = document.getElementById('authCelebration');
+  if (ov) ov.addEventListener('click', hideAuthCelebration);
+})();
 
 /* شاشة التحميل — تظهر عند كل فتح للتطبيق، ثم تختفي بعد امتلاء الشريط */
 (function(){

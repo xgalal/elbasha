@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<script>
+try { document.documentElement.setAttribute('data-theme', localStorage.getItem('elbasha-theme') || 'dark'); } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0e0e0e">
+<title>الباشا — شركة الباشا لتجارة الكرتون</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Changa:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e0e; --card:#1a1a1a; --card2:#222222; --gold:#C9A227;
+  --gold-light:#F6D36E; --gold-deep:#B8860B; --ink:#F5F1E6; --muted:#9a9a9a;
+  --green:#22C55E; --red:#EF4444; --line:#2e2a1c; --input:#111111;
+  --input-border:#3a3a3a; --table-line:#2a2a2a; --danger:#ff8a8a; --error-ink:#ff9a9a;
+  --btn-gold-light:#F6D36E; --btn-gold-deep:#B8860B;
+  --hbg:#111111; --hmuted:#b5b0a6; --hgold-light:#F6D36E; --hgold-deep:#B8860B;
+  --spring:cubic-bezier(.3, 1.45, .5, 1);
+}
+html[data-theme="light"]{
+  --bg:#f6f3ec; --card:#ffffff; --card2:#faf7f0; --gold:#B8860B;
+  --gold-light:#8a6508; --gold-deep:#6d4f06; --ink:#1c1a17; --muted:#6b655a;
+  --green:#15803d; --red:#dc2626; --line:#e3dcc9; --input:#ffffff;
+  --input-border:#d8d0bd; --table-line:#e8e2d2; --danger:#dc2626; --error-ink:#b91c1c;
+}
+html[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background-color:var(--bg);color:var(--ink);font-family:"Cairo",sans-serif;line-height:1.7}
+h1,h2,h3{font-family:"Changa",sans-serif;line-height:1.4;margin:0}
+a{color:var(--gold-light)}
+button{font-family:"Cairo",sans-serif;cursor:pointer}
+input,select,textarea{font-family:"Cairo",sans-serif;color:var(--ink);background:var(--input);border:1px solid var(--input-border);border-radius:10px;padding:12px 14px;font-size:16px;width:100%;min-height:48px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+label{display:block;font-weight:700;margin:10px 0 4px;font-size:15px}
+.container{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:14px 14px 60px}
+header.site{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--hbg);border:1px solid #2e2a1c;border-radius:14px;transition:transform .3s ease}
+header.site.header-hidden{transform:translateY(-100%)}
+header.site img{height:64px;width:auto;flex:none}
+header.site h1{font-size:30px;font-weight:800;background:linear-gradient(180deg,var(--hgold-light),var(--hgold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+header.site p{margin:0;color:var(--hmuted);font-size:15px}
+.header-spacer{flex:1}
+.icon-btn{background:transparent;border:1.5px solid var(--gold);color:var(--hgold-light);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;min-height:44px;flex:none;transition:transform .15s ease,border-color .2s ease}
+.icon-btn:hover{border-color:var(--hgold-light)}
+.icon-btn:active{transform:scale(.9)}
+.theme-toggle{width:44px;height:44px;min-height:44px;padding:0;border:none;background:transparent;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.theme-toggle:hover{background:rgba(201,162,39,.12)}
+.theme-toggle svg{width:24px;height:24px;flex:none}
+.theme-toggle .sun{display:none}
+html[data-theme="light"] .theme-toggle .sun{display:block}
+html[data-theme="light"] .theme-toggle .moon{display:none}
+.theme-toggle.pop svg{animation:themePop .5s var(--spring)}
+@keyframes themePop{0%{opacity:0;transform:rotate(-120deg) scale(.4)}60%{opacity:1;transform:rotate(10deg) scale(1.15)}100%{opacity:1;transform:rotate(0) scale(1)}}
+.account-chip{width:40px;height:40px;min-height:40px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:rgba(201,162,39,.14);color:var(--hgold-light);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;animation:chipPop .45s var(--spring) both}
+@keyframes chipPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+.account-chip[hidden]{display:none}
+.gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;word-spacing:normal;letter-spacing:normal;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
+.btn-gold{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111}
+.btn-outline{background:transparent;color:var(--gold-light);border:1.5px solid var(--gold)}
+.btn-danger{background:transparent;color:var(--danger);border:1.5px solid var(--red)}
+.btn-green{background:var(--green);color:#06280f}
+.btn-red{background:var(--red);color:#fff}
+.btn-sm{padding:10px 14px;min-height:44px;font-size:14px}
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.drawer-overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:300px;max-width:85vw;background:var(--card);border-left:1px solid var(--line);z-index:100;transform:translateX(105%);display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.35)}
+.drawer.open{transform:translateX(0)}
+.drawer-brand{display:flex;align-items:center;gap:12px;background:#0e0e0e;color:#F5F1E6;padding:16px 14px;border-bottom:1px solid #2e2a1c}
+.drawer-brand img{height:48px;width:auto;flex:none}
+.drawer-title{font-family:"Changa",sans-serif;font-size:22px;font-weight:800;background:linear-gradient(180deg,#F6D36E,#B8860B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.drawer-sub{color:#b5b0a6;font-size:13px}
+.drawer-close{background:transparent;border:1.5px solid #C9A227;color:#F6D36E;border-radius:10px;width:44px;height:44px;font-size:16px;flex:none}
+#drawerNav{display:flex;flex-direction:column;gap:8px;padding:16px 14px}
+.drawer-item{opacity:0;transform:translateX(28px);transition:opacity .35s ease,transform .35s var(--spring),background .2s ease;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;text-align:right}
+.drawer.open .drawer-item{opacity:1;transform:translateX(0)}
+.drawer-brand,.drawer-foot{opacity:0;transform:translateX(28px);transition:opacity .35s ease,transform .35s var(--spring)}
+.drawer.open .drawer-brand,.drawer.open .drawer-foot{opacity:1;transform:translateX(0)}
+.drawer-item.active{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111;border-color:transparent}
+.drawer-auth{display:flex;flex-direction:column;gap:8px;padding:0 14px 8px}
+.drawer-user{padding:10px 14px;font-size:14px;color:var(--muted);text-align:center;word-break:break-all}
+.auth-status.err{color:var(--danger)}
+/* زر الدخول بحساب جوجل على طراز زر جوجل الرسمي — أبيض مستدير مع شعار G، تفاعلي عند التحويم والضغط */
+.drawer-item.google-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #747775;color:#1f1f1f;border-radius:999px;padding:11px 16px;box-shadow:0 1px 2px rgba(0,0,0,.15);text-align:center}
+.drawer-item.google-btn .google-g{flex:none;width:22px;height:22px;display:flex}
+.drawer-item.google-btn .google-g svg{width:22px;height:22px;display:block}
+.drawer.open .drawer-item.google-btn .google-g{animation:googlePop .5s var(--spring) .2s both}
+@keyframes googlePop{from{opacity:0;transform:scale(.4) rotate(-30deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.drawer-item.google-btn:hover{background:#f8f9fa;border-color:var(--gold);box-shadow:0 4px 14px rgba(201,162,39,.35);transform:translateY(-1px)}
+.drawer-item.google-btn:active{transform:scale(.96);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.drawer-user span{direction:ltr;unicode-bidi:plaintext}
+.drawer-foot{margin-top:auto;padding:16px 14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+section.tab{display:none}
+section.tab.active{display:block}
+section.tab,.card{scroll-margin-top:110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:10px}
+.card h3{font-size:18px;margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .lbl{color:var(--muted);font-size:14px}
+.stat .val{font-family:"Changa",sans-serif;font-size:24px;font-weight:800;margin-top:2px}
+.stat .sub{color:var(--muted);font-size:13px}
+.pos{color:var(--green);font-weight:700}
+.neg{color:var(--red);font-weight:700}
+.muted{color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--table-line);font-size:15px;vertical-align:top}
+th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.person-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card2);cursor:pointer}
+.person-row:hover{border-color:var(--gold)}
+.person-row .nm{font-weight:700;font-size:17px}
+.person-row .ph{color:var(--muted);font-size:14px;direction:ltr;unicode-bidi:isolate;text-align:right}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.form-grid .full{grid-column:1/-1}
+.month-input{max-width:280px}
+@media (max-width:640px){
+  body{font-size:17px;line-height:1.8}
+  .form-grid{grid-template-columns:1fr}
+  header.site{gap:8px;padding:10px 12px}
+  header.site img{height:48px}
+  header.site h1{font-size:22px}
+  header.site p{font-size:13px}
+  .card{padding:20px;margin-bottom:20px}
+  .card h2{font-size:23px}
+  label{font-size:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat .val{font-size:26px}
+  .btn{width:100%;display:flex}
+  .month-input{max-width:100%}
+  .table-wrap{overflow-x:visible}
+  .table-wrap table{min-width:0}
+  .table-wrap thead{display:none}
+  .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:100%}
+  .table-wrap tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 12px;background:var(--card2)}
+  .table-wrap td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--table-line);padding:8px 0;font-size:16px}
+  .table-wrap td:last-child{border-bottom:none}
+  .table-wrap td::before{content:attr(data-label);font-weight:700;color:var(--gold-light);flex:none}
+  .table-wrap td[data-label=""]::before{display:none}
+  .table-wrap td.num{white-space:normal}
+}
+.total-preview{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:18px;font-weight:700;margin-top:12px}
+.carried-line{background:#C9A22718;border:1px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:17px;font-weight:700;margin-bottom:12px}
+.error{color:var(--error-ink);background:#EF444422;border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;display:none}
+.error.show{display:block}
+.badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:700;margin-inline-end:8px}
+.badge-buy{background:#C9A22722;color:var(--gold-light);border:1px solid var(--gold)}
+html[data-theme="light"] .badge-buy{background:#f7e8b0;color:#6d4f06;border-color:#B8860B}
+footer.site{text-align:center;color:var(--muted);font-size:13px;padding:24px 0 0}
+html[data-theme="light"] footer.site{color:#4a4436}
+html[data-theme="light"] .drawer-foot{color:#4a4436}
+.edit-name-btn{appearance:none;background:transparent;border:1.5px solid var(--gold);color:var(--gold-light);border-radius:50%;width:36px;height:36px;min-height:36px;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-inline-start:8px;cursor:pointer}
+.edit-name-btn:hover{border-color:var(--gold-light)}
+.qty-group{display:flex;gap:10px}
+.qty-field{flex:1;min-width:0}
+.qty-field>span{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.bg-shapes{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(640px 420px at 88% -6%,rgba(201,162,39,.16),rgba(201,162,39,0) 62%),radial-gradient(520px 520px at -8% 102%,rgba(201,162,39,.12),rgba(201,162,39,0) 62%),repeating-linear-gradient(45deg,rgba(201,162,39,.035) 0 2px,rgba(201,162,39,0) 2px 26px);background-attachment:fixed;transition:opacity .45s ease}
+html[data-theme="light"] .bg-shapes{background-image:radial-gradient(720px 460px at 8% -8%,rgba(184,134,11,.20),rgba(184,134,11,0) 62%),radial-gradient(560px 560px at 102% 104%,rgba(245,166,35,.16),rgba(245,166,35,0) 62%),radial-gradient(rgba(184,134,11,.07) 1.5px,rgba(184,134,11,0) 1.5px);background-size:auto,auto,26px 26px}
+html.theme-fading .bg-shapes{opacity:0}
+body,.stat,input,select,textarea{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+.drawer{transition:transform .3s ease,background-color .45s ease,border-color .45s ease}
+.drawer-item{transition:opacity .3s ease,transform .3s ease,background-color .45s ease,border-color .45s ease,color .45s ease}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+section.tab.active{animation:viewIn .35s ease both}
+.stats .stat{animation:riseIn .45s ease both}
+/* بطاقات الإحصاء تدخل متتابعة */
+.stats .stat:nth-child(2){animation-delay:.07s}
+.stats .stat:nth-child(3){animation-delay:.14s}
+.stats .stat:nth-child(4){animation-delay:.21s}
+/* قائمة العملاء وكشف الحساب يدخلان بحركة خفيفة عند ظهورهما */
+#peopleListView,#supStatement{animation:viewIn .35s ease both}
+@media (prefers-reduced-motion: reduce){
+  .person-row.rise,.account-chip,#peopleListView,#supStatement,.stats .stat{animation:none}
+  .drawer-item.google-btn{transition:none}
+}
+.stats .stat:nth-child(2){animation-delay:.07s}
+.stats .stat:nth-child(3){animation-delay:.14s}
+.stats .stat:nth-child(4){animation-delay:.21s}
+.person-row.rise{animation:riseIn .4s ease both}
+/* صفوف العملاء تدخل متتابعة — كل صف بعد سابقه بقليل */
+.person-row.rise:nth-child(2){animation-delay:.05s}
+.person-row.rise:nth-child(3){animation-delay:.1s}
+.person-row.rise:nth-child(4){animation-delay:.15s}
+.person-row.rise:nth-child(5){animation-delay:.2s}
+.person-row.rise:nth-child(6){animation-delay:.25s}
+.person-row.rise:nth-child(7){animation-delay:.3s}
+.person-row.rise:nth-child(8){animation-delay:.35s}
+.card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background-color .45s ease,color .45s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.btn{transition:transform .15s ease,box-shadow .2s ease,filter .2s ease,background-color .45s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.btn:active{transform:scale(.97)}
+.person-row{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .45s ease}
+.person-row:hover{transform:translateY(-1px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;background:#111;color:#F5F1E6;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;z-index:400;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity .5s ease}
+.splash.fading{opacity:0;pointer-events:none}
+.splash-inner{display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 24px;text-align:center}
+.splash-logo{width:150px;height:150px;object-fit:contain;animation:splashPop .6s var(--spring) both,splashBreathe 2.4s ease-in-out .7s infinite}
+@keyframes splashBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes splashPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.splash-name{font-family:"Changa",sans-serif;font-size:46px;font-weight:800;line-height:1.2;background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.splash-bar{width:min(260px,70vw);height:8px;border-radius:999px;background:rgba(201,162,39,.18);border:1px solid var(--gold);overflow:hidden}
+.splash-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));animation:splashFill 2.4s ease forwards}
+@keyframes splashFill{from{width:0}to{width:100%}}
+.splash-credit{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:var(--muted);font-size:15px;font-weight:700}
+/* نافذة الاحتفال بنجاح الدخول أو الخروج — علامة صح خضراء ترسم ببطء */
+.auth-celebration{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+.auth-celebration[hidden]{display:none}
+.auth-celebration.signout{--cele-color:var(--gold)}
+.cele-card{--cele-color:#22c55e;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:34px 28px;min-width:min(320px,84vw);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:celeCardIn .5s var(--spring) both}
+@keyframes celeCardIn{from{opacity:0;transform:scale(.8) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.cele-check{width:84px;height:84px}
+.cele-circle{fill:none;stroke:var(--cele-color);stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:celeDraw 1.1s ease-out .15s forwards}
+.cele-mark{fill:none;stroke:var(--cele-color);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:celeDraw .7s ease-out .9s forwards}
+@keyframes celeDraw{to{stroke-dashoffset:0}}
+.cele-title{font-size:20px;font-weight:800}
+.cele-sub{color:var(--muted);font-size:16px}
+.auth-celebration.out{animation:celeOut .35s ease both}
+@keyframes celeOut{to{opacity:0}}
+.account-chip img.account-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.admin-meta{color:var(--muted);font-size:14px}
+.admin-photo{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* ===== v17: مستندات قابلة للطباعة (فاتورة / إيصال / شريط) ===== */
+.doc-panel{display:none}
+.doc-panel.doc-open{display:block}
+.doc{background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:18px;margin-bottom:16px}
+.doc-head{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border-bottom:1.5px solid var(--gold);padding-bottom:12px;margin-bottom:12px}
+.doc-head img{width:90px;height:90px;object-fit:contain}
+.doc-title{font-family:"Changa",sans-serif;font-size:24px;font-weight:800}
+.doc-sub{color:var(--muted);font-size:14px;font-weight:700}
+.doc-kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--table-line);font-size:16px}
+.doc-kv .k{color:var(--muted);font-weight:700}
+.doc-kv .v{font-weight:700;text-align:left}
+.doc-total{background:#C9A22718;border:1px dashed var(--gold);border-radius:10px;padding:12px 14px;font-size:18px;font-weight:700;margin-top:12px}
+.sig-row{display:flex;justify-content:space-between;gap:14px;margin-top:22px}
+.sig-box{flex:1;text-align:center}
+.sig-line{border-top:1.5px solid var(--ink);margin-top:34px;padding-top:4px;font-weight:700;font-size:15px}
+.stamp-box{flex:1;text-align:center}
+.stamp-frame{border:1.5px dashed var(--gold);border-radius:12px;min-height:74px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:14px}
+.doc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.load-row{cursor:pointer}
+.load-row:hover td{background:#C9A22714}
+.reminder{border:1.5px solid var(--gold);background:#C9A22718;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:16px}
+.warn-note{color:var(--error-ink);font-weight:700}
+@media print{
+  body *{visibility:hidden}
+  .doc-panel.doc-open,.doc-panel.doc-open *{visibility:visible}
+  .doc-panel.doc-open{position:absolute;top:0;right:0;left:0;width:100%}
+  .doc-actions{display:none}
+}
+</style>
+</head>
+<body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <img src="logo.png" alt="شعار الباشا" class="splash-logo">
+    <div class="splash-name">الباشا</div>
+    <div class="splash-bar" role="progressbar" aria-label="جارٍ التحميل"><span class="splash-fill"></span></div>
+  </div>
+  <div class="splash-credit">برمجة وتصميم — المهندس جلال مسعد</div>
+</div>
+<!-- نافذة الاحتفال بنجاح الدخول أو الخروج — علامة صح ترسم ببطء مع رسالة ترحيب -->
+<div class="auth-celebration" id="authCelebration" hidden>
+  <div class="cele-card" id="authCelebrationCard">
+    <svg class="cele-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="cele-circle" cx="26" cy="26" r="24"/><path class="cele-mark" d="M14 27l8 8 16-16"/></svg>
+    <div class="cele-title" id="authCelebrationTitle"></div>
+    <div class="cele-sub" id="authCelebrationSub"></div>
+  </div>
+</div>
+<div class="bg-shapes" aria-hidden="true"></div>
+<div class="container" id="appMain">
+  <header class="site">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="القائمة">☰</button>
+    <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون">
+    <div>
+      <h1>الباشا</h1>
+      <p>شركة الباشا لتجارة الكرتون</p>
+    </div>
+    <div class="header-spacer"></div>
+    <button class="account-chip" id="accountChip" type="button" hidden title="الحساب المسجّل" aria-label="الحساب المسجّل">ج</button>
+    <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="تبديل الوضع النهاري / الليلي" aria-label="تبديل الوضع النهاري / الليلي">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <!-- ===== العملاء (الصفحة الافتتاحية — بلا لوحة تحكم) ===== -->
+  <section class="tab active" id="tab-clients">
+    <div id="peopleListView">
+      <div class="card">
+        <h2>العملاء</h2>
+        <input type="search" id="peopleSearch" placeholder="ابحث بالاسم أو رقم الهاتف...">
+        <div id="supplierList" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3>إضافة عميل جديد</h3>
+        <form id="supplierForm">
+          <div style="margin-bottom:6px"><button class="btn btn-outline" type="button" id="pickContactBtn">اختيار من جهات الاتصال</button></div>
+          <p class="muted" style="margin:6px 0">أو اكتب البيانات يدوياً</p>
+          <div class="form-grid">
+            <div><label for="supName">الاسم</label><input id="supName" required placeholder="مثال: مخزن النور"></div>
+            <div><label for="supPhone">رقم الهاتف</label><input id="supPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+          </div>
+          <div style="margin-top:14px">
+            <button class="btn btn-gold" type="submit">إضافة العميل</button>
+          </div>
+          <p class="muted" id="contactsNote" style="margin:10px 0 0"></p>
+          <div class="error" id="supError"></div>
+        </form>
+      </div>
+    </div>
+    <div id="supStatement" hidden></div>
+  </section>
+
+  <!-- ===== يومية أحمد الخاصة بالمكسب ===== -->
+  <section class="tab" id="tab-diary">
+    <div class="card">
+      <h2>يومية أحمد — المكسب الخاص</h2>
+      <p class="muted">قسم خاص بأحمد فقط — لا يظهر في فواتير العملاء ولا في كشوف الواتساب.</p>
+      <label for="diaryDate">التاريخ</label>
+      <input type="date" id="diaryDate" class="month-input">
+    </div>
+    <div class="card">
+      <h3>نقلة جديدة</h3>
+      <label for="diaryLoadSelect">سحب الشراء من فاتورة (اليوم أو آخر 7 أيام)</label>
+      <select id="diaryLoadSelect"></select>
+      <label for="diaryFactorySelect">المصنع — التوريد يذهب إلى</label>
+      <select id="diaryFactorySelect"></select>
+      <div class="total-preview" id="diaryBuyInfo">اختر حمولة من فواتير اليوم أو الأيام اللي فاتت لسحب بيانات الشراء منها.</div>
+      <div class="form-grid">
+        <div><label for="diarySellTons">البيع — طن</label><input type="number" id="diarySellTons" min="0" step="1" placeholder="2"></div>
+        <div><label for="diarySellKg">البيع — كيلو</label><input type="number" id="diarySellKg" min="0" max="999" step="1" placeholder="0"></div>
+        <div><label for="diarySellPrice">سعر البيع للطن (جنيه)</label><input type="number" id="diarySellPrice" min="0" step="0.01" placeholder="مثال: 11000"></div>
+        <div><label for="diarySellNote">ملاحظة البيع (اختياري)</label><input id="diarySellNote" placeholder="مثال: عمولة جنيه"></div>
+        <div><label for="diaryTruck">العربية</label><select id="diaryTruck"><option value="big">العربية الكبيرة</option><option value="small">العربية الصغيرة</option><option value="outside">عربية خارجية</option></select></div>
+      </div>
+      <h3 style="margin-top:16px">المصاريف — بند بند</h3>
+      <div id="diaryExpList"></div>
+      <div class="form-grid">
+        <div><label for="diaryExpLabel">البند</label><select id="diaryExpLabel"><option value="نقل">نقل</option><option value="أجرة عمال">أجرة عمال</option><option value="كارتة / ميزان">كارتة / ميزان</option><option value="أخرى">أخرى</option></select></div>
+        <div><label for="diaryExpAmount">المبلغ (جنيه)</label><input type="number" id="diaryExpAmount" min="0" step="0.01" placeholder="مثال: 1500"></div>
+        <div id="diaryExpKindWrap"><label for="diaryExpKind">طريقة الدفع</label><select id="diaryExpKind"><option value="نقدي">نقدي</option><option value="حساب">حساب متبقٍّ للعامل</option></select></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn btn-outline btn-sm" type="button" id="diaryExpAddBtn">إضافة المصروف</button></div>
+      <div class="total-preview" id="diaryNetPreview">الصافي: —</div>
+      <div class="error" id="diaryError"></div>
+      <div style="margin-top:14px"><button class="btn btn-gold" type="button" id="diarySaveBtn">حفظ النقلة في اليومية</button></div>
+    </div>
+    <div class="card">
+      <h3>ملخص اليوم</h3>
+      <div class="stats">
+        <div class="stat"><div class="lbl">إجمالي الشراء</div><div class="val" id="diaryDayBuy">0 جنيه</div></div>
+        <div class="stat"><div class="lbl">إجمالي البيع</div><div class="val" id="diaryDaySell">0 جنيه</div></div>
+        <div class="stat"><div class="lbl">إجمالي المصاريف</div><div class="val" id="diaryDayExp">0 جنيه</div></div>
+        <div class="stat"><div class="lbl">صافي اليوم</div><div class="val" id="diaryDayNet">0 جنيه</div></div>
+      </div>
+      <div id="diaryList"></div>
+    </div>
+    <div class="card">
+      <button class="btn btn-outline" type="button" id="diaryPrintBtn">طباعة شريط اليومية</button>
+      <div class="doc-panel" id="diaryStripPanel"></div>
+    </div>
+  </section>
+
+  <!-- ===== كشف حساب المصنع ===== -->
+  <section class="tab" id="tab-factory">
+    <div class="card">
+      <h2>كشف حساب المصنع</h2>
+      <p class="muted">دفتر مرحّل لكل مصنع — اختر المصنع من الأعلى، والصافي المتبقي لأحمد يظهر دائماً.</p>
+      <div id="facList" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px"></div>
+      <div class="form-grid">
+        <div><label for="facAddName">اسم مصنع جديد</label><input id="facAddName" placeholder="مثال: مصنع النور"></div>
+        <div style="align-self:end"><button class="btn btn-outline btn-sm" type="button" id="facAddBtn">إضافة مصنع</button></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="lbl">إجمالي التوريدات</div><div class="val" id="facTotalDel">0 جنيه</div></div>
+        <div class="stat"><div class="lbl">إجمالي ما ورد من المصنع</div><div class="val" id="facTotalRec">0 جنيه</div></div>
+        <div class="stat"><div class="lbl">الصافي المتبقي لأحمد</div><div class="val" id="facNet">0 جنيه</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>رصيد قديم من قبل التطبيق</h3>
+      <p class="muted">إذا كان للمصنع رصيد قديم من قبل التطبيق — له مبلغ عند أحمد أو عليه مبلغ — سجّله هنا، وسيكون بداية الحساب.</p>
+      <p id="facOpeningLine" style="font-weight:700"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn btn-red" id="facOpeningLehBtn">ليه — ليه فلوس عند أحمد</button>
+        <button type="button" class="btn btn-green" id="facOpeningAlehBtn">عليه — عليه فلوس لأحمد</button>
+        <button type="button" class="btn btn-outline btn-sm" id="facOpeningClearBtn" hidden>مسح الرصيد الافتتاحي</button>
+      </div>
+      <div id="facOpeningForm" hidden style="margin-top:12px">
+        <div class="form-grid"><div><label for="facOpeningAmount">المبلغ (جنيه)</label><input type="number" id="facOpeningAmount" min="0" step="0.01" placeholder="مثال: 5000"></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" class="btn btn-gold btn-sm" id="facOpeningSave">حفظ الرصيد الافتتاحي</button>
+          <button type="button" class="btn btn-outline btn-sm" id="facOpeningCancel">إلغاء</button>
+        </div>
+        <div class="error" id="facOpeningError"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>تسجيل فلوس وردت من المصنع</h3>
+      <form id="facRecForm">
+        <div class="form-grid">
+          <div><label for="facRecDate">التاريخ</label><input type="date" id="facRecDate"></div>
+          <div><label for="facRecAmount">المبلغ (جنيه)</label><input type="number" id="facRecAmount" min="0" step="0.01" placeholder="مثال: 50000"></div>
+          <div class="full"><label for="facRecNote">ملاحظة (اختياري)</label><input id="facRecNote" placeholder="مثال: دفعة من الحساب"></div>
+        </div>
+        <div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الفلوس الواردة</button></div>
+        <div class="error" id="facRecError"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>حركات المصنع</h3>
+      <div id="facMoves"></div>
+    </div>
+    <div class="card">
+      <h3>التقرير اليومي بالتوريد</h3>
+      <label for="facDayDate">التاريخ</label>
+      <input type="date" id="facDayDate" class="month-input">
+      <div id="facDayBody" style="margin-top:12px"></div>
+      <div style="margin-top:12px"><button class="btn btn-outline" type="button" id="facDayPrintBtn">طباعة شريط التوريد</button></div>
+      <div class="doc-panel" id="facStripPanel"></div>
+    </div>
+  </section>
+
+  <!-- ===== المواعيد ===== -->
+  <section class="tab" id="tab-appointments">
+    <div id="apptReminder"></div>
+    <div class="card">
+      <h2>المواعيد</h2>
+      <p class="muted">الحجز باليوم لا بالساعة — ولكل عربية حجزها. أحمد متاح من الساعة 8 صباحاً حتى الساعة 8 مساءً. العربية الصغيرة من بعد الظهر كل أيام الأسبوع ما عدا الجمعة.</p>
+      <form id="apptForm">
+        <div class="form-grid">
+          <div><label for="apptDate">اليوم</label><input type="date" id="apptDate"></div>
+          <div><label for="apptTruck">العربية</label><select id="apptTruck"><option value="big">العربية الكبيرة</option><option value="small">العربية الصغيرة</option></select></div>
+          <div><label for="apptPerson">العميل</label><select id="apptPerson"></select></div>
+          <div><label for="apptNote">ملاحظة (اختياري)</label><input id="apptNote" placeholder="مثال: تحميل من المخزن"></div>
+        </div>
+        <div style="margin-top:14px"><button class="btn btn-gold" type="submit">حجز اليوم</button></div>
+        <div class="error" id="apptError"></div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>المواعيد القادمة</h3>
+      <div id="apptList"></div>
+    </div>
+  </section>
+
+  <!-- ===== لوحة التحكم (لجلال فقط) ===== -->
+  <section class="tab" id="tab-admin">
+    <div class="card">
+      <h2>لوحة التحكم</h2>
+      <p class="muted">كل الحسابات المسجلة في التطبيق — عدد العملاء والحمولات وآخر تحديث لكل حساب. حذف البيانات يمسح مستند الحساب من السحابة فقط، وحساب الدخول نفسه يُمسح من لوحة تحكم Firebase.</p>
+      <div class="stats" id="adminStats"></div>
+      <div id="adminList"></div>
+      <p class="muted" id="adminError" hidden></p>
+      <div style="margin-top:14px"><button class="btn btn-outline" type="button" id="adminRefreshBtn">تحديث القائمة</button></div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <div>برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
+    <div>© 2026 جميع الحقوق محفوظة — شركة الباشا لتجارة الكرتون</div>
+  </footer>
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer" aria-label="القائمة">
+  <div class="drawer-brand">
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق">✕</button>
+    <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون">
+    <div>
+      <div class="drawer-title">الباشا</div>
+      <div class="drawer-sub">شركة الباشا لتجارة الكرتون</div>
+    </div>
+  </div>
+  <nav id="drawerNav">
+    <button type="button" class="drawer-item active" data-tab="clients">العملاء</button>
+    <button type="button" class="drawer-item" data-tab="diary">اليومية</button>
+    <button type="button" class="drawer-item" data-tab="factory">المصنع</button>
+    <button type="button" class="drawer-item" data-tab="appointments">المواعيد</button>
+    <button type="button" class="drawer-item" data-tab="admin" id="adminNavBtn" hidden>لوحة التحكم</button>
+  </nav>
+  <div class="drawer-auth" id="drawerAuth">
+    <button type="button" class="drawer-item google-btn" id="googleSignInBtn"><span class="google-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span>تسجيل الدخول بحساب جوجل</span></button>
+    <div class="drawer-user" id="authUserLine" hidden>متصل بحساب <span id="authUserEmail" dir="ltr"></span></div>
+    <button type="button" class="drawer-item" id="signOutBtn" hidden>تسجيل الخروج</button>
+    <div class="drawer-user auth-status" id="authStatus">غير مسجّل بحساب جوجل — البيانات على هذا الجهاز فقط</div>
+  </div>
+  <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
+</aside>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ================= البيانات والترحيل الآمن ================= */
+var DB_KEY = 'elbasha-db-v2';
+function uid(){ return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function todayISO(){
+  var d = new Date();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+/* التطبيق يبدأ فارغًا تمامًا — لا بيانات تجريبية */
+function emptyDB(){
+  return { suppliers: [], loads: [], payments: [], invoices: [], receipts: [], diary: [], factories: [{ id: 'f1', name: 'المصنع', deliveries: [], receipts: [], opening: 0 }], appointments: [] };
+}
+var db;
+function migrateDB(){
+  if (!db.suppliers) db.suppliers = [];
+  if (!db.loads) db.loads = [];
+  if (!db.payments) db.payments = [];
+  if (!db.invoices) db.invoices = [];
+  if (!db.receipts) db.receipts = [];
+  if (!db.diary) db.diary = [];
+  /* المصنع الواحد القديم يتحول لأول مصنع في قائمة المصنع — باسمه وبياناته كما هي */
+  if (!db.factories || !db.factories.length) {
+    var oldFac = db.factory || { deliveries: [], receipts: [] };
+    db.factories = [{ id: 'f1', name: 'المصنع', deliveries: oldFac.deliveries || [], receipts: oldFac.receipts || [], opening: 0 }];
+  }
+  delete db.factory;
+  db.factories.forEach(function(f){
+    if (!f.deliveries) f.deliveries = [];
+    if (!f.receipts) f.receipts = [];
+    if (f.opening == null) f.opening = 0;
+  });
+  if (!db.appointments) db.appointments = [];
+  /* صور الكارتات أُلغيت نهائياً — أي صور محفوظة قديماً تُحذف عند أول تحميل */
+  if (db.loads) db.loads.forEach(function(l){ delete l.photo; });
+  if (db.invoices) db.invoices.forEach(function(v){ delete v.photo; });
+}
+function loadDB(){
+  try {
+    var raw = localStorage.getItem(DB_KEY);
+    if (raw) { db = JSON.parse(raw); migrateDB(); return; }
+  } catch (e) { /* corrupted -> empty */ }
+  db = emptyDB();
+  saveDB();
+}
+/* الحفظ مع حماية من امتلاء التخزين: عند امتلاء المساحة يُعلم المستخدم */
+function saveDB(){
+  try {
+    if (db) db._updatedAt = Date.now();
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    scheduleCloudSync();
+    return true;
+  } catch (e) {
+    showToast('مساحة التخزين امتلأت — لم تُحفظ البيانات');
+    return false;
+  }
+}
+
+/* ================= المزامنة مع قاعدة البيانات (Firebase) ================= */
+/* يعمل التطبيق من غير Firebase تماماً: إن تعذّر تحميل مكتبات Firebase أو كان الجهاز من غير اتصال، تبقى البيانات على المتصفح فقط ولا يظهر أي خطأ.
+   لا شاشة دخول إجبارية: يُنشئ Firebase هوية مجهولة لهذا الجهاز في الخلفية، وتُحفظ البيانات في مستندها الخاص فقط.
+   الدخول بحساب جوجل اختياري من القايمة الجانبية — دخول مباشر بالحساب، فالبيانات تتبع الحساب على أي جهاز، وكل حساب جوجل ليه مستنده وبياناته الخاصة. */
+var FIREBASE_CONFIG = { apiKey: 'AIzaSyAnRONMtJG7SEf4660AWHaGCK00SW_mWEc', authDomain: 'elbasha-6a2fd.firebaseapp.com', projectId: 'elbasha-6a2fd', storageBucket: 'elbasha-6a2fd.firebasestorage.app', messagingSenderId: '461897207353', appId: '1:461897207353:web:2953bcfc631658f85007e8' };
+var MIGRATED_KEY = 'elbasha-migrated';
+var BACKUP_KEY = 'elbasha-db-v2-backup';
+var firebaseUser = null;
+var cloudSyncTimer = null;
+var anonSignInTried = false;
+function firebaseAvailable(){
+  try { return !!(typeof firebase !== 'undefined' && firebase && firebase.apps && firebase.apps.length > 0 && firebase.auth && firebase.firestore); }
+  catch (e) { return false; }
+}
+function cloudDocRef(){
+  if (!firebaseAvailable() || !firebaseUser) return null;
+  try { return firebase.firestore().doc('users/' + firebaseUser.uid + '/data/main'); }
+  catch (e) { return null; }
+}
+function isDbEmpty(d){
+  d = d || db;
+  if (!d) return true;
+  var facDel = 0, facRec = 0;
+  (d.factories || []).forEach(function(f){ facDel += f.deliveries ? f.deliveries.length : 0; facRec += f.receipts ? f.receipts.length : 0; });
+  if (d.factory) { facDel += d.factory.deliveries ? d.factory.deliveries.length : 0; facRec += d.factory.receipts ? d.factory.receipts.length : 0; }
+  return !(d.suppliers && d.suppliers.length) && !(d.loads && d.loads.length) && !(d.payments && d.payments.length) && !(d.invoices && d.invoices.length) && !(d.receipts && d.receipts.length) && !(d.diary && d.diary.length) && !(d.appointments && d.appointments.length) && !facDel && !facRec;
+}
+/* حفظ سحابي مؤجل: يكتب نسخة البيانات كاملة في مستند الحساب، من غير أن يعطّل الحفظ المحلي */
+function scheduleCloudSync(){
+  if (!firebaseAvailable() || !firebaseUser) return;
+  if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = setTimeout(function(){
+    cloudSyncTimer = null;
+    var ref = cloudDocRef();
+    if (!ref) return;
+    try {
+      var p = ref.set(JSON.parse(JSON.stringify(db)));
+      if (p && p.catch) p.catch(function(){ /* تبقى النسخة المحلية، وتُعاد المزامنة مع الحفظ التالي */ });
+    } catch (e) { /* يعمل التطبيق من غير اتصال */ }
+  }, 500);
+}
+/* مزامنة أولية مع السحابة عند وصول الهوية — تُنفَّذ لكل هوية:
+   - علامة الترحيل مربوطة بالهوية الحالية: قيمة قديمة (مثلاً من محاولة سابقة) لا تُحسب ترحيلاً لهذه الهوية.
+   - إن وُجد مستند سحابي لهذه الهوية: عند أول ترحيل تُحفظ بيانات الجهاز نسخة احتياطية محلية أولاً ثم تُستخدم نسخة السحابة،
+     وإن كانت بيانات الجهاز موجودة أصلاً تبقى هي المرجع وتُرفع للسحابة مع الحفظ التالي.
+   - بعد أول ترحيل، الفصل بين النسختين يكون بالوقت: نسخة السحابة الأحدث تُعتمد، وإن كانت النسخة المحلية أحدث تُرفع للسحابة.
+   - إن لم يوجد مستند وكانت على الجهاز بيانات: تُرفع مرة واحدة.
+   - إن فشل أي شيء يبقى التطبيق يعمل محلياً بالكامل.
+   - بعد المزامنة الأولية يبدأ مستمع لحظي (onSnapshot) فيستقبل أي تعديل من جهاز آخر فور وصوله. */
+var cloudUnsubscribe = null;
+var cloudListenUid = null;
+function stopCloudListener(){
+  try { if (cloudUnsubscribe) cloudUnsubscribe(); } catch (e) {}
+  cloudUnsubscribe = null;
+  cloudListenUid = null;
+}
+function startCloudListener(user){
+  try {
+    if (!firebaseAvailable() || !user) return;
+    if (cloudUnsubscribe && cloudListenUid === user.uid) return;
+    stopCloudListener();
+    var ref = cloudDocRef();
+    if (!ref || typeof ref.onSnapshot !== 'function') return;
+    var uid = user.uid;
+    var firstSnap = true;
+    cloudListenUid = uid;
+    cloudUnsubscribe = ref.onSnapshot(function(snap){
+      try {
+        if (firstSnap) { firstSnap = false; return; }
+        if (!firebaseUser || firebaseUser.uid !== uid) return;
+        if (!snap || !snap.exists) return;
+        var data = snap.data();
+        if (!data || typeof data !== 'object') return;
+        var remoteTs = data._updatedAt || 0;
+        var localTs = (db && db._updatedAt) || 0;
+        if (remoteTs <= localTs) return;
+        if (JSON.stringify(data) === JSON.stringify(db)) return;
+        try { localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); } catch (e) {}
+        db = data;
+        migrateDB();
+        try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+        renderAll();
+        showToast('وصل تحديث جديد من جهاز آخر');
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
+function syncFromCloud(user){
+  var ref = cloudDocRef();
+  if (!ref) return;
+  startCloudListener(user);
+  try {
+    var migratedUid = null;
+    try { migratedUid = localStorage.getItem(MIGRATED_KEY); } catch (e) {}
+    var migrated = (migratedUid === user.uid);
+    var done = function(){
+      try { localStorage.setItem(MIGRATED_KEY, user.uid); } catch (e) {}
+    };
+    ref.get().then(function(snap){
+      try {
+        if (snap && snap.exists) {
+          var data = snap.data();
+          if (data && typeof data === 'object') {
+            var remoteTs = data._updatedAt || 0;
+            var localTs = (db && db._updatedAt) || 0;
+            if (!migrated || isDbEmpty(db) || remoteTs > localTs) {
+              try { localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); } catch (e) {}
+              db = data;
+              migrateDB();
+              saveDB();
+              renderAll();
+            } else if (localTs > remoteTs) {
+              scheduleCloudSync();
+            }
+            done();
+          }
+        } else {
+          var up = ref.set(JSON.parse(JSON.stringify(db)));
+          if (up && up.then) up.then(done, function(){});
+          else done();
+        }
+      } catch (e) { /* تبقى النسخة المحلية */ }
+    }).catch(function(){ /* يعمل التطبيق من غير اتصال */ });
+  } catch (e) { /* يعمل التطبيق من غير اتصال */ }
+}
+/* حالة المصادقة: الواجهة مفتوحة أصلاً على العملاء من غير انتظار — وصول الهوية يبدأ المزامنة السحابية في الخلفية فقط */
+function handleAuthState(user){
+  if (user) {
+    firebaseUser = user;
+    if (user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
+    updateAuthUI();
+    stampAccountInfo();
+    syncFromCloud(user);
+  } else if (!anonSignInTried) {
+    anonSignInTried = true;
+    startAnonymousSignIn();
+  }
+  /* إن فشل الدخول المجهول يبقى التطبيق يعمل محلياً بالكامل من غير أي خطأ */
+}
+/* ============ لوحة التحكم (لجلال فقط) ============
+   - تظهر في القايمة الجانبية لحساب جلال فقط (بالبريد الإلكتروني).
+   - تعرض كل مستندات البيانات: هوية كل حساب (البريد والاسم والصورة إن وُجدت، أو «جهاز مجهول»)،
+     وعدد العملاء والحمولات، وآخر تحديث — من غير عرض تفاصيل العملاء أو المبالغ.
+   - حذف البيانات يمسح مستند الحساب من السحابة فقط؛ حساب الدخول نفسه يُمسح من لوحة تحكم Firebase.
+   - تعتمد على قواعد Firestore التي تسمح لبريد جلال فقط بسرد مستندات المستخدمين وقراءتها وحذفها. */
+var ADMIN_EMAIL = 'galalmosadmosadelsayed@gmail.com';
+function isAdminUser(u){ return !!(u && u.email === ADMIN_EMAIL); }
+/* ختم هوية الحساب في المستند عند الدخول بحساب جوجل حتى تعرف اللوحة صاحب كل مستند */
+function stampAccountInfo(){
+  try {
+    if (!firebaseUser || !firebaseUser.email) return;
+    var acc = { email: firebaseUser.email, name: firebaseUser.displayName || '', photo: firebaseUser.photoURL || '' };
+    var cur = db && db._account;
+    if (cur && cur.email === acc.email && cur.name === acc.name && cur.photo === acc.photo) return;
+    db._account = acc;
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    scheduleCloudSync();
+  } catch (e) {}
+}
+function renderAdmin(){
+  var listEl = document.getElementById('adminList');
+  var errEl = document.getElementById('adminError');
+  var statsEl = document.getElementById('adminStats');
+  if (!listEl) return;
+  if (errEl) errEl.hidden = true;
+  if (!isAdminUser(firebaseUser)) {
+    listEl.innerHTML = '';
+    if (statsEl) statsEl.innerHTML = '';
+    if (errEl) { errEl.hidden = false; errEl.textContent = 'لوحة التحكم متاحة لحساب جلال فقط.'; }
+    return;
+  }
+  if (!firebaseAvailable()) {
+    listEl.innerHTML = '';
+    if (errEl) { errEl.hidden = false; errEl.textContent = 'تعذر الاتصال — تحقق من الإنترنت وحاول مجدداً'; }
+    return;
+  }
+  listEl.innerHTML = '<p class="muted">جارٍ تحميل الحسابات…</p>';
+  var fsdb = firebase.firestore();
+  var listP = fsdb.collection('users').get();
+  var done = function(rows){
+    var googleCount = 0, anonCount = 0, totalClients = 0, totalLoads = 0;
+    var htmlRows = '';
+    rows.forEach(function(row){
+      var data = row.data;
+      var acc = data && data._account;
+      var isGoogle = !!(acc && acc.email);
+      if (isGoogle) googleCount++; else anonCount++;
+      var clients = data && data.suppliers ? data.suppliers.length : 0;
+      var loads = data && data.loads ? data.loads.length : 0;
+      totalClients += clients;
+      totalLoads += loads;
+      var lastUp = data && data._updatedAt ? new Date(data._updatedAt).toLocaleDateString('ar-EG') : '—';
+      var name = isGoogle ? esc(acc.name || acc.email) : 'جهاز مجهول';
+      var sub = isGoogle ? esc(acc.email) : esc(row.uid.slice(0, 8)) + '…';
+      var photo = (isGoogle && acc.photo) ? '<img class="admin-photo" src="' + esc(acc.photo) + '" alt="">' : '';
+      var isSelf = !!(firebaseUser && row.uid === firebaseUser.uid);
+      var action = isSelf ? '<span class="admin-meta">حسابك الحالي</span>' :
+        '<button type="button" class="btn btn-outline btn-sm" data-admin-del="' + esc(row.uid) + '">حذف البيانات</button>';
+      htmlRows += '<div class="person-row"><div style="display:flex;align-items:center;gap:10px;min-width:0">' + photo +
+        '<div style="min-width:0"><div class="nm">' + name + '</div><div class="admin-meta">' + sub + ' • ' + clients + ' عملاء • ' + loads + ' حمولات • آخر تحديث ' + lastUp + '</div></div></div>' +
+        action + '</div>';
+    });
+    if (statsEl) statsEl.innerHTML =
+      '<div class="stat"><div class="lbl">إجمالي الحسابات</div><div class="val">' + rows.length + '</div></div>' +
+      '<div class="stat"><div class="lbl">حسابات جوجل</div><div class="val">' + googleCount + '</div></div>' +
+      '<div class="stat"><div class="lbl">أجهزة مجهولة</div><div class="val">' + anonCount + '</div></div>' +
+      '<div class="stat"><div class="lbl">إجمالي العملاء</div><div class="val">' + totalClients + '</div></div>';
+    listEl.innerHTML = htmlRows || '<p class="muted">لا توجد حسابات بعد.</p>';
+    listEl.querySelectorAll('[data-admin-del]').forEach(function(b){
+      b.addEventListener('click', function(){ deleteAdminAccount(b.dataset.adminDel, b); });
+    });
+  };
+  var fail = function(){
+    listEl.innerHTML = '';
+    if (errEl) { errEl.hidden = false; errEl.textContent = 'تعذر تحميل القائمة — تأكد من نشر قواعد Firestore.'; }
+  };
+  if (listP && listP.then) listP.then(function(snap){
+    var ids = [];
+    if (snap && snap.forEach) snap.forEach(function(d){ ids.push(d.id); });
+    var jobs = ids.map(function(uid){
+      return fsdb.doc('users/' + uid + '/data/main').get().then(function(s){
+        return { uid: uid, data: (s && s.exists) ? s.data() : null };
+      }).catch(function(){ return { uid: uid, data: null }; });
+    });
+    if (jobs.length && Promise && Promise.all) Promise.all(jobs).then(done, fail);
+    else done([]);
+  }, fail);
+  else fail();
+}
+function deleteAdminAccount(uid, btn){
+  try {
+    if (!isAdminUser(firebaseUser) || !firebaseAvailable() || !uid) return;
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = '1';
+      btn.textContent = 'تأكيد حذف البيانات؟';
+      setTimeout(function(){ try { delete btn.dataset.armed; btn.textContent = 'حذف البيانات'; } catch (e) {} }, 5000);
+      return;
+    }
+    var fsdb = firebase.firestore();
+    var mainDel = fsdb.doc('users/' + uid + '/data/main').delete();
+    var diagDel = fsdb.doc('users/' + uid + '/data/diag').delete();
+    var after = function(){
+      showToast('تم حذف بيانات الحساب');
+      renderAdmin();
+    };
+    if (mainDel && mainDel.then) mainDel.then(function(){
+      if (diagDel && diagDel.then) diagDel.then(after, after); else after();
+    }, function(){ showToast('تعذر حذف بيانات الحساب — حاول مجدداً'); });
+    else after();
+  } catch (e) {}
+}
+/* ============ الدخول بحساب جوجل (اختياري، من القايمة الجانبية) ============
+   - دخول مباشر بحساب جوجل (signInWithPopup — نافذة منبثقة، نتيجتها ترجع لنفس التبويب).
+     عند أول دخول تُرفع البيانات المحلية الحالية (عملاء وحمولات وفلوس ويومية ومصنع ومواعيد)
+     إلى مستند حساب جوجل، فتتبع الحساب على أي جهاز.
+   - إعادة التوجيه (signInWithRedirect) بديل احتياطي فقط عند منع النافذة المنبثقة.
+   - المزامنة لحظية بين الأجهزة: كل حفظ يرفع نسخة جديدة مختومة بالوقت، والمستمع اللحظي
+     يعتمد نسخة السحابة الأحدث فور وصولها، وعند الفتح تُقارن النسختان بالوقت.
+   - بعد الخروج: البيانات المحلية تتمسح ويرجع التطبيق لهوية مجهولة جديدة فاضية — ممنوع بيانات
+     الحساب الذي خرج أن تظهر بعد الخروج. */
+var GOOGLE_FALLBACK_KEY = 'elbasha-google-fallback';
+/* v30: تشخيص مرئي لإعادة التوجيه — علّامة قبل الدخول، وكود آخر خطأ محفوظ يظهر في القايمة */
+var REDIRECT_PENDING_KEY = 'elbasha-redirect-pending';
+var REDIRECT_ERROR_KEY = 'elbasha-redirect-error';
+function updateAuthStatus(){
+  var el = document.getElementById('authStatus');
+  if (!el) return;
+  var errCode = null;
+  try { errCode = localStorage.getItem(REDIRECT_ERROR_KEY); } catch (e) {}
+  if (isGoogleUser(firebaseUser)) {
+    el.textContent = 'مسجّل بحساب: ' + firebaseUser.email;
+    el.classList.remove('err');
+  } else if (errCode) {
+    el.textContent = 'تعذّر إكمال الدخول: ' + errCode + ' — حاول مجدداً';
+    el.classList.add('err');
+  } else {
+    el.textContent = 'غير مسجّل بحساب جوجل — البيانات على هذا الجهاز فقط';
+    el.classList.remove('err');
+  }
+}
+/* v31: تقرير تشخيصي صغير في السحابة عن نتيجة إعادة التوجيه — مستند منفصل فيه النتيجة والكود والوقت فقط، دون أي بيانات عملاء */
+function reportAuthDiag(outcome, code){
+  try {
+    if (!firebaseAvailable()) return;
+    var u = firebaseUser || ((firebase.auth() && firebase.auth().currentUser) || null);
+    if (!u || !u.uid) return;
+    var ref = firebase.firestore().doc('users/' + u.uid + '/data/diag');
+    var p = ref.set({ t: new Date().toISOString(), outcome: outcome, code: code || '' });
+    if (p && p.catch) p.catch(function(){});
+  } catch (e) {}
+}
+function isGoogleUser(u){ return !!(u && u.email); }
+function updateAuthUI(){
+  var btn = document.getElementById('googleSignInBtn');
+  var line = document.getElementById('authUserLine');
+  var out = document.getElementById('signOutBtn');
+  var emailEl = document.getElementById('authUserEmail');
+  if (!btn || !line || !out) return;
+  var g = isGoogleUser(firebaseUser);
+  btn.hidden = g;
+  line.hidden = !g;
+  out.hidden = !g;
+  if (emailEl) emailEl.textContent = g ? firebaseUser.email : '';
+  var chip = document.getElementById('accountChip');
+  if (chip) {
+    chip.hidden = !g;
+    if (g && firebaseUser) {
+      if (firebaseUser.photoURL) {
+        chip.innerHTML = '<img class="account-photo" src="' + esc(firebaseUser.photoURL) + '" alt="الصورة الشخصية">';
+      } else if (firebaseUser.email) {
+        chip.textContent = firebaseUser.email.charAt(0).toUpperCase();
+      }
+    }
+  }
+  var adminBtn = document.getElementById('adminNavBtn');
+  if (adminBtn) adminBtn.hidden = !isAdminUser(firebaseUser);
+  updateAuthStatus();
+}
+/* نافذة الاحتفال بنجاح الدخول أو الخروج — تظهر مرة واحدة بعد العملية ثم تختفي وحدها */
+var celeTimer = null;
+function showAuthCelebration(kind, name){
+  try {
+    var ov = document.getElementById('authCelebration');
+    if (!ov) return;
+    var title = document.getElementById('authCelebrationTitle');
+    var sub = document.getElementById('authCelebrationSub');
+    ov.classList.toggle('signout', kind === 'signout');
+    if (title) title.textContent = kind === 'signout' ? 'تم تسجيل الخروج بنجاح' : 'تم تسجيل الدخول بنجاح';
+    if (sub) sub.textContent = kind === 'signout' ? 'نراك قريباً' : ('أهلاً بك' + (name ? '، ' + name : ''));
+    ov.hidden = true;
+    void ov.offsetWidth;
+    ov.hidden = false;
+    ov.classList.remove('out');
+    if (celeTimer) clearTimeout(celeTimer);
+    celeTimer = setTimeout(hideAuthCelebration, 3000);
+  } catch (e) {}
+}
+function hideAuthCelebration(){
+  try {
+    var ov = document.getElementById('authCelebration');
+    if (!ov || ov.hidden) return;
+    ov.classList.add('out');
+    setTimeout(function(){ ov.hidden = true; ov.classList.remove('out'); }, 350);
+  } catch (e) {}
+}
+function googleProvider(){
+  try {
+    var p = new firebase.auth.GoogleAuthProvider();
+    if (p && p.setCustomParameters) p.setCustomParameters({ prompt: 'select_account' });
+    return p;
+  } catch (e) { return null; }
+}
+function handleGoogleLinkError(err, authObj){
+  try {
+    if (err && err.code === 'auth/credential-already-in-use') {
+      var tried = null;
+      try { tried = sessionStorage.getItem(GOOGLE_FALLBACK_KEY); } catch (e) {}
+      if (tried) { showToast('حساب جوجل ده مربوط ببيانات تانية — جرّب حساب تاني'); return; }
+      try { sessionStorage.setItem(GOOGLE_FALLBACK_KEY, '1'); } catch (e) {}
+      var provider = googleProvider();
+      if (provider && authObj && typeof authObj.signInWithRedirect === 'function') {
+        try { localStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now())); localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
+        var p2 = authObj.signInWithRedirect(provider);
+        if (p2 && p2.catch) p2.catch(function(err2){ handleGoogleLinkError(err2, authObj); });
+      }
+      return;
+    }
+    if (err && err.code === 'auth/unauthorized-domain') {
+      showToast('النطاق ده مش مسموح في إعدادات الدخول — كلم جلال');
+      return;
+    }
+    showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً', 6000);
+  } catch (e) {}
+}
+/* v32: نجاح الدخول بحساب جوجل — مشترك بين النافذة المنبثقة وإعادة التوجيه */
+function handleGoogleSuccess(res){
+  try {
+    if (res && res.user) {
+      firebaseUser = res.user;
+      if (res.user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
+      try { localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
+      updateAuthUI();
+      stampAccountInfo();
+      if (res.user.email) {
+        reportAuthDiag('signed-in', '');
+        var dispName = res.user.displayName || (res.user.email ? res.user.email.split('@')[0] : '');
+        showAuthCelebration('signin', dispName);
+      }
+    }
+  } catch (e) {}
+}
+/* v32: إعادة التوجيه أصبحت بديلاً احتياطياً فقط (عندما تُمنع النافذة المنبثقة) — حالتها تُخزَّن في sessionStorage
+   فقد تضيع إذا فتح الرجوع من جوجل تبويباً آخر، وهذا ما كان يحدث (redirect-result-missing) */
+function startGoogleRedirect(authObj){
+  try {
+    try { localStorage.setItem(REDIRECT_PENDING_KEY, String(Date.now())); localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
+    var provider = googleProvider();
+    if (!provider) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
+    var cur = authObj.currentUser || firebaseUser;
+    if (cur && typeof cur.linkWithRedirect === 'function' && !cur.email) {
+      var p = cur.linkWithRedirect(provider);
+      if (p && p.catch) p.catch(function(err){ handleGoogleLinkError(err, authObj); });
+    } else if (typeof authObj.signInWithRedirect === 'function') {
+      var p2 = authObj.signInWithRedirect(provider);
+      if (p2 && p2.catch) p2.catch(function(err){ handleGoogleLinkError(err, authObj); });
+    } else {
+      showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً');
+    }
+  } catch (e) { showToast('تعذّر تسجيل الدخول بحساب جوجل'); }
+}
+/* v32: أخطاء النافذة المنبثقة — المنع يحوّل لإعادة توجيه، والإغلاق من المستخدم يتوقف بهدوء */
+function handleGooglePopupError(err, authObj){
+  try {
+    if (err && err.code === 'auth/popup-blocked') {
+      showToast('المتصفح منع نافذة الدخول — جرّبنا طريقة تانية…');
+      startGoogleRedirect(authObj);
+      return;
+    }
+    if (err && err.code === 'auth/popup-closed-by-user') {
+      showToast('أغلقت نافذة الدخول قبل إكمالها');
+      return;
+    }
+    if (err && err.code === 'auth/account-exists-with-different-credential') {
+      showToast('الحساب ده مسجّل بطريقة دخول تانية — جرّب حساب تاني');
+      return;
+    }
+    if (err && err.code === 'auth/unauthorized-domain') {
+      showToast('النطاق ده مش مسموح في إعدادات الدخول — كلم جلال');
+      return;
+    }
+    try { localStorage.setItem(REDIRECT_ERROR_KEY, (err && err.code) ? err.code : 'unknown-error'); } catch (e) {}
+    updateAuthStatus();
+    reportAuthDiag('error', (err && err.code) ? err.code : 'unknown-error');
+    showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً', 6000);
+  } catch (e) {}
+}
+function signInWithGoogle(){
+  try {
+    /* إصلاح v26: لو المكتبات اتحمّلت بس التهيئة ما تمتش (زي ما كان بيحصل لما التحميل يتأخر)،
+       هيّئها الآن وأكمل الضغطة بدل ما الزر يسكت — مفيش مسار صامت هنا: كل نتيجة ليها رسالة */
+    if (typeof firebase !== 'undefined' && firebase && firebase.apps && firebase.apps.length === 0 && firebase.auth && firebase.firestore) {
+      try { initFirebaseApp(); } catch (e) {}
+    }
+    if (!firebaseAvailable()) { try { initFirebase(); } catch (e) {} showToast('تعذّر الاتصال — تحقق من الإنترنت وحاول مجدداً'); return; }
+    showToast('جاري فتح تسجيل الدخول بحساب جوجل…');
+    var authObj = firebase.auth();
+    if (!authObj) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
+    var provider = googleProvider();
+    if (!provider) { showToast('تعذّر تسجيل الدخول بحساب جوجل — حاول مجدداً'); return; }
+    var cur = authObj.currentUser || firebaseUser;
+    if (cur && cur.email) { showToast('أنت مسجّل دخول بحساب جوجل أصلاً'); return; }
+    /* v33: دخول مباشر بحساب جوجل (من غير ربط) — الربط كان يطلق auth/credential-already-in-use بعد الخروج
+       ثم الدخول مرة أخرى، والبديل المنبثق كان يُمنع لأنه خارج إيماءة الضغطة؛ الدخول المباشر يدخل بنفس الحساب
+       فوراً والبيانات المحلية تُرفع إلى حسابه عند أول مرة */
+    if (typeof authObj.signInWithPopup === 'function') {
+      var p = authObj.signInWithPopup(provider);
+      if (p && p.then) p.then(handleGoogleSuccess, function(err){ handleGooglePopupError(err, authObj); });
+      else if (p && p.catch) p.catch(function(err){ handleGooglePopupError(err, authObj); });
+    } else {
+      startGoogleRedirect(authObj);
+    }
+  } catch (e) { showToast('تعذّر تسجيل الدخول بحساب جوجل'); }
+}
+function checkGoogleRedirectResult(){
+  try {
+    if (!firebaseAvailable()) return;
+    var authObj = firebase.auth();
+    if (!authObj || typeof authObj.getRedirectResult !== 'function') return;
+    var pendingAt = null;
+    try { pendingAt = parseInt(localStorage.getItem(REDIRECT_PENDING_KEY) || '', 10) || null; } catch (e) {}
+    var p = authObj.getRedirectResult();
+    var onErr = function(err){
+      try { localStorage.removeItem(REDIRECT_PENDING_KEY); } catch (e) {}
+      try { localStorage.setItem(REDIRECT_ERROR_KEY, (err && err.code) ? err.code : 'unknown-error'); } catch (e2) {}
+      updateAuthStatus();
+      reportAuthDiag('error', (err && err.code) ? err.code : 'unknown-error');
+      handleGoogleLinkError(err, authObj);
+    };
+    var onOk = function(res){
+      try { localStorage.removeItem(REDIRECT_PENDING_KEY); } catch (e) {}
+      if (res && res.user) {
+        handleGoogleSuccess(res);
+      } else if (pendingAt && (Date.now() - pendingAt) < 10 * 60 * 1000) {
+        /* رجعنا من جوجل بس مفيش نتيجة دخول — الحالة اتفقدت في الطريق */
+        try { localStorage.setItem(REDIRECT_ERROR_KEY, 'redirect-result-missing'); } catch (e) {}
+        updateAuthStatus();
+        reportAuthDiag('missing-result', '');
+        showToast('ما وصلتش نتيجة الدخول — حاول مجدداً', 6000);
+      }
+    };
+    if (p && p.then) p.then(onOk, onErr);
+    else if (p && p.catch) p.catch(onErr);
+  } catch (e) {}
+}
+function signOutGoogle(){
+  try {
+    stopCloudListener();
+    /* امسح البيانات المحلية قبل الخروج حتى لا تظهر بيانات الحساب بعد الخروج */
+    firebaseUser = null;
+    updateAuthUI();
+    db = emptyDB();
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    try { localStorage.removeItem(MIGRATED_KEY); } catch (e) {}
+    anonSignInTried = false;
+    renderAll();
+    if (firebaseAvailable()) {
+      var authObj = firebase.auth();
+      if (authObj && typeof authObj.signOut === 'function') {
+        var p = authObj.signOut();
+        if (p && p.catch) p.catch(function(){});
+      }
+    }
+    showAuthCelebration('signout');
+  } catch (e) {}
+}
+/* دخول مجهول غير مرئي: بلا أي إجراء من المستخدم وبلا شاشة دخول — هوية خاصة بهذا الجهاز فقط */
+function startAnonymousSignIn(){
+  try {
+    if (!firebaseAvailable()) return;
+    var authObj = firebase.auth();
+    if (!authObj || typeof authObj.signInAnonymously !== 'function') return;
+    var p = authObj.signInAnonymously();
+    if (p && p.catch) p.catch(function(err){
+      try { console.warn('الدخول المجهول:', err && err.code ? err.code : err); } catch (e2) {}
+    });
+  } catch (e) { /* يعمل التطبيق من غير اتصال */ }
+}
+/* تحميل مكتبات Firebase ديناميكياً: أي حجب أو بطء في الشبكة لا يوقف التطبيق أبداً.
+   التهيئة مرة واحدة فقط — وإن نوديت قبل اكتمال تحميل المكتبات ترجع من غير ما تعلّم إنها
+   خلصت، فيعيد المحاوِل لاحقاً. (إصلاح v26: مؤقت الـ 8 ثواني القديم كان ممكن يلغي التهيئة
+   نهائياً لو تأخر تحميل المكتبات، فيفضل التطبيق محلياً والزر لا يفعل شيئاً.) */
+var firebaseInitDone = false;
+function initFirebaseApp(){
+  if (firebaseInitDone) return;
+  try {
+    if (typeof firebase === 'undefined' || !firebase.apps || !firebase.auth || !firebase.firestore) return;
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    firebaseInitDone = true;
+    /* تثبيت استمرارية الجلسة المجهولة على هذا الجهاز */
+    try {
+      var authObj = firebase.auth();
+      if (authObj.setPersistence && firebase.auth.Auth && firebase.auth.Auth.Persistence && firebase.auth.Auth.Persistence.LOCAL) {
+        var persistInit = authObj.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        if (persistInit && persistInit.catch) persistInit.catch(function(){});
+      }
+    } catch (e) {}
+    firebase.auth().onAuthStateChanged(handleAuthState);
+    /* v33: إذا لم تكن هناك إعادة توجيه معلّقة، فأي خطأ دخول قديم مسجّل يصبح بائداً — احذفه حتى لا يعرض سطر الحالة خطأً قديماً */
+    try { if (!localStorage.getItem(REDIRECT_PENDING_KEY)) localStorage.removeItem(REDIRECT_ERROR_KEY); } catch (e) {}
+    /* نتيجة أي إعادة توجيه دخول سابقة (ربط جوجل أو دخول مباشر) — الخطأ هنا يفعّل بديل already-in-use */
+    checkGoogleRedirectResult();
+  } catch (e) { /* يعمل التطبيق من غير Firebase */ }
+}
+var firebaseLoaderStarted = false;
+function initFirebase(){
+  if (firebaseLoaderStarted) return;
+  firebaseLoaderStarted = true;
+  try {
+    var urls = [
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
+      'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'
+    ];
+    /* تحميل متسلسل: كل مكتبة بعد اكتمال سابقتها، لضمان ترتيب التهيئة (التطبيق ثم المصادقة ثم قاعدة البيانات) */
+    var loadRetries = {};
+    function loadNext(i){
+      if (firebaseInitDone) return;
+      if (i >= urls.length) { initFirebaseApp(); return; }
+      var s = document.createElement('script');
+      s.src = urls[i];
+      s.onload = function(){ loadNext(i + 1); };
+      s.onerror = function(){
+        var r = (loadRetries[i] || 0) + 1;
+        loadRetries[i] = r;
+        if (r <= 2) setTimeout(function(){ loadNext(i); }, 1500);
+      };
+      document.head.appendChild(s);
+    }
+    loadNext(0);
+    /* حارس: لو علّق تحميل مكتبة من غير onload ولا onerror، جرّب التهيئة كل ثانيتين طول ما المكتبات موجودة — وإن خلصت التهيئة يوقف نفسه */
+    var guardTries = 0;
+    var guard = setInterval(function(){
+      guardTries++;
+      if (firebaseInitDone || guardTries > 30) { clearInterval(guard); return; }
+      try { initFirebaseApp(); } catch (e) {}
+    }, 2000);
+  } catch (e) { /* يعمل التطبيق من غير Firebase */ }
+}
+
+/* ================= أدوات ================= */
+function $(s){ return document.querySelector(s); }
+function fmt(n){
+  n = Math.round((+n || 0) * 100) / 100;
+  return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+function fmtTons(t){
+  t = Math.round((+t || 0) * 100) / 100;
+  return t.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+var WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function weekdayOf(iso){
+  var d = new Date((iso || '') + 'T12:00:00');
+  if (isNaN(d.getTime())) return '';
+  return WEEKDAYS[d.getDay()];
+}
+/* أي تاريخ يظهر في التطبيق يظهر جنبه يوم الأسبوع */
+function fmtDate(iso){
+  if (!iso) return '—';
+  var parts = String(iso).split('-');
+  if (parts.length !== 3) return iso;
+  var wd = weekdayOf(iso);
+  return (wd ? wd + ' ' : '') + (+parts[2]) + '/' + (+parts[1]) + '/' + parts[0];
+}
+function loadQty(l){ return (l.tons || 0) + (l.kg || 0) / 1000; }
+function qtyText(tons, kg){
+  tons = +tons || 0; kg = +kg || 0;
+  return kg > 0 ? (tons + ' طن و ' + kg + ' كيلو') : (tons + ' طن');
+}
+function calcTotal(tons, kg, price){ return Math.round(((+tons || 0) + (+kg || 0) / 1000) * (+price || 0) * 100) / 100; }
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function personName(id){
+  var p = db.suppliers.find(function(x){ return x.id === id; });
+  return p ? p.name : '—';
+}
+function normPhone(phone){
+  var d = String(phone || '').replace(/\D/g, '');
+  if (d.charAt(0) === '0') d = '20' + d.slice(1);
+  return d;
+}
+/* الرصيد = رصيد افتتاحي قديم + مشتريات − الفلوس اللي دفعتها له (من وجهة نظر العميل نفسه) */
+function clientOpening(id){
+  var p = db.suppliers.find(function(x){ return x.id === id; });
+  return p ? (+p.opening || 0) : 0;
+}
+function balanceOf(id){
+  var loadsTotal = 0, paysTotal = 0;
+  db.loads.forEach(function(l){ if (l.personId === id) loadsTotal += l.total; });
+  db.payments.forEach(function(p){ if (p.personId === id) paysTotal += p.amount; });
+  var opening = clientOpening(id);
+  return { loads: loadsTotal, pays: paysTotal, opening: opening, bal: opening + loadsTotal - paysTotal };
+}
+function balanceLabel(bal){
+  /* الكلمات من وجهة نظر العميل نفسه: «له» = المبلغ المستحق للعميل عند أحمد، «عليه» = المبلغ المستحق على العميل لأحمد — الألوان كما هي (أحمر = أحمد مدين، أخضر = أحمد دائن) */
+  if (bal > 0) return { text: 'له ' + fmt(bal) + ' جنيه', cls: 'neg' };
+  if (bal < 0) return { text: 'عليه ' + fmt(-bal) + ' جنيه', cls: 'pos' };
+  return { text: 'متعادل', cls: 'muted' };
+}
+/* تفكيك الرصيد إلى «له» و«عليه» من وجهة نظر العميل */
+function balanceSplit(bal){
+  return { leh: Math.max(bal, 0), aleh: Math.max(-bal, 0) };
+}
+function balanceHTML(id){
+  var b = balanceOf(id);
+  var l = balanceLabel(b.bal);
+  return '<span class="' + l.cls + '">' + esc(l.text) + '</span>';
+}
+/* سطر الرصيد النهائي الصريح في رسالة الواتساب — نفس اتجاه كشف الحساب على الشاشة */
+function waBalanceLine(bal){
+  if (bal === 0) return 'الحساب متعادل';
+  return bal > 0 ? ('المتبقي ليك عندنا: ' + fmt(bal) + ' جنيه') : ('المتبقي عليك لينا: ' + fmt(-bal) + ' جنيه');
+}
+/* حمولات العميل مرتبة زمنياً، ولكل حمولة رقم تسلسلي يُشتق من ترتيبها */
+function personLoads(id){
+  var list = db.loads.filter(function(l){ return l.personId === id; });
+  list.sort(function(a, b){
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return db.loads.indexOf(a) - db.loads.indexOf(b);
+  });
+  return list;
+}
+function loadSeq(load){
+  return personLoads(load.personId).indexOf(load) + 1;
+}
+/* كل حركات العميل مرتبة زمنياً: حمولة أو فلوس، مع الرصيد الجاري بعد كل حركة — والرصيد الافتتاحي القديم سطر أول قبل كل الحركات */
+function movementsOf(id){
+  var rows = [];
+  var opening = clientOpening(id);
+  if (opening) rows.push({ date: '', i: -1, kind: 'opening', data: { amount: opening } });
+  db.loads.forEach(function(l){
+    if (l.personId === id) rows.push({ date: l.date, i: db.loads.indexOf(l), kind: 'load', data: l });
+  });
+  db.payments.forEach(function(pm){
+    if (pm.personId === id) rows.push({ date: pm.date, i: 100000 + db.payments.indexOf(pm), kind: 'pay', data: pm });
+  });
+  rows.sort(function(a, b){ return (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i); });
+  var running = 0;
+  rows.forEach(function(r){
+    if (r.kind === 'load') running += r.data.total; else if (r.kind === 'pay') running -= r.data.amount; else running += r.data.amount;
+    r.running = running;
+  });
+  return rows;
+}
+/* آخر حركة قبل تاريخ معين (لربط الإيصال بالرصيد القديم وتاريخه) */
+function lastMovementBefore(id, date){
+  var rows = movementsOf(id).filter(function(r){ return r.date < date; });
+  return rows.length ? rows[rows.length - 1] : null;
+}
+</script>
+
+<script>
+/* ================= التبويبات ================= */
+function showTab(name){
+  /* لوحة التحكم لجلال فقط — أي محاولة لفتحها من غير حسابه ترجع لقسم العملاء */
+  if (name === 'admin' && !isAdminUser(firebaseUser)) name = 'clients';
+  document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
+    b.classList.toggle('active', b.dataset.tab === name);
+  });
+  document.querySelectorAll('section.tab').forEach(function(s){
+    s.classList.toggle('active', s.id === 'tab-' + name);
+  });
+  /* الرجوع لقسم العملاء يعيد دائماً لقائمة الأشخاص — يغلق أي كشف حساب مفتوح */
+  if (name === 'clients') {
+    peopleFirstRender = true;
+    var sv = document.getElementById('supStatement');
+    var lv = document.getElementById('peopleListView');
+    if (sv) sv.hidden = true;
+    if (lv) lv.hidden = false;
+  }
+  if (name === 'admin') renderAdmin();
+  renderAll();
+}
+/* ================= القائمة الجانبية والوضع النهاري/الليلي ================= */
+var THEME_KEY = 'elbasha-theme';
+function applyTheme(){
+  var t = 'dark';
+  try { t = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+  if (t !== 'light') t = 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#f6f3ec' : '#0e0e0e');
+}
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  var next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.classList.add('theme-fading');
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  applyTheme();
+  var btn = document.getElementById('themeToggle');
+  if (btn) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+  setTimeout(function(){ document.documentElement.classList.remove('theme-fading'); }, 260);
+}
+function showToast(msg, ms){
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(function(){ t.classList.remove('show'); }, ms || 2200);
+}
+function openDrawer(){
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('drawerOverlay').classList.add('show');
+  document.querySelector('header.site').classList.remove('header-hidden');
+  lastScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  /* دخول متدرج لكل عناصر القائمة بالترتيب: الشعار، ثم الأقسام، ثم التذييل — العناصر المخفية (مثل لوحة التحكم لغير جلال) لا تحجز موضعاً في التدرج */
+  var seq = [document.querySelector('.drawer-brand')]
+    .concat(Array.prototype.slice.call(document.querySelectorAll('#drawerNav .drawer-item')).filter(function(b){ return !b.hidden; }))
+    .concat([document.querySelector('.drawer-foot')]);
+  seq.forEach(function(el, i){
+    if (el) el.style.transitionDelay = (30 + i * 70) + 'ms';
+  });
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('show');
+}
+document.getElementById('menuBtn').addEventListener('click', openDrawer);
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+document.getElementById('googleSignInBtn').addEventListener('click', function(){ closeDrawer(); signInWithGoogle(); });
+document.getElementById('signOutBtn').addEventListener('click', function(){ closeDrawer(); signOutGoogle(); });
+document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+document.getElementById('accountChip').addEventListener('click', openDrawer);
+document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
+  b.addEventListener('click', function(){ showTab(b.dataset.tab); closeDrawer(); });
+});
+document.getElementById('adminRefreshBtn').addEventListener('click', renderAdmin);
+
+/* إخفاء الهيدر تلقائياً عند التمرير لأسفل، وإظهاره فوراً عند التمرير لأعلى */
+var lastScrollY = 0;
+function onScrollHeader(){
+  var header = document.querySelector('header.site');
+  if (!header) return;
+  var y = window.scrollY || document.documentElement.scrollTop || 0;
+  if (document.getElementById('drawer').classList.contains('open')) {
+    header.classList.remove('header-hidden');
+  } else if (y <= 0) {
+    header.classList.remove('header-hidden');
+  } else if (y > lastScrollY + 5 && y > 80) {
+    header.classList.add('header-hidden');
+  } else if (y < lastScrollY - 5) {
+    header.classList.remove('header-hidden');
+  }
+  lastScrollY = y;
+}
+window.addEventListener('scroll', onScrollHeader, { passive: true });
+
+/* ================= مستندات قابلة للطباعة ================= */
+function closeAllDocs(){
+  document.querySelectorAll('.doc-panel.doc-open').forEach(function(p){ p.classList.remove('doc-open'); });
+}
+function openDoc(panel){
+  closeAllDocs();
+  if (panel) panel.classList.add('doc-open');
+}
+function docHead(title, sub){
+  return '<div class="doc-head"><img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون"><div class="doc-title">شركة الباشا لتجارة الكرتون</div><div class="doc-sub">' + esc(title) + '</div>' + (sub ? '<div class="doc-sub">' + esc(sub) + '</div>' : '') + '</div>';
+}
+function docSign(){
+  return '<div class="sig-row"><div class="sig-box"><div class="sig-line">توقيع / اعتماد أحمد الباشا</div></div><div class="stamp-box"><div class="stamp-frame">ختم الشركة</div></div></div>';
+}
+function docKV(k, v){
+  return '<div class="doc-kv"><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></div>';
+}
+function printDoc(panel){
+  openDoc(panel);
+  window.print();
+}
+</script>
+<script>
+/* ================= العملاء ================= */
+var peopleFirstRender = true;
+function renderPeople(){
+  var q = ($('#peopleSearch').value || '').trim();
+  var qDigits = q.replace(/\D/g, '');
+  var list = db.suppliers;
+  var box = $('#supplierList');
+  var filtered = list.filter(function(p){
+    if (!q) return true;
+    if (p.name.indexOf(q) !== -1) return true;
+    if (qDigits && String(p.phone).replace(/\D/g, '').indexOf(qDigits) !== -1) return true;
+    return false;
+  });
+  if (!filtered.length) { box.innerHTML = '<p class="muted">لا توجد نتائج مطابقة.</p>'; return; }
+  box.innerHTML = filtered.map(function(p, i){
+    var rise = peopleFirstRender ? ' rise" style="animation-delay:' + (i * 60) + 'ms' : '';
+    var moves = movementsOf(p.id);
+    var last = null;
+    for (var mi = moves.length - 1; mi >= 0; mi--) { if (moves[mi].kind !== 'opening') { last = moves[mi]; break; } }
+    var lastTxt = last ? ('آخر حركة: ' + fmtDate(last.date)) : 'لا توجد حركات بعد';
+    return '<div class="person-row' + rise + '" data-person-id="' + p.id + '">' +
+      '<div><div class="nm">' + esc(p.name) + '</div><div class="ph">' + esc(p.phone || '') + '</div><div class="muted" style="font-size:13px">' + esc(lastTxt) + '</div></div>' +
+      '<div>' + balanceHTML(p.id) + '</div></div>';
+  }).join('');
+  peopleFirstRender = false;
+  box.querySelectorAll('.person-row').forEach(function(row){
+    row.addEventListener('click', function(){
+      openStatement(row.dataset.personId);
+    });
+  });
+}
+
+/* إحصائيات طرف معين في شهر معين (prefix فارغ = كل الشهور) */
+function personMonthStats(id, prefix){
+  var tons = 0, tot = 0, pays = 0;
+  db.loads.forEach(function(l){
+    if (l.personId !== id) return;
+    if (prefix && l.date.slice(0, 7) !== prefix) return;
+    tons += loadQty(l); tot += l.total;
+  });
+  db.payments.forEach(function(pm){
+    if (pm.personId !== id) return;
+    if (prefix && pm.date.slice(0, 7) !== prefix) return;
+    pays += pm.amount;
+  });
+  return { tons: tons, tot: tot, pays: pays };
+}
+
+/* نطاق أيام أسبوع ISO (الاثنين إلى الأحد) من قيمة حقل week بصيغة YYYY-Www */
+function isoOfDate(d){
+  return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+}
+function isoWeekRange(weekStr){
+  var m = /^(\d{4})-W(\d{2})$/.exec(weekStr || '');
+  if (!m) return null;
+  var year = +m[1], week = +m[2];
+  var jan4 = new Date(Date.UTC(year, 0, 4));
+  var dow = (jan4.getUTCDay() + 6) % 7; /* الاثنين = 0 */
+  var monday = new Date(jan4);
+  monday.setUTCDate(jan4.getUTCDate() - dow + (week - 1) * 7);
+  var sunday = new Date(monday);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  return { from: isoOfDate(monday), to: isoOfDate(sunday) };
+}
+
+/* إحصائيات طرف في نطاق تاريخ (للتقرير الأسبوعي) */
+function personStatsRange(id, from, to){
+  var tons = 0, tot = 0, pays = 0;
+  db.loads.forEach(function(l){
+    if (l.personId !== id) return;
+    if (l.date < from || l.date > to) return;
+    tons += loadQty(l); tot += l.total;
+  });
+  db.payments.forEach(function(pm){
+    if (pm.personId !== id) return;
+    if (pm.date < from || pm.date > to) return;
+    pays += pm.amount;
+  });
+  return { tons: tons, tot: tot, pays: pays };
+}
+/* الرصيد المرحّل قبل بداية فترة (التشيك على الحساب السابق) */
+function balanceBeforeDate(id, from){
+  var bal = clientOpening(id);
+  db.loads.forEach(function(l){ if (l.personId === id && l.date < from) bal += l.total; });
+  db.payments.forEach(function(p){ if (p.personId === id && p.date < from) bal -= p.amount; });
+  return bal;
+}
+
+function renderPersonReport(id, panel){
+  var P = 'stmt';
+  var period = panel.querySelector('#' + P + 'RepPeriod').value;
+  var ms, title, perLabel, fromDate;
+  if (period === 'week') {
+    perLabel = 'الأسبوع';
+    var w = panel.querySelector('#' + P + 'RepWeek').value;
+    if (w) {
+      var r = isoWeekRange(w);
+      ms = r ? personStatsRange(id, r.from, r.to) : personMonthStats(id, null);
+      fromDate = r ? r.from : null;
+      title = 'تقرير الأسبوع ' + w + (r ? ' (' + fmtDate(r.from) + ' إلى ' + fmtDate(r.to) + ')' : '');
+    } else {
+      ms = personMonthStats(id, null);
+      fromDate = null;
+      title = 'تقرير كل الفترات';
+    }
+  } else {
+    perLabel = 'الشهر';
+    var m = panel.querySelector('#' + P + 'RepMonth').value;
+    ms = personMonthStats(id, m || null);
+    fromDate = m ? (m + '-01') : null;
+    title = m ? 'تقرير شهر ' + m : 'تقرير كل الشهور';
+  }
+  var all = personMonthStats(id, null);
+  var b = balanceOf(id);
+  var split = balanceSplit(b.bal);
+  var carried = fromDate ? balanceBeforeDate(id, fromDate) : 0;
+  var cl = balanceLabel(carried);
+  panel.querySelector('#' + P + 'RepBody').innerHTML =
+    '<h3>' + title + '</h3>' +
+    (fromDate ? '<p><strong>التشيك على الرصيد المرحّل أول الفترة: </strong><span class="' + cl.cls + '">' + esc(cl.text) + '</span></p>' : '') +
+    '<div class="stats">' +
+      '<div class="stat"><div class="lbl">الحمولات ' + perLabel + '</div><div class="val">' + fmt(ms.tot) + ' جنيه</div><div class="sub">' + fmtTons(ms.tons) + ' طن</div></div>' +
+      '<div class="stat"><div class="lbl">الفلوس اللي دفعتها في ' + perLabel + '</div><div class="val">' + fmt(ms.pays) + ' جنيه</div></div>' +
+    '</div>' +
+    '<h3>الإجمالي العام</h3>' +
+    '<div class="stats">' +
+      '<div class="stat"><div class="lbl">إجمالي الحمولات</div><div class="val">' + fmt(all.tot) + ' جنيه</div><div class="sub">' + fmtTons(all.tons) + ' طن</div></div>' +
+      '<div class="stat"><div class="lbl">إجمالي الفلوس اللي دفعتها</div><div class="val">' + fmt(all.pays) + ' جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">له</div><div class="val ' + (split.leh > 0 ? 'neg' : 'muted') + '">' + fmt(split.leh) + '</div><div class="sub">جنيه</div></div>' +
+      '<div class="stat"><div class="lbl">عليه</div><div class="val ' + (split.aleh > 0 ? 'pos' : 'muted') + '">' + fmt(split.aleh) + '</div><div class="sub">جنيه</div></div>' +
+    '</div>';
+}
+
+/* ================= كشف حساب العميل ================= */
+function openStatement(id){
+  var p = db.suppliers.find(function(x){ return x.id === id; });
+  if (!p) return;
+  var b = balanceOf(id);
+  var rows = movementsOf(id);
+  var running = 0, htmlRows = '';
+  rows.forEach(function(r){
+    var desc = '', amt = 0;
+    if (r.kind === 'load') {
+      var l = r.data;
+      var seq = loadSeq(l);
+      desc = 'حمولة رقم ' + seq + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن';
+      amt = l.total; running += amt;
+    } else if (r.kind === 'opening') {
+      desc = 'رصيد افتتاحي (حساب قديم)';
+      amt = r.data.amount; running += amt;
+    } else {
+      var pm = r.data;
+      desc = 'فلوس دفعتها' + (pm.note ? ' — ' + esc(pm.note) : '');
+      amt = -pm.amount; running += amt;
+    }
+    var dateTxt = r.kind === 'opening' ? '—' : esc(fmtDate(r.date));
+    var rl = balanceLabel(running);
+    if (r.kind === 'load') {
+      htmlRows += '<tr class="load-row" data-load-id="' + r.data.id + '"><td class="num" data-label="التاريخ">' + dateTxt + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
+    } else {
+      htmlRows += '<tr><td class="num" data-label="التاريخ">' + dateTxt + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
+    }
+  });
+  if (!rows.length) htmlRows = '<tr><td colspan="4" class="muted" data-label="">لا توجد عمليات بعد لهذا العميل.</td></tr>';
+  /* نص واتساب مفصّل: كل عملية بسطرها (كمية وسعر وإجمالي / مبلغ واتجاه) + رصيد نهائي صريح */
+  var waLines = ['كشف حساب ' + p.name + ' — شركة الباشا لتجارة الكرتون', '—————————————'];
+  if (!rows.length) waLines.push('لا توجد عمليات بعد.');
+  rows.forEach(function(r){
+    if (r.kind === 'load') {
+      var l = r.data;
+      waLines.push(fmtDate(r.date) + ': حمولة رقم ' + loadSeq(l) + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه');
+    } else if (r.kind === 'opening') {
+      waLines.push('رصيد افتتاحي (حساب قديم): ' + balanceLabel(r.data.amount).text);
+    } else {
+      var pm = r.data;
+      waLines.push(fmtDate(r.date) + ': فلوس دفعتها له ' + fmt(pm.amount) + ' جنيه' + (pm.note ? ' — ' + pm.note : ''));
+    }
+  });
+  waLines.push('—————————————');
+  waLines.push('إجمالي الحمولات: ' + fmt(b.loads) + ' جنيه');
+  waLines.push('إجمالي الفلوس اللي دفعتها: ' + fmt(b.pays) + ' جنيه');
+  waLines.push(waBalanceLine(b.bal));
+  var waText = waLines.join('\n');
+  var waHref = 'https://wa.me/' + normPhone(p.phone) + '?text=' + encodeURIComponent(waText);
+  var panel = $('#supStatement');
+  var listView = $('#peopleListView');
+  var carried = balanceLabel(b.bal);
+  var nextSeq = personLoads(id).length + 1;
+  var openingLine = b.opening
+    ? '<p style="font-weight:700">الرصيد الافتتاحي الحالي: <span class="' + balanceLabel(b.opening).cls + '">' + esc(balanceLabel(b.opening).text) + '</span></p>'
+    : '<p class="muted">لا يوجد رصيد افتتاحي مسجل بعد.</p>';
+  /* لوحة تحكم العميل — تعديل البيانات + رصيد افتتاحي قديم + تسجيل حمولة + تسجيل دفعة */
+  var ctrlHtml =
+    '<div id="stmtEditForm" hidden style="margin-top:14px">' +
+      '<div class="card"><h3>تعديل بيانات العميل</h3>' +
+      '<div class="form-grid">' +
+        '<div><label for="stmtEditName">الاسم</label><input id="stmtEditName" value="' + esc(p.name) + '"></div>' +
+        '<div><label for="stmtEditPhone">رقم الهاتف</label><input id="stmtEditPhone" inputmode="tel" value="' + esc(p.phone || '') + '"></div>' +
+      '</div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
+        '<button type="button" class="btn btn-gold btn-sm" id="stmtEditSave">حفظ التعديلات</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="stmtEditCancel">إلغاء</button>' +
+      '</div>' +
+      '<div class="error" id="stmtEditError"></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:14px"><h3>رصيد قديم من قبل التطبيق</h3>' +
+      '<p class="muted">إذا كان للعميل رصيد قديم من قبل التطبيق — له مبلغ عند أحمد أو عليه مبلغ — سجّله هنا، وسيكون بداية الحساب.</p>' +
+      openingLine +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button type="button" class="btn btn-red" id="stmtOpeningLehBtn">ليه — ليه فلوس عند أحمد</button>' +
+        '<button type="button" class="btn btn-green" id="stmtOpeningAlehBtn">عليه — عليه فلوس لأحمد</button>' +
+        (b.opening ? '<button type="button" class="btn btn-outline btn-sm" id="stmtOpeningClearBtn">مسح الرصيد الافتتاحي</button>' : '') +
+      '</div>' +
+      '<div id="stmtOpeningForm" hidden style="margin-top:12px">' +
+        '<div class="form-grid"><div><label for="stmtOpeningAmount">المبلغ (جنيه)</label><input type="number" id="stmtOpeningAmount" min="0" step="0.01" placeholder="مثال: 5000"></div></div>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' +
+          '<button type="button" class="btn btn-gold btn-sm" id="stmtOpeningSave">حفظ الرصيد الافتتاحي</button>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="stmtOpeningCancel">إلغاء</button>' +
+        '</div>' +
+        '<div class="error" id="stmtOpeningError"></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="card" style="margin-top:14px"><h3>تسجيل حمولة جديدة لهذا العميل</h3>' +
+      '<form id="stmtLoadForm">' +
+      '<div class="carried-line" id="stmtCarriedLine">الرصيد المرحّل: <span class="' + carried.cls + '">' + esc(carried.text) + '</span> — حمولة رقم ' + nextSeq + '</div>' +
+      '<div class="form-grid">' +
+        '<div><label for="stmtLoadDate">التاريخ</label><input type="date" id="stmtLoadDate" value="' + todayISO() + '"></div>' +
+        '<div><label>الكمية</label>' +
+      '<div class="qty-group">' +
+        '<div class="qty-field"><span>كيلو</span><input type="number" id="stmtLoadKg" min="0" max="999" step="1" placeholder="500" aria-label="الكمية بالكيلو"></div>' +
+        '<div class="qty-field"><span>طن</span><input type="number" id="stmtLoadTons" min="0" step="1" placeholder="2" aria-label="الكمية بالطن"></div>' +
+      '</div></div>' +
+      '</div>' +
+      '<div class="form-grid">' +
+        '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="number" id="stmtLoadPrice" min="0" step="0.01" placeholder="مثال: 5000"></div>' +
+        '<div><label for="stmtLoadPaid">وصل له (جنيه)</label><input type="number" id="stmtLoadPaid" min="0" step="0.01" placeholder="مثال: 8000"></div>' +
+        '<div class="full"><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
+      '</div>' +
+      '<div class="total-preview" id="stmtLoadPreview">إجمالي الحمولة: 0 جنيه</div>' +
+      '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ الحمولة</button></div>' +
+      '<div class="error" id="stmtLoadError"></div></form>' +
+    '</div>' +
+    '<div class="card" style="margin-top:14px"><h3>تسجيل دفعة</h3>' +
+      '<p class="muted" id="stmtPayCarried">الرصيد الحالي: <span class="' + carried.cls + '">' + esc(carried.text) + '</span></p>' +
+      '<form id="stmtPayForm"><div class="form-grid">' +
+        '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="number" id="stmtPayAmount" min="0" step="0.01" placeholder="مثال: 8000"></div>' +
+        '<div><label for="stmtPayDate">التاريخ</label><input type="date" id="stmtPayDate"></div>' +
+        '<div class="full"><label for="stmtPayNote">ملاحظة (حسبة)</label><input id="stmtPayNote" placeholder="مثال: حسبة قبل الحمولة"></div>' +
+      '</div>' +
+      '<div style="margin-top:14px"><button class="btn btn-gold" type="submit">حفظ</button></div>' +
+      '<div class="error" id="stmtPayError"></div></form>' +
+    '</div>';
+  /* لوحة تقرير العميل — شهرية + إجمالية + طباعة */
+  var repPanelHtml =
+    '<div class="card" id="stmtReportPanel" hidden style="margin-top:14px">' +
+      '<h3>تقرير — ' + esc(p.name) + '</h3>' +
+      '<div class="form-grid">' +
+        '<div><label for="stmtRepPeriod">الفترة</label><select id="stmtRepPeriod"><option value="month">شهري</option><option value="week">أسبوعي</option></select></div>' +
+        '<div id="stmtRepMonthWrap"><label for="stmtRepMonth">اختر الشهر</label><input type="month" id="stmtRepMonth" class="month-input"></div>' +
+        '<div id="stmtRepWeekWrap" hidden><label for="stmtRepWeek">اختر الأسبوع</label><input type="week" id="stmtRepWeek" class="month-input"></div>' +
+      '</div>' +
+      '<button class="btn btn-outline btn-sm" id="stmtRepAllBtn" type="button">عرض الكل</button>' +
+      '<div id="stmtRepBody" style="margin-top:12px"></div>' +
+      '<button class="btn btn-gold btn-sm" id="stmtRepPrint" type="button">طباعة</button>' +
+    '</div>';
+  var fullRepHtml =
+    '<div class="doc-panel" id="stmtFullReportPanel" style="margin-top:14px">' +
+      '<div class="doc" id="stmtFullReportDoc"></div>' +
+      '<div class="doc-actions"><button type="button" class="btn btn-gold btn-sm" id="stmtFullReportPrint">طباعة</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" id="stmtFullReportClose">إغلاق</button></div>' +
+    '</div>';
+  panel.innerHTML =
+    '<div class="card">' +
+    '<button type="button" class="btn btn-outline btn-sm" data-back>← رجوع</button>' +
+    '<h2>كشف حساب — ' + esc(p.name) + ' <button type="button" class="edit-name-btn" id="stmtEditBtn" aria-label="تعديل بيانات العميل" title="تعديل بيانات العميل">✏️</button></h2>' +
+    '<p class="muted">الهاتف: <span style="direction:ltr;unicode-bidi:isolate">' + esc(p.phone || '') + '</span></p>' +
+    '<p style="font-size:19px;font-weight:700">الرصيد الحالي: <span class="' + carried.cls + '">' + esc(carried.text) + '</span></p>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+    '<a class="btn btn-green" id="stmtWa-supplier" href="' + waHref + '" target="_blank" rel="noopener">إرسال كشف الحساب على واتساب</a>' +
+    ' <button type="button" class="btn btn-outline" id="stmtReportBtn">إصدار تقرير</button>' +
+    ' <button type="button" class="btn btn-gold" id="stmtFullReportBtn">تقرير شامل</button>' +
+    '</div></div>' +
+    repPanelHtml +
+    fullRepHtml +
+    '<div class="doc-panel" id="stmtInvoicePanel" style="margin-top:14px"></div>' +
+    '<div class="doc-panel" id="stmtReceiptPanel" style="margin-top:14px"></div>' +
+    '<div class="doc-panel" id="stmtDetailPanel" style="margin-top:14px"></div>' +
+    '<div class="doc-panel" id="stmtReviewPanel" style="margin-top:14px"></div>' +
+    ctrlHtml +
+    '<div class="card"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr></thead><tbody>' + htmlRows + '</tbody></table></div></div>' +
+    '<div class="card" style="margin-top:14px;border:1.5px solid var(--red)">' +
+      '<h3 style="color:var(--danger)">حذف العميل نهائياً</h3>' +
+      '<p class="muted">سيتم حذف العميل مع كل حمولاته والفلوس اللي اتدفعت له، ولا يمكن التراجع عن هذا الإجراء.</p>' +
+      '<button type="button" class="btn btn-danger" id="stmtDeleteBtn">حذف العميل</button>' +
+    '</div>';
+  panel.hidden = false;
+  listView.hidden = true;
+  bindStatementHandlers(id, p, panel, listView);
+}
+</script>
+<script>
+/* ================= الفاتورة والإيصال والمراجعة ================= */
+function invoiceWaText(inv, p){
+  var lines = ['فاتورة — شركة الباشا لتجارة الكرتون', 'العميل: ' + p.name, 'حمولة رقم ' + inv.seq + ' — ' + fmtDate(inv.date), '—————————————'];
+  lines.push('الرصيد المرحّل: ' + balanceLabel(inv.carriedBefore).text);
+  lines.push('الوزن: ' + qtyText(inv.loadTons, inv.loadKg) + ' × ' + fmt(inv.pricePerTon) + ' جنيه/طن = ' + fmt(inv.loadTotal) + ' جنيه');
+  if (inv.paidWithLoad > 0) lines.push('فلوس وصلت مع الحمولة: ' + fmt(inv.paidWithLoad) + ' جنيه');
+  lines.push('—————————————');
+  lines.push(waBalanceLine(inv.balanceAfter));
+  return lines.join('\n');
+}
+function buildInvoiceHTML(inv, p){
+  var cb = balanceLabel(inv.carriedBefore);
+  var html = '<div class="doc">' + docHead('فاتورة — حمولة رقم ' + inv.seq, 'شركة الباشا لتجارة الكرتون') +
+    docKV('العميل', esc(p.name)) +
+    docKV('رقم الهاتف', '<span dir="ltr">' + esc(p.phone || '') + '</span>') +
+    docKV('تاريخ الحمولة', esc(fmtDate(inv.date))) +
+    docKV('الرصيد المرحّل', '<span class="' + cb.cls + '">' + esc(cb.text) + '</span>') +
+    docKV('الوزن', esc(qtyText(inv.loadTons, inv.loadKg))) +
+    docKV('سعر الطن', fmt(inv.pricePerTon) + ' جنيه') +
+    docKV('مبلغ الحمولة', fmt(inv.loadTotal) + ' جنيه') +
+    (inv.paidWithLoad > 0 ? docKV('فلوس وصلت مع الحمولة', fmt(inv.paidWithLoad) + ' جنيه') : '') +
+    (inv.note ? docKV('ملاحظة', esc(inv.note)) : '') +
+    '<div class="doc-total">الرصيد بعد الحمولة: ' + esc(waBalanceLine(inv.balanceAfter)) + '</div>' +
+    docSign() + '</div>';
+  var waHref = 'https://wa.me/' + normPhone(p.phone) + '?text=' + encodeURIComponent(invoiceWaText(inv, p));
+  html += '<div class="doc-actions">' +
+    '<a class="btn btn-green btn-sm" href="' + waHref + '" target="_blank" rel="noopener">ابعت الفاتورة واتساب</a>' +
+    '<button type="button" class="btn btn-gold btn-sm" data-print>طباعة</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" data-close>إغلاق</button></div>';
+  return html;
+}
+function showInvoice(invId){
+  var inv = db.invoices.find(function(x){ return x.id === invId; });
+  if (!inv) return;
+  var p = db.suppliers.find(function(x){ return x.id === inv.personId; });
+  if (!p) return;
+  var panel = document.getElementById('stmtInvoicePanel');
+  if (!panel) return;
+  panel.innerHTML = buildInvoiceHTML(inv, p);
+  panel.querySelector('[data-print]').addEventListener('click', function(){ printDoc(panel); });
+  panel.querySelector('[data-close]').addEventListener('click', function(){ panel.classList.remove('doc-open'); });
+  openDoc(panel);
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function buildReceiptHTML(rc, p){
+  var bb = balanceLabel(rc.balanceBefore);
+  var ba = balanceLabel(rc.balanceAfter);
+  var html = '<div class="doc">' + docHead(rc.title, 'شركة الباشا لتجارة الكرتون') +
+    docKV('العميل', esc(p.name)) +
+    docKV('تاريخ الدفع', esc(fmtDate(rc.date))) +
+    docKV('المبلغ', fmt(rc.amount) + ' جنيه') +
+    docKV('نوع الدفعة', esc(rc.kind)) +
+    docKV('الرصيد القديم', '<span class="' + bb.cls + '">' + esc(bb.text) + '</span>' + (rc.oldDate ? ' — بتاريخ ' + esc(fmtDate(rc.oldDate)) : '')) +
+    docKV('الرصيد الجديد بعد الدفع', '<span class="' + ba.cls + '">' + esc(ba.text) + '</span>') +
+    (rc.note ? docKV('ملاحظة', esc(rc.note)) : '') +
+    docSign() + '</div>';
+  return html;
+}
+function showReceipts(ids){
+  var panel = document.getElementById('stmtReceiptPanel');
+  if (!panel) return;
+  var html = '';
+  ids.forEach(function(rid){
+    var rc = db.receipts.find(function(x){ return x.id === rid; });
+    if (!rc) return;
+    var p = db.suppliers.find(function(x){ return x.id === rc.personId; });
+    if (p) html += buildReceiptHTML(rc, p);
+  });
+  if (!html) return;
+  html += '<div class="doc-actions"><button type="button" class="btn btn-gold btn-sm" data-print>طباعة</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" data-close>إغلاق</button></div>';
+  panel.innerHTML = html;
+  panel.querySelector('[data-print]').addEventListener('click', function(){ printDoc(panel); });
+  panel.querySelector('[data-close]').addEventListener('click', function(){ panel.classList.remove('doc-open'); });
+  openDoc(panel);
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function showLoadDetail(loadId){
+  var l = db.loads.find(function(x){ return x.id === loadId; });
+  if (!l) return;
+  var p = db.suppliers.find(function(x){ return x.id === l.personId; });
+  var seq = loadSeq(l);
+  var rows = movementsOf(l.personId);
+  var idx = rows.findIndex(function(r){ return r.kind === 'load' && r.data.id === loadId; });
+  var before = idx > 0 ? rows[idx - 1].running : 0;
+  var after = idx >= 0 ? rows[idx].running : before + l.total;
+  var bl = balanceLabel(before), al = balanceLabel(after);
+  var panel = document.getElementById('stmtDetailPanel');
+  if (!panel || !p) return;
+  var inv = db.invoices.find(function(x){ return x.loadId === loadId; });
+  panel.innerHTML = '<div class="doc">' + docHead('تفاصيل حمولة رقم ' + seq + ' — ' + p.name, '') +
+    docKV('التاريخ', esc(fmtDate(l.date))) +
+    docKV('الوزن', esc(qtyText(l.tons, l.kg))) +
+    docKV('سعر الطن', fmt(l.pricePerTon) + ' جنيه') +
+    docKV('مبلغ الحمولة', fmt(l.total) + ' جنيه') +
+    docKV('الرصيد قبلها', '<span class="' + bl.cls + '">' + esc(bl.text) + '</span>') +
+    docKV('الرصيد بعدها', '<span class="' + al.cls + '">' + esc(al.text) + '</span>') +
+    (l.note ? docKV('ملاحظة', esc(l.note)) : '') +
+    '</div><div class="doc-actions">' +
+    '<button type="button" class="btn btn-gold btn-sm" id="detailReviewBtn">راجع الحساب من الحمولة دي</button>' +
+    (inv ? '<button type="button" class="btn btn-outline btn-sm" id="detailInvoiceBtn">عرض الفاتورة</button>' : '') +
+    '<button type="button" class="btn btn-outline btn-sm" data-close>إغلاق</button></div>';
+  panel.querySelector('[data-close]').addEventListener('click', function(){ panel.classList.remove('doc-open'); });
+  panel.querySelector('#detailReviewBtn').addEventListener('click', function(){ showReview(loadId); });
+  var ivBtn = panel.querySelector('#detailInvoiceBtn');
+  if (ivBtn) ivBtn.addEventListener('click', function(){ showInvoice(inv.id); });
+  var img = panel.querySelector('[data-zoom]');
+  if (img) img.addEventListener('click', function(){
+    if (img.style.position === 'fixed') { img.style.position = ''; img.style.zIndex = ''; img.style.maxWidth = ''; img.style.maxHeight = ''; img.style.inset = ''; img.style.background = ''; }
+    else { img.style.position = 'fixed'; img.style.inset = '0'; img.style.zIndex = '400'; img.style.maxWidth = '100vw'; img.style.maxHeight = '100vh'; img.style.objectFit = 'contain'; img.style.background = '#000'; }
+  });
+  openDoc(panel);
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function showReview(loadId){
+  var l = db.loads.find(function(x){ return x.id === loadId; });
+  if (!l) return;
+  var p = db.suppliers.find(function(x){ return x.id === l.personId; });
+  var seq = loadSeq(l);
+  var rows = movementsOf(l.personId);
+  var idx = rows.findIndex(function(r){ return r.kind === 'load' && r.data.id === loadId; });
+  if (idx < 0) return;
+  var startBal = idx > 0 ? rows[idx - 1].running : 0;
+  var sl = balanceLabel(startBal);
+  var html = '<div class="doc">' + docHead('مراجعة الحساب من حمولة رقم ' + seq + ' — ' + p.name, 'للعرض والمقارنة فقط — من غير تعديل بيانات') +
+    '<p><strong>قبل حمولة رقم ' + seq + ': </strong><span class="' + sl.cls + '">' + esc(sl.text) + '</span></p>' +
+    '<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr></thead><tbody>';
+  for (var i = idx; i < rows.length; i++) {
+    var r = rows[i];
+    var desc = '', amt = 0;
+    if (r.kind === 'load') { desc = 'حمولة رقم ' + loadSeq(r.data) + ' — ' + qtyText(r.data.tons, r.data.kg) + ' × ' + fmt(r.data.pricePerTon) + ' جنيه/طن'; amt = r.data.total; }
+    else { desc = 'فلوس دفعتها' + (r.data.note ? ' — ' + esc(r.data.note) : ''); amt = -r.data.amount; }
+    var rl = balanceLabel(r.running);
+    html += '<tr><td class="num" data-label="التاريخ">' + esc(fmtDate(r.date)) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
+  }
+  html += '</tbody></table></div>';
+  var current = balanceOf(l.personId).bal;
+  var cl = balanceLabel(current);
+  var lastRunning = rows.length ? rows[rows.length - 1].running : 0;
+  html += '<div class="doc-total">الرصيد الحالي: <span class="' + cl.cls + '">' + esc(cl.text) + '</span>' +
+    (lastRunning === current ? ' — مطابق للرصيد الحالي ✓' : ' — غير مطابق! راجع الخطوات') + '</div></div>' +
+    '<div class="doc-actions"><button type="button" class="btn btn-gold btn-sm" data-print>طباعة</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" data-close>إغلاق</button></div>';
+  var panel = document.getElementById('stmtReviewPanel');
+  panel.innerHTML = html;
+  panel.querySelector('[data-print]').addEventListener('click', function(){ printDoc(panel); });
+  panel.querySelector('[data-close]').addEventListener('click', function(){ panel.classList.remove('doc-open'); });
+  openDoc(panel);
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ================= ربط أحداث كشف العميل ================= */
+function bindStatementHandlers(id, p, panel, listView){
+  panel.querySelector('[data-back]').addEventListener('click', function(){
+    panel.hidden = true;
+    listView.hidden = false;
+  });
+  panel.querySelector('#stmtWa-supplier').addEventListener('click', function(){
+    showToast('تم فتح واتساب لإرسال كشف الحساب');
+  });
+  panel.querySelectorAll('.load-row').forEach(function(row){
+    row.addEventListener('click', function(){ showLoadDetail(row.dataset.loadId); });
+  });
+  /* (أ) تعديل بيانات العميل */
+  var stmtEditForm = panel.querySelector('#stmtEditForm');
+  panel.querySelector('#stmtEditBtn').addEventListener('click', function(){
+    stmtEditForm.hidden = !stmtEditForm.hidden;
+  });
+  /* الرصيد الافتتاحي القديم — زر أحمر «ليه» وزر أخضر «عليه»، والمبلغ يُحفظ بدايةً للحساب */
+  var openingDir = 'leh';
+  var openingForm = panel.querySelector('#stmtOpeningForm');
+  panel.querySelector('#stmtOpeningLehBtn').addEventListener('click', function(){
+    openingDir = 'leh';
+    openingForm.hidden = false;
+    panel.querySelector('#stmtOpeningAmount').focus();
+  });
+  panel.querySelector('#stmtOpeningAlehBtn').addEventListener('click', function(){
+    openingDir = 'aleh';
+    openingForm.hidden = false;
+    panel.querySelector('#stmtOpeningAmount').focus();
+  });
+  panel.querySelector('#stmtOpeningCancel').addEventListener('click', function(){
+    openingForm.hidden = true;
+    hideError('#stmtOpeningError');
+  });
+  panel.querySelector('#stmtOpeningSave').addEventListener('click', function(){
+    var amount = +panel.querySelector('#stmtOpeningAmount').value;
+    if (!(amount > 0)) { showError('#stmtOpeningError', 'أدخل مبلغ الرصيد الافتتاحي.'); return; }
+    hideError('#stmtOpeningError');
+    p.opening = openingDir === 'leh' ? amount : -amount;
+    saveDB();
+    renderAll();
+    openStatement(id);
+    showToast('تم حفظ الرصيد الافتتاحي');
+  });
+  var openingClearBtn = panel.querySelector('#stmtOpeningClearBtn');
+  if (openingClearBtn) openingClearBtn.addEventListener('click', function(){
+    delete p.opening;
+    saveDB();
+    renderAll();
+    openStatement(id);
+    showToast('تم مسح الرصيد الافتتاحي');
+  });
+  panel.querySelector('#stmtEditCancel').addEventListener('click', function(){
+    stmtEditForm.hidden = true;
+  });
+  panel.querySelector('#stmtEditSave').addEventListener('click', function(){
+    var nm = panel.querySelector('#stmtEditName').value.trim();
+    var ph = panel.querySelector('#stmtEditPhone').value.trim();
+    if (!nm) { showError('#stmtEditError', 'أدخل اسم العميل.'); return; }
+    if (!ph) { showError('#stmtEditError', 'أدخل رقم هاتف العميل.'); return; }
+    hideError('#stmtEditError');
+    p.name = nm; p.phone = ph;
+    saveDB();
+    openStatement(id);
+    renderAll();
+  });
+  /* (ب) تسجيل حمولة جديدة لهذا العميل — التاريخ قابل للتعديل، والسعر يُكتب مع كل حمولة */
+  var updateStmtPreview = function(){
+    var total = calcTotal(panel.querySelector('#stmtLoadTons').value, panel.querySelector('#stmtLoadKg').value, panel.querySelector('#stmtLoadPrice').value);
+    var paid = +panel.querySelector('#stmtLoadPaid').value || 0;
+    var carriedNow = balanceOf(id).bal;
+    var after = carriedNow + total - paid;
+    var txt = 'إجمالي الحمولة: ' + fmt(total) + ' جنيه';
+    if (paid > 0) txt += ' — المتبقي منها: ' + fmt(total - paid) + ' جنيه';
+    txt += ' — الرصيد بعد الحفظ: ' + balanceLabel(after).text;
+    panel.querySelector('#stmtLoadPreview').textContent = txt;
+  };
+  ['stmtLoadTons', 'stmtLoadKg', 'stmtLoadPrice', 'stmtLoadPaid'].forEach(function(cid){
+    panel.querySelector('#' + cid).addEventListener('input', updateStmtPreview);
+  });
+  updateStmtPreview();
+  panel.querySelector('#stmtLoadForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var tons = +panel.querySelector('#stmtLoadTons').value;
+    var kg = +panel.querySelector('#stmtLoadKg').value;
+    var price = +panel.querySelector('#stmtLoadPrice').value;
+    var paid = +panel.querySelector('#stmtLoadPaid').value || 0;
+    var note = panel.querySelector('#stmtLoadNote').value.trim();
+    var date = panel.querySelector('#stmtLoadDate').value || todayISO();
+    if (!date) { showError('#stmtLoadError', 'أدخل تاريخ الحمولة.'); return; }
+    if (!(tons >= 0)) { showError('#stmtLoadError', 'يجب أن تكون كمية الطن صفرًا أو أكثر.'); return; }
+    if (!(kg >= 0 && kg <= 999)) { showError('#stmtLoadError', 'يجب أن تكون الكمية بالكيلو بين 0 و 999.'); return; }
+    if (!(tons > 0 || kg > 0)) { showError('#stmtLoadError', 'أدخل الكمية بالطن أو بالكيلو.'); return; }
+    if (!(price > 0)) { showError('#stmtLoadError', 'يجب أن يكون سعر الطن أكبر من صفر.'); return; }
+    if (!(paid >= 0)) { showError('#stmtLoadError', 'يجب أن يكون المبلغ اللي دفعته صفرًا أو أكثر.'); return; }
+    hideError('#stmtLoadError');
+    var carriedBefore = balanceOf(id).bal;
+    var load = {
+      id: uid(), personId: id,
+      date: date, tons: tons, kg: kg, pricePerTon: price,
+      total: calcTotal(tons, kg, price),
+      note: note
+    };
+    db.loads.push(load);
+    if (paid > 0) {
+      db.payments.push({
+        id: uid(), personId: id,
+        date: date, amount: paid, note: note || 'فلوس من حق الحمولة'
+      });
+    }
+    var inv = {
+      id: uid(), personId: id, loadId: load.id, seq: loadSeq(load), date: date,
+      carriedBefore: carriedBefore, loadTons: tons, loadKg: kg, pricePerTon: price,
+      loadTotal: load.total, paidWithLoad: paid, balanceAfter: balanceOf(id).bal,
+      note: note
+    };
+    db.invoices.push(inv);
+    saveDB();
+    openStatement(id);
+    renderAll();
+    showInvoice(inv.id);
+  });
+  /* (ج) تسجيل دفعة — إيصال لا فاتورة حمولة */
+  panel.querySelector('#stmtPayDate').value = todayISO();
+  panel.querySelector('#stmtPayForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var amount = +panel.querySelector('#stmtPayAmount').value;
+    var date = panel.querySelector('#stmtPayDate').value || todayISO();
+    var note = panel.querySelector('#stmtPayNote').value.trim();
+    if (!(amount > 0)) { showError('#stmtPayError', 'يجب أن يكون المبلغ أكبر من صفر.'); return; }
+    hideError('#stmtPayError');
+    var balBefore = balanceOf(id).bal;
+    var last = lastMovementBefore(id, date);
+    var oldDate = last ? last.date : date;
+    var receiptIds = [];
+    var mkReceipt = function(type, title, amt, bBefore, bAfter, kind){
+      var rc = { id: uid(), personId: id, type: type, title: title, date: date, amount: amt, kind: kind, balanceBefore: bBefore, balanceAfter: bAfter, oldDate: oldDate, oldAmount: balBefore, note: note };
+      db.receipts.push(rc);
+      receiptIds.push(rc.id);
+      return rc;
+    };
+    if (balBefore > 0 && amount > balBefore) {
+      /* سداد المديونية كاملة مع زيادة: إيصال إنهاء مديونية + إيصال نقدي بالزيادة */
+      db.payments.push({ id: uid(), personId: id, date: date, amount: balBefore, note: 'سداد مديونية كاملة' });
+      db.payments.push({ id: uid(), personId: id, date: date, amount: amount - balBefore, note: 'دفعة نقدية زيادة — رصيد دائن لأحمد' });
+      mkReceipt('settle', 'إيصال إنهاء مديونية', balBefore, balBefore, 0, 'سداد مديونية');
+      mkReceipt('overpay', 'إيصال نقدي بالزيادة', amount - balBefore, 0, -(amount - balBefore), 'نقدي');
+    } else {
+      db.payments.push({ id: uid(), personId: id, date: date, amount: amount, note: note });
+      var title = balBefore < 0 ? 'إيصال دفعة مقدمة' : 'إيصال دفعة';
+      mkReceipt(balBefore < 0 ? 'advance' : 'pay', title, amount, balBefore, balBefore - amount, 'نقدي');
+    }
+    saveDB();
+    openStatement(id);
+    renderAll();
+    showReceipts(receiptIds);
+  });
+  /* (د) تقرير العميل */
+  panel.querySelector('#stmtRepMonth').value = todayISO().slice(0, 7);
+  renderPersonReport(id, panel);
+  panel.querySelector('#stmtReportBtn').addEventListener('click', function(){
+    var rp = panel.querySelector('#stmtReportPanel');
+    rp.hidden = !rp.hidden;
+    if (!rp.hidden) renderPersonReport(id, panel);
+  });
+  panel.querySelector('#stmtRepMonth').addEventListener('change', function(){
+    renderPersonReport(id, panel);
+  });
+  panel.querySelector('#stmtRepPeriod').addEventListener('change', function(){
+    var weekly = panel.querySelector('#stmtRepPeriod').value === 'week';
+    panel.querySelector('#stmtRepMonthWrap').hidden = weekly;
+    panel.querySelector('#stmtRepWeekWrap').hidden = !weekly;
+    renderPersonReport(id, panel);
+  });
+  panel.querySelector('#stmtRepWeek').addEventListener('change', function(){
+    renderPersonReport(id, panel);
+  });
+  panel.querySelector('#stmtRepAllBtn').addEventListener('click', function(){
+    panel.querySelector('#stmtRepMonth').value = '';
+    panel.querySelector('#stmtRepWeek').value = '';
+    renderPersonReport(id, panel);
+  });
+  panel.querySelector('#stmtRepPrint').addEventListener('click', function(){
+    window.print();
+  });
+  /* (هـ) التقرير الشامل — كل تعاملات العميل من أول يوم حتى اليوم */
+  panel.querySelector('#stmtFullReportBtn').addEventListener('click', function(){
+    var rows = movementsOf(id);
+    var bAll = balanceOf(id);
+    var html = '<div class="doc">' + docHead('تقرير شامل — ' + p.name, 'من أول يوم حتى ' + fmtDate(todayISO())) +
+      '<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr></thead><tbody>';
+    if (!rows.length) html += '<tr><td colspan="4" class="muted" data-label="">لا توجد عمليات بعد لهذا العميل.</td></tr>';
+    rows.forEach(function(r){
+      var desc = '', amt = 0;
+      if (r.kind === 'load') { desc = 'حمولة رقم ' + loadSeq(r.data) + ' — ' + qtyText(r.data.tons, r.data.kg) + ' × ' + fmt(r.data.pricePerTon) + ' جنيه/طن'; amt = r.data.total; }
+      else if (r.kind === 'opening') { desc = 'رصيد افتتاحي (حساب قديم)'; amt = r.data.amount; }
+      else { desc = 'فلوس دفعتها' + (r.data.note ? ' — ' + esc(r.data.note) : ''); amt = -r.data.amount; }
+      var rl = balanceLabel(r.running);
+      html += '<tr><td class="num" data-label="التاريخ">' + (r.kind === 'opening' ? '—' : esc(fmtDate(r.date))) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
+    });
+    html += '</tbody></table></div>' +
+      '<div class="doc-total">إجمالي الحمولات: ' + fmt(bAll.loads) + ' جنيه — إجمالي الفلوس اللي دفعتها: ' + fmt(bAll.pays) + ' جنيه — الرصيد: ' + esc(balanceLabel(bAll.bal).text) + '</div>' +
+      docSign() + '</div>';
+    var fp = panel.querySelector('#stmtFullReportPanel');
+    fp.querySelector('#stmtFullReportDoc').innerHTML = html;
+    fp.querySelector('#stmtFullReportPrint').addEventListener('click', function(){ printDoc(fp); });
+    fp.querySelector('#stmtFullReportClose').addEventListener('click', function(){ fp.classList.remove('doc-open'); });
+    openDoc(fp);
+    fp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  /* (و) حذف العميل نهائياً مع كل حمولاته والفلوس اللي اتدفعت له */
+  panel.querySelector('#stmtDeleteBtn').addEventListener('click', function(){
+    var nLoads = db.loads.filter(function(l){ return l.personId === id; }).length;
+    var nPays = db.payments.filter(function(pm){ return pm.personId === id; }).length;
+    var msg;
+    if (nLoads === 0 && nPays === 0) {
+      msg = 'سيتم حذف ' + p.name + ' نهائياً. ليس لديه أي حمولات أو فلوس اتدفعت. هل أنت متأكد؟';
+    } else {
+      msg = 'سيتم حذف ' + p.name + ' نهائياً مع ' + nLoads + ' حمولة و ' + nPays + ' مرة دفعت فيها فلوس. هل أنت متأكد؟';
+    }
+    if (!confirm(msg)) return;
+    db.suppliers = db.suppliers.filter(function(x){ return x.id !== id; });
+    db.loads = db.loads.filter(function(l){ return l.personId !== id; });
+    db.payments = db.payments.filter(function(pm){ return pm.personId !== id; });
+    db.invoices = db.invoices.filter(function(x){ return x.personId !== id; });
+    db.receipts = db.receipts.filter(function(x){ return x.personId !== id; });
+    saveDB();
+    panel.hidden = true;
+    listView.hidden = false;
+    renderAll();
+  });
+}
+</script>
+<script>
+/* ================= يومية أحمد الخاصة بالمكسب ================= */
+var diaryPendingExpenses = [];
+var diarySelectedLoadId = '';
+var diarySelectedFactoryId = '';
+function diaryTripsOf(date){
+  return db.diary.filter(function(t){ return t.date === date; });
+}
+function diaryExpTotal(expenses){
+  var s = 0;
+  (expenses || []).forEach(function(e){ s += +e.amount || 0; });
+  return s;
+}
+function diaryTripNet(t){
+  if (!t.sell) return null;
+  return Math.round(((+t.sell.total || 0) - (+t.buyTotal || 0) - diaryExpTotal(t.expenses)) * 100) / 100;
+}
+function isoAddDays(iso, n){
+  var d = new Date(iso + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+function renderDiary(){
+  var date = $('#diaryDate').value || todayISO();
+  /* فواتير آخر 7 أيام حتى تاريخ اليومية: حمولة اليوم أو من الأيام السابقة،
+     والحمولة الواحدة يمكن سحبها في أكثر من نقلة عند تقسيم توريدها على نقلتين */
+  var sel = $('#diaryLoadSelect');
+  var fromDate = isoAddDays(date, -7);
+  var recentLoads = db.loads.filter(function(l){ return l.date <= date && l.date >= fromDate; });
+  recentLoads.sort(function(a, b){ return (a.date < b.date ? 1 : a.date > b.date ? -1 : 0); });
+  var cur = diarySelectedLoadId;
+  sel.innerHTML = '<option value="">— اختر حمولة —</option>' + recentLoads.map(function(l){
+    return '<option value="' + l.id + '">حمولة رقم ' + loadSeq(l) + ' — ' + esc(personName(l.personId)) + ' — ' + esc(qtyText(l.tons, l.kg)) + ' — ' + esc(fmtDate(l.date)) + '</option>';
+  }).join('');
+  if (cur && recentLoads.some(function(l){ return l.id === cur; })) sel.value = cur;
+  else diarySelectedLoadId = '';
+  /* اختيار المصنع الذي يذهب إليه توريد النقلة */
+  var facSel = $('#diaryFactorySelect');
+  facSel.innerHTML = db.factories.map(function(f){ return '<option value="' + f.id + '">' + esc(f.name) + '</option>'; }).join('');
+  if (diarySelectedFactoryId && db.factories.some(function(f){ return f.id === diarySelectedFactoryId; })) facSel.value = diarySelectedFactoryId;
+  else diarySelectedFactoryId = facSel.value || (db.factories[0] && db.factories[0].id) || '';
+  updateDiaryBuyInfo();
+  renderDiaryExpList();
+  updateDiaryNetPreview();
+  /* ملخص اليوم */
+  var trips = diaryTripsOf(date);
+  var buy = 0, sell = 0, exp = 0, net = 0, netCount = 0;
+  trips.forEach(function(t){
+    buy += +t.buyTotal || 0;
+    exp += diaryExpTotal(t.expenses);
+    if (t.sell) { sell += +t.sell.total || 0; var n = diaryTripNet(t); if (n !== null) { net += n; netCount++; } }
+  });
+  $('#diaryDayBuy').textContent = fmt(buy) + ' جنيه';
+  $('#diaryDaySell').textContent = fmt(sell) + ' جنيه';
+  $('#diaryDayExp').textContent = fmt(exp) + ' جنيه';
+  $('#diaryDayNet').textContent = (netCount ? fmt(net) + ' جنيه' : '—');
+  /* نقلات اليوم */
+  var box = $('#diaryList');
+  if (!trips.length) { box.innerHTML = '<p class="muted">مفيش نقلات في اليوم ده.</p>'; }
+  else {
+    box.innerHTML = trips.map(function(t){
+      var n = diaryTripNet(t);
+      var netTxt = n === null ? 'لسه ما اتوردتش' : (n >= 0 ? fmt(n) + ' جنيه مكسب' : fmt(-n) + ' جنيه خسارة');
+      var sellTxt = t.sell ? ('البيع: ' + qtyText(t.sell.tons, t.sell.kg) + ' × ' + fmt(t.sell.price) + ' = ' + fmt(t.sell.total) + ' جنيه') : 'البيع: لسه ما اتوردتش';
+      return '<div class="card" data-trip-id="' + t.id + '">' +
+        '<h3>نقلة — ' + esc(t.personName) + ' (' + (t.truck === 'big' ? 'العربية الكبيرة' : t.truck === 'small' ? 'العربية الصغيرة' : 'عربية خارجية') + ')</h3>' +
+        '<p class="muted">' + esc(fmtDate(t.date)) + '</p>' +
+        '<p>الشراء: ' + esc(qtyText(t.buyTons, t.buyKg)) + ' × ' + fmt(t.buyPrice) + ' = ' + fmt(t.buyTotal) + ' جنيه</p>' +
+        '<p>' + sellTxt + '</p>' +
+        '<p>المصاريف: ' + fmt(diaryExpTotal(t.expenses)) + ' جنيه</p>' +
+        '<p><strong>صافي النقلة: ' + netTxt + '</strong></p>' +
+        (t.sell ? '' : '<div class="sell-box" hidden><div class="form-grid">' +
+          '<div><label>البيع — طن</label><input type="number" class="sell-tons" min="0" step="1" placeholder="2"></div>' +
+          '<div><label>البيع — كيلو</label><input type="number" class="sell-kg" min="0" max="999" step="1" placeholder="0"></div>' +
+          '<div><label>سعر البيع للطن (جنيه)</label><input type="number" class="sell-price" min="0" step="0.01" placeholder="11000"></div>' +
+          '<div><label>ملاحظة البيع</label><input class="sell-note" placeholder="مثال: عمولة جنيه"></div></div>' +
+          '<div style="margin-top:10px"><button type="button" class="btn btn-gold btn-sm sell-save">حفظ البيع</button></div>' +
+          '<div class="error sell-error"></div></div>' +
+          '<button type="button" class="btn btn-outline btn-sm sell-open">تسجيل البيع</button>') +
+        '</div>';
+    }).join('');
+    box.querySelectorAll('[data-trip-id]').forEach(function(card){
+      var openBtn = card.querySelector('.sell-open');
+      if (openBtn) openBtn.addEventListener('click', function(){
+        card.querySelector('.sell-box').hidden = false;
+        openBtn.hidden = true;
+      });
+      var saveBtn = card.querySelector('.sell-save');
+      if (saveBtn) saveBtn.addEventListener('click', function(){
+        var tons = +card.querySelector('.sell-tons').value;
+        var kg = +card.querySelector('.sell-kg').value;
+        var price = +card.querySelector('.sell-price').value;
+        var err = card.querySelector('.sell-error');
+        if (!(tons > 0 || kg > 0)) { err.textContent = 'أدخل وزن البيع.'; err.classList.add('show'); return; }
+        if (!(price > 0)) { err.textContent = 'أدخل سعر البيع.'; err.classList.add('show'); return; }
+        var t = db.diary.find(function(x){ return x.id === card.dataset.tripId; });
+        if (!t) return;
+        t.sell = { tons: tons, kg: kg, price: price, total: calcTotal(tons, kg, price), note: card.querySelector('.sell-note').value.trim() };
+        addFactoryDeliveryFromTrip(t);
+        saveDB();
+        renderAll();
+      });
+    });
+  }
+}
+function updateDiaryBuyInfo(){
+  var info = $('#diaryBuyInfo');
+  var l = db.loads.find(function(x){ return x.id === diarySelectedLoadId; });
+  if (!l) { info.textContent = 'اختر حمولة من فواتير اليوم أو الأيام اللي فاتت لسحب بيانات الشراء منها.'; return; }
+  info.textContent = 'الشراء: ' + personName(l.personId) + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' = ' + fmt(l.total) + ' جنيه';
+}
+function renderDiaryExpList(){
+  var box = $('#diaryExpList');
+  if (!diaryPendingExpenses.length) { box.innerHTML = '<p class="muted">لا توجد مصاريف مضافة بعد.</p>'; return; }
+  box.innerHTML = diaryPendingExpenses.map(function(e, i){
+    return '<div class="person-row"><div><div class="nm">' + esc(e.label) + '</div><div class="ph">' + esc(e.kind) + '</div></div>' +
+      '<div><strong>' + fmt(e.amount) + ' جنيه</strong> <button type="button" class="btn btn-outline btn-sm" data-exp-del="' + i + '">حذف</button></div></div>';
+  }).join('');
+  box.querySelectorAll('[data-exp-del]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      diaryPendingExpenses.splice(+btn.dataset.expDel, 1);
+      renderDiaryExpList();
+      updateDiaryNetPreview();
+    });
+  });
+}
+function diarySellCalc(){
+  var tons = +$('#diarySellTons').value;
+  var kg = +$('#diarySellKg').value;
+  var price = +$('#diarySellPrice').value;
+  if (!(tons > 0 || kg > 0) || !(price > 0)) return null;
+  return calcTotal(tons, kg, price);
+}
+function updateDiaryNetPreview(){
+  var el = $('#diaryNetPreview');
+  var l = db.loads.find(function(x){ return x.id === diarySelectedLoadId; });
+  var sell = diarySellCalc();
+  if (!l) { el.textContent = 'الصافي: —'; return; }
+  if (sell === null) { el.textContent = 'الصافي: لسه ما اتوردتش — يُحسب بعد تسجيل البيع'; return; }
+  var net = sell - l.total - diaryExpTotal(diaryPendingExpenses);
+  el.textContent = 'الصافي: ' + fmt(net) + ' جنيه ' + (net >= 0 ? 'مكسب' : 'خسارة');
+}
+/* نموذج المصروف — أجرة العمال بند واحد بإجمالي فقط، دون اسم عامل ودون حساب متبقٍّ */
+function updateDiaryExpForm(){
+  var isWorker = $('#diaryExpLabel').value === 'أجرة عمال';
+  $('#diaryExpKindWrap').hidden = isWorker;
+  if (isWorker) $('#diaryExpKind').value = 'نقدي';
+}
+/* التوريد يُسجَّل مرة واحدة فقط: عند تسجيل البيع في اليومية يُضاف توريداً في كشف المصنع المختار للنقلة */
+function currentFactory(){
+  var f = db.factories.find(function(x){ return x.id === selectedFactoryId; });
+  return f || db.factories[0];
+}
+function addFactoryDeliveryFromTrip(t){
+  if (!t.sell) return;
+  var f = db.factories.find(function(x){ return x.id === t.factoryId; }) || db.factories[0];
+  if (!f) return;
+  if (f.deliveries.some(function(d){ return d.diaryTripId === t.id; })) return;
+  f.deliveries.push({
+    id: uid(), date: t.date, tons: t.sell.tons, kg: t.sell.kg,
+    pricePerTon: t.sell.price, total: t.sell.total,
+    note: 'من اليومية — نقلة ' + t.personName, diaryTripId: t.id, source: 'diary'
+  });
+}
+
+/* ================= كشف حساب المصنع ================= */
+var selectedFactoryId = '';
+function factoryNetOf(f){
+  var del = 0, rec = 0;
+  f.deliveries.forEach(function(d){ del += +d.total || 0; });
+  f.receipts.forEach(function(r){ rec += +r.amount || 0; });
+  var opening = +f.opening || 0;
+  return { del: del, rec: rec, opening: opening, net: opening + del - rec };
+}
+/* صافي المصنع من وجهة نظر أحمد: موجب = المصنع عليه فلوس لأحمد، سالب = أحمد عليه فلوس للمصنع */
+function facNetLabel(net){
+  if (net > 0) return { text: fmt(net) + ' جنيه', cls: 'pos' };
+  if (net < 0) return { text: 'عليه ' + fmt(-net) + ' جنيه', cls: 'neg' };
+  return { text: 'متعادل', cls: 'muted' };
+}
+function factoryBalanceBefore(f, date){
+  var bal = +f.opening || 0;
+  f.deliveries.forEach(function(d){ if (d.date < date) bal += +d.total || 0; });
+  f.receipts.forEach(function(r){ if (r.date < date) bal -= +r.amount || 0; });
+  return bal;
+}
+function renderFactory(){
+  var f = currentFactory();
+  if (!f) return;
+  /* قائمة المصنع — زر لكل مصنع والزر النشط هو المختار */
+  var list = $('#facList');
+  list.innerHTML = db.factories.map(function(x){
+    return '<button type="button" class="btn ' + (x.id === f.id ? 'btn-gold' : 'btn-outline') + ' btn-sm" data-fac-id="' + x.id + '">' + esc(x.name) + '</button>';
+  }).join('');
+  list.querySelectorAll('[data-fac-id]').forEach(function(b){
+    b.addEventListener('click', function(){ selectedFactoryId = b.dataset.facId; renderAll(); });
+  });
+  /* سطر الرصيد الافتتاحي للمصنع المختار */
+  var oLine = $('#facOpeningLine');
+  var oClear = $('#facOpeningClearBtn');
+  var opening = +f.opening || 0;
+  if (opening) {
+    var ol = facNetLabel(opening);
+    oLine.innerHTML = 'الرصيد الافتتاحي الحالي: <span class="' + ol.cls + '">' + esc(ol.text) + '</span>';
+    oClear.hidden = false;
+  } else {
+    oLine.textContent = 'لا يوجد رصيد افتتاحي مسجل بعد.';
+    oClear.hidden = true;
+  }
+  var n = factoryNetOf(f);
+  $('#facTotalDel').textContent = fmt(n.del) + ' جنيه';
+  $('#facTotalRec').textContent = fmt(n.rec) + ' جنيه';
+  $('#facNet').textContent = n.net >= 0 ? (fmt(n.net) + ' جنيه') : ('عليه ' + fmt(-n.net) + ' جنيه');
+  var moves = [];
+  f.deliveries.forEach(function(d, i){ moves.push({ date: d.date, i: i, kind: 'del', data: d }); });
+  f.receipts.forEach(function(r, i){ moves.push({ date: r.date, i: 100000 + i, kind: 'rec', data: r }); });
+  if (opening) moves.push({ date: '', i: -1, kind: 'opening', data: { amount: opening } });
+  moves.sort(function(a, b){ return (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i); });
+  var running = 0, html = '';
+  moves.forEach(function(m){
+    var desc = '', amt = 0;
+    if (m.kind === 'del') {
+      var d = m.data;
+      desc = 'توريد — ' + qtyText(d.tons, d.kg) + ' × ' + fmt(d.pricePerTon) + ' جنيه/طن' + (d.note ? ' — ' + esc(d.note) : '');
+      amt = +d.total || 0; running += amt;
+    } else if (m.kind === 'opening') {
+      desc = 'رصيد افتتاحي (حساب قديم)';
+      amt = +m.data.amount || 0; running += amt;
+    } else {
+      var r = m.data;
+      desc = 'فلوس وردت من المصنع' + (r.note ? ' — ' + esc(r.note) : '');
+      amt = -(+r.amount || 0); running += amt;
+    }
+    html += '<tr><td class="num" data-label="التاريخ">' + (m.kind === 'opening' ? '—' : esc(fmtDate(m.date))) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="المتبقي"><span class="' + (running >= 0 ? 'pos' : 'neg') + '">' + fmt(running) + ' جنيه</span></td></tr>';
+  });
+  $('#facMoves').innerHTML = moves.length
+    ? '<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>المتبقي</th></tr></thead><tbody>' + html + '</tbody></table></div>'
+    : '<p class="muted">لا توجد حركات بعد.</p>';
+  renderFactoryDay();
+}
+function renderFactoryDay(){
+  var f = currentFactory();
+  if (!f) return;
+  var date = $('#facDayDate').value || todayISO();
+  var dels = f.deliveries.filter(function(d){ return d.date === date; });
+  var recs = f.receipts.filter(function(r){ return r.date === date; });
+  var delTot = 0, recTot = 0, tons = 0;
+  dels.forEach(function(d){ delTot += +d.total || 0; tons += loadQty(d); });
+  recs.forEach(function(r){ recTot += +r.amount || 0; });
+  var carried = factoryBalanceBefore(f, date);
+  var cl = facNetLabel(carried);
+  $('#facDayBody').innerHTML =
+    '<p><strong>التاريخ: </strong>' + esc(fmtDate(date)) + '</p>' +
+    '<p><strong>الرصيد المرحّل أول اليوم: </strong><span class="' + cl.cls + '">' + esc(cl.text) + '</span></p>' +
+    '<p>توريد اليوم: ' + fmtTons(tons) + ' طن على ' + dels.length + ' توريد — ' + fmt(delTot) + ' جنيه</p>' +
+    '<p>دفعات المصنع اليوم: ' + fmt(recTot) + ' جنيه (' + recs.length + ' دفعة)</p>' +
+    '<p><strong>الصافي المتبقي بعد اليوم: ' + fmt(carried + delTot - recTot) + ' جنيه</strong></p>';
+}
+
+/* ================= المواعيد ================= */
+var TRUCK_LABEL = { big: 'العربية الكبيرة', small: 'العربية الصغيرة' };
+function renderAppointments(){
+  /* تنبيه بكرة: مواعيد الغد المحجوزة */
+  var tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  var tISO = tomorrow.getFullYear() + '-' + String(tomorrow.getMonth() + 1).padStart(2, '0') + '-' + String(tomorrow.getDate()).padStart(2, '0');
+  var tom = db.appointments.filter(function(a){ return a.date === tISO && a.status === 'booked'; });
+  var rem = $('#apptReminder');
+  if (tom.length) {
+    rem.innerHTML = '<div class="reminder">' + tom.map(function(a){
+      return 'تنبيه بكرة: ' + esc(fmtDate(a.date)) + ' — المفروض تروح تحمل عند ' + esc(a.personName) + ' بالعربية ' + esc(TRUCK_LABEL[a.truck] || a.truck);
+    }).join('<br>') + '</div>';
+  } else { rem.innerHTML = ''; }
+  /* قائمة المواعيد القادمة */
+  var list = db.appointments.filter(function(a){ return a.status === 'booked'; });
+  list.sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  var box = $('#apptList');
+  if (!list.length) { box.innerHTML = '<p class="muted">لا توجد مواعيد محجوزة.</p>'; return; }
+  box.innerHTML = list.map(function(a){
+    var waText = 'السلام عليكم ' + a.personName + '، معاد التحميل بتاعك يوم ' + fmtDate(a.date) + ' بالعربية ' + (TRUCK_LABEL[a.truck] || a.truck) + '. شركة الباشا لتجارة الكرتون';
+    var waHref = 'https://wa.me/' + normPhone(a.phone) + '?text=' + encodeURIComponent(waText);
+    return '<div class="card" data-appt-id="' + a.id + '">' +
+      '<h3>' + esc(fmtDate(a.date)) + ' — ' + esc(TRUCK_LABEL[a.truck] || a.truck) + '</h3>' +
+      '<p><strong>' + esc(a.personName) + '</strong> — <span dir="ltr">' + esc(a.phone || '') + '</span></p>' +
+      (a.note ? '<p class="muted">' + esc(a.note) + '</p>' : '') +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+      '<a class="btn btn-green btn-sm" href="' + waHref + '" target="_blank" rel="noopener">أنا جاي لك بكرة</a>' +
+      '<button type="button" class="btn btn-outline btn-sm appt-postpone">تأجيل</button>' +
+      '<button type="button" class="btn btn-danger btn-sm appt-cancel">إلغاء</button>' +
+      '</div>' +
+      '<div class="appt-postpone-box" hidden style="margin-top:10px"><label>اليوم الجديد</label><input type="date" class="appt-new-date"><div style="margin-top:8px"><button type="button" class="btn btn-gold btn-sm appt-postpone-save">حفظ التأجيل</button></div><div class="error appt-postpone-error"></div></div>' +
+      '</div>';
+  }).join('');
+  box.querySelectorAll('[data-appt-id]').forEach(function(card){
+    var a = db.appointments.find(function(x){ return x.id === card.dataset.apptId; });
+    if (!a) return;
+    card.querySelector('.appt-cancel').addEventListener('click', function(){
+      if (!confirm('سيتم إلغاء حجز ' + a.personName + ' يوم ' + fmtDate(a.date) + '. هل أنت متأكد؟')) return;
+      a.status = 'cancelled';
+      saveDB();
+      renderAll();
+    });
+    card.querySelector('.appt-postpone').addEventListener('click', function(){
+      card.querySelector('.appt-postpone-box').hidden = false;
+    });
+    card.querySelector('.appt-postpone-save').addEventListener('click', function(){
+      var nd = card.querySelector('.appt-new-date').value;
+      var err = card.querySelector('.appt-postpone-error');
+      if (!nd) { err.textContent = 'اختر اليوم الجديد.'; err.classList.add('show'); return; }
+      var conflict = db.appointments.find(function(x){ return x.id !== a.id && x.status === 'booked' && x.date === nd && x.truck === a.truck; });
+      if (conflict) { err.textContent = 'اليوم ده (' + fmtDate(nd) + ') محجوز على ' + TRUCK_LABEL[a.truck] + ' لـ' + conflict.personName + '.'; err.classList.add('show'); return; }
+      if (a.truck === 'small' && weekdayOf(nd) === 'الجمعة') { err.textContent = 'العربية الصغيرة مقفولة يوم الجمعة.'; err.classList.add('show'); return; }
+      a.date = nd;
+      saveDB();
+      renderAll();
+      showToast('تم تأجيل الحجز إلى ' + fmtDate(nd));
+    });
+  });
+}
+
+/* ================= عرض شامل ================= */
+function renderAll(){
+  renderPeople();
+  renderDiary();
+  renderFactory();
+  renderAppointments();
+  if (typeof refreshApptPersonSelect === 'function') refreshApptPersonSelect();
+}
+</script>
+
+<script>
+/* ================= النماذج والتشغيل ================= */
+function showError(id, msg){
+  var el = $(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function hideError(id){ $(id).classList.remove('show'); }
+
+/* اختيار من جهات الاتصال — Contacts Picker API حيث يتاح، وإلا تبقى الكتابة اليدوية */
+function contactsSupported(){
+  return !!(navigator.contacts && navigator.contacts.select);
+}
+function refreshContactsNote(){
+  var note = $('#contactsNote');
+  if (!note) return;
+  note.textContent = contactsSupported()
+    ? 'يمكنك اختيار جهة اتصال لملء الاسم والرقم تلقائياً، أو اكتب البيانات يدوياً.'
+    : 'المتصفح لا يدعم اختيار جهات الاتصال — اكتب الاسم والرقم يدوياً.';
+}
+$('#pickContactBtn').addEventListener('click', function(){
+  if (!contactsSupported()) {
+    showError('#supError', 'المتصفح لا يدعم اختيار جهات الاتصال — اكتب الاسم والرقم يدوياً.');
+    return;
+  }
+  navigator.contacts.select(['name', 'tel'], { multiple: false }).then(function(list){
+    if (!list || !list.length) return;
+    var c = list[0];
+    if (c.name && c.name.length) $('#supName').value = c.name[0];
+    if (c.tel && c.tel.length) $('#supPhone').value = c.tel[0];
+    hideError('#supError');
+    showToast('تم ملء البيانات من جهة الاتصال');
+  }).catch(function(){
+    showError('#supError', 'تعذر الوصول لجهات الاتصال — اكتب الاسم والرقم يدوياً.');
+  });
+});
+
+$('#supplierForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var name = $('#supName').value.trim();
+  var phone = $('#supPhone').value.trim();
+  if (!name) { showError('#supError', 'أدخل اسم العميل.'); return; }
+  if (!phone) { showError('#supError', 'أدخل رقم هاتف العميل.'); return; }
+  hideError('#supError');
+  var np = { id: uid(), name: name, phone: phone };
+  db.suppliers.push(np);
+  saveDB();
+  e.target.reset();
+  renderAll();
+  openStatement(np.id);
+});
+
+/* البحث — يفلتر العملاء بالاسم أو رقم الهاتف */
+$('#peopleSearch').addEventListener('input', function(){ renderPeople(); });
+
+/* اليومية */
+$('#diaryDate').addEventListener('change', function(){ diarySelectedLoadId = ''; renderDiary(); });
+$('#diaryLoadSelect').addEventListener('change', function(){
+  diarySelectedLoadId = this.value;
+  updateDiaryBuyInfo();
+  updateDiaryNetPreview();
+});
+$('#diaryFactorySelect').addEventListener('change', function(){
+  diarySelectedFactoryId = this.value;
+});
+['diarySellTons', 'diarySellKg', 'diarySellPrice'].forEach(function(cid){
+  document.getElementById(cid).addEventListener('input', updateDiaryNetPreview);
+});
+$('#diaryExpLabel').addEventListener('change', updateDiaryExpForm);
+$('#diaryExpAddBtn').addEventListener('click', function(){
+  var amount = +$('#diaryExpAmount').value;
+  if (!(amount > 0)) { showError('#diaryError', 'أدخل مبلغ المصروف.'); return; }
+  var label = $('#diaryExpLabel').value;
+  var kind = label === 'أجرة عمال' ? 'نقدي' : $('#diaryExpKind').value;
+  hideError('#diaryError');
+  diaryPendingExpenses.push({
+    label: label, amount: amount,
+    kind: kind
+  });
+  $('#diaryExpAmount').value = '';
+  renderDiaryExpList();
+  updateDiaryNetPreview();
+});
+$('#diarySaveBtn').addEventListener('click', function(){
+  var date = $('#diaryDate').value || todayISO();
+  var l = db.loads.find(function(x){ return x.id === diarySelectedLoadId; });
+  if (!l) { showError('#diaryError', 'اختر حمولة أولاً.'); return; }
+  var sellTotal = diarySellCalc();
+  var trip = {
+    id: uid(), date: date, loadId: l.id, personId: l.personId, personName: personName(l.personId),
+    factoryId: diarySelectedFactoryId || (db.factories[0] && db.factories[0].id) || '',
+    buyTons: l.tons, buyKg: l.kg, buyPrice: l.pricePerTon, buyTotal: l.total,
+    truck: ($('#diaryTruck') ? $('#diaryTruck').value : 'big'),
+    sell: sellTotal === null ? null : {
+      tons: +$('#diarySellTons').value, kg: +$('#diarySellKg').value,
+      price: +$('#diarySellPrice').value, total: sellTotal,
+      note: $('#diarySellNote').value.trim()
+    },
+    expenses: diaryPendingExpenses.slice()
+  };
+  db.diary.push(trip);
+  if (trip.sell) addFactoryDeliveryFromTrip(trip);
+  diaryPendingExpenses = [];
+  diarySelectedLoadId = '';
+  $('#diarySellTons').value = ''; $('#diarySellKg').value = '';
+  $('#diarySellPrice').value = ''; $('#diarySellNote').value = '';
+  hideError('#diaryError');
+  saveDB();
+  renderAll();
+  showToast('تم حفظ النقلة في اليومية');
+});
+$('#diaryPrintBtn').addEventListener('click', function(){
+  var date = $('#diaryDate').value || todayISO();
+  var trips = diaryTripsOf(date);
+  var buy = 0, sell = 0, exp = 0, net = 0;
+  trips.forEach(function(t){
+    buy += +t.buyTotal || 0; exp += diaryExpTotal(t.expenses);
+    if (t.sell) { sell += +t.sell.total || 0; var n = diaryTripNet(t); if (n !== null) net += n; }
+  });
+  var html = '<div class="doc">' + docHead('شريط يومية أحمد — ' + fmtDate(date), 'خاص بأحمد فقط — لا يظهر في فواتير العملاء') +
+    '<p>نقلات اليوم: ' + trips.length + '</p>' +
+    docKV('إجمالي الشراء', fmt(buy) + ' جنيه') +
+    docKV('إجمالي البيع', fmt(sell) + ' جنيه') +
+    docKV('إجمالي المصاريف', fmt(exp) + ' جنيه') +
+    '<div class="doc-total">صافي اليوم: ' + fmt(net) + ' جنيه ' + (net >= 0 ? 'مكسب' : 'خسارة') + '</div>' +
+    docSign() + '</div>';
+  var panel = $('#diaryStripPanel');
+  panel.innerHTML = html + '<div class="doc-actions"><button type="button" class="btn btn-gold btn-sm" data-print>طباعة</button><button type="button" class="btn btn-outline btn-sm" data-close>إغلاق</button></div>';
+  panel.querySelector('[data-print]').addEventListener('click', function(){ printDoc(panel); });
+  panel.querySelector('[data-close]').addEventListener('click', function(){ panel.classList.remove('doc-open'); });
+  openDoc(panel);
+});
+
+/* المصنع */
+$('#facRecForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var amount = +$('#facRecAmount').value;
+  var date = $('#facRecDate').value || todayISO();
+  if (!(amount > 0)) { showError('#facRecError', 'أدخل المبلغ.'); return; }
+  hideError('#facRecError');
+  var fac = currentFactory();
+  fac.receipts.push({ id: uid(), date: date, amount: amount, note: $('#facRecNote').value.trim() });
+  saveDB();
+  e.target.reset();
+  $('#facRecDate').value = todayISO();
+  renderAll();
+});
+$('#facDayDate').addEventListener('change', renderFactoryDay);
+/* إضافة مصنع جديد + الرصيد الافتتاحي القديم للمصنع المختار — زر أحمر «ليه» وزر أخضر «عليه» */
+$('#facAddBtn').addEventListener('click', function(){
+  var name = $('#facAddName').value.trim();
+  if (!name) { showToast('أدخل اسم المصنع.'); return; }
+  var f = { id: uid(), name: name, deliveries: [], receipts: [], opening: 0 };
+  db.factories.push(f);
+  selectedFactoryId = f.id;
+  $('#facAddName').value = '';
+  saveDB();
+  renderAll();
+  showToast('تمت إضافة ' + name);
+});
+var facOpeningDir = 'leh';
+$('#facOpeningLehBtn').addEventListener('click', function(){
+  facOpeningDir = 'leh';
+  $('#facOpeningForm').hidden = false;
+  $('#facOpeningAmount').focus();
+});
+$('#facOpeningAlehBtn').addEventListener('click', function(){
+  facOpeningDir = 'aleh';
+  $('#facOpeningForm').hidden = false;
+  $('#facOpeningAmount').focus();
+});
+$('#facOpeningCancel').addEventListener('click', function(){
+  $('#facOpeningForm').hidden = true;
+  hideError('#facOpeningError');
+});
+$('#facOpeningSave').addEventListener('click', function(){
+  var amount = +$('#facOpeningAmount').value;
+  if (!(amount > 0)) { showError('#facOpeningError', 'أدخل مبلغ الرصيد الافتتاحي.'); return; }
+  hideError('#facOpeningError');
+  var f = currentFactory();
+  /* «ليه» = المصنع ليه فلوس عند أحمد (أحمد مدين) فينقص الصافي، «عليه» = المصنع عليه فلوس لأحمد فيزيد الصافي */
+  f.opening = facOpeningDir === 'leh' ? -amount : amount;
+  $('#facOpeningForm').hidden = true;
+  saveDB();
+  renderAll();
+  showToast('تم حفظ الرصيد الافتتاحي');
+});
+$('#facOpeningClearBtn').addEventListener('click', function(){
+  var f = currentFactory();
+  f.opening = 0;
+  saveDB();
+  renderAll();
+  showToast('تم مسح الرصيد الافتتاحي');
+});
+$('#facDayPrintBtn').addEventListener('click', function(){
+  var date = $('#facDayDate').value || todayISO();
+  var f = currentFactory();
+  var n = factoryNetOf(f);
+  var body = $('#facDayBody').innerHTML;
+  var html = '<div class="doc">' + docHead('شريط توريد ' + f.name + ' — ' + fmtDate(date), 'شركة الباشا لتجارة الكرتون') +
+    body +
+    '<div class="doc-total">الصافي المتبقي لأحمد: ' + fmt(n.net) + ' جنيه</div>' +
+    docSign() + '</div>';
+  var panel = $('#facStripPanel');
+  panel.innerHTML = html + '<div class="doc-actions"><button type="button" class="btn btn-gold btn-sm" data-print>طباعة</button><button type="button" class="btn btn-outline btn-sm" data-close>إغلاق</button></div>';
+  panel.querySelector('[data-print]').addEventListener('click', function(){ printDoc(panel); });
+  panel.querySelector('[data-close]').addEventListener('click', function(){ panel.classList.remove('doc-open'); });
+  openDoc(panel);
+});
+
+/* المواعيد */
+function refreshApptPersonSelect(){
+  var sel = $('#apptPerson');
+  sel.innerHTML = db.suppliers.map(function(p){
+    return '<option value="' + p.id + '">' + esc(p.name) + ' — ' + esc(p.phone || '') + '</option>';
+  }).join('');
+}
+$('#apptForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var date = $('#apptDate').value;
+  var truck = $('#apptTruck').value;
+  var pid = $('#apptPerson').value;
+  if (!date) { showError('#apptError', 'اختر اليوم.'); return; }
+  if (!pid) { showError('#apptError', 'اختر العميل — أضف عميلاً أولاً من قسم العملاء.'); return; }
+  if (truck === 'small' && weekdayOf(date) === 'الجمعة') { showError('#apptError', 'العربية الصغيرة مقفولة يوم الجمعة.'); return; }
+  var conflict = db.appointments.find(function(a){ return a.status === 'booked' && a.date === date && a.truck === truck; });
+  if (conflict) {
+    showError('#apptError', 'اليوم ده (' + fmtDate(date) + ') محجوز على ' + TRUCK_LABEL[truck] + ' لـ' + conflict.personName + '.');
+    return;
+  }
+  hideError('#apptError');
+  var p = db.suppliers.find(function(x){ return x.id === pid; });
+  db.appointments.push({
+    id: uid(), date: date, truck: truck, personId: pid,
+    personName: p ? p.name : '', phone: p ? p.phone : '',
+    note: $('#apptNote').value.trim(), status: 'booked'
+  });
+  saveDB();
+  e.target.reset();
+  $('#apptDate').value = todayISO();
+  renderAll();
+});
+
+/* ================= تشغيل ================= */
+loadDB();
+applyTheme();
+refreshContactsNote();
+$('#diaryDate').value = todayISO();
+$('#facRecDate').value = todayISO();
+$('#facDayDate').value = todayISO();
+$('#apptDate').value = todayISO();
+refreshApptPersonSelect();
+renderAll();
+updateDiaryExpForm();
+initFirebase();
+/* الضغط على نافذة الاحتفال يغلقها فوراً */
+(function(){
+  var ov = document.getElementById('authCelebration');
+  if (ov) ov.addEventListener('click', hideAuthCelebration);
+})();
+
+/* شاشة التحميل — تظهر عند كل فتح للتطبيق، ثم تختفي بعد امتلاء الشريط */
+(function(){
+  var splash = document.getElementById('splash');
+  if (!splash) return;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fadeDelay = reduced ? 100 : 2500;
+  var removeDelay = reduced ? 300 : 3000;
+  var fadeTimer = setTimeout(function(){ splash.classList.add('fading'); }, fadeDelay);
+  var removeTimer = setTimeout(function(){ splash.remove(); }, removeDelay);
+  /* خطاف للاختبارات: إخفاء شاشة التحميل فوراً */
+  window.__hideSplash = function(){
+    clearTimeout(fadeTimer); clearTimeout(removeTimer);
+    splash.remove();
+  };
+})();
+</script>
+</body>
+</html>

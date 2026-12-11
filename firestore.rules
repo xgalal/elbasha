@@ -1,12 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // جلال فقط: بمعرّف حسابه، أو ببريده بعد توثيقه.
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.uid == 'uKcuJ7sa49O34ckqLgAFInZwqeC2' ||
+        (request.auth.token.email == 'galalmosadmosadelsayed@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    // كل مستخدم يقرأ ويكتب مستنده الخاص فقط (get/create/update)؛
+    // لا list ولا قراءة لمستندات باقي المستخدمين.
     match /users/{userId}/data/{docId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-      allow read, delete: if request.auth != null && request.auth.token.email == 'galalmosadmosadelsayed@gmail.com';
+      allow get, create, update: if request.auth != null && request.auth.uid == userId;
+      // لوحة تحكم جلال: بمعرّف حسابه، أو ببريده الموثّق كشبكة أمان.
+      allow read, delete: if isAdmin();
     }
     match /users/{userId} {
-      allow list: if request.auth != null && request.auth.token.email == 'galalmosadmosadelsayed@gmail.com';
+      allow list: if isAdmin();
     }
   }
 }

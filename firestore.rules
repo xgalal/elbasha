@@ -19,5 +19,11 @@ service cloud.firestore {
     match /users/{userId} {
       allow list: if isAdmin();
     }
+
+    // لوحة التحكم تجلب collectionGroup('data') لأن مستندات users/{uid} الأب ضمنية؛
+    // استعلامات مجموعة المجموعات تحتاج مطابقة متكررة، وهي للأدمن فقط.
+    match /{path=**}/data/{docId} {
+      allow list: if isAdmin();
+    }
   }
 }

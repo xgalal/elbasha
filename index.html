@@ -31,6 +31,8 @@ html[data-theme="light"]{
 }
 html[data-theme="light"]{color-scheme:light}
 *{box-sizing:border-box}
+/* أي عنصر مخفي برمجياً يختفي بصرياً فعلاً، حتى لو كلاسه يفرض display آخر */
+[hidden]{display:none!important}
 html{color-scheme:dark}
 body{margin:0;background-color:var(--bg);color:var(--ink);font-family:"Cairo",sans-serif;line-height:1.7}
 h1,h2,h3{font-family:"Changa",sans-serif;line-height:1.4;margin:0}
@@ -101,6 +103,7 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 .auth-status.err{color:var(--danger)}
 /* زر الدخول بحساب جوجل على طراز زر جوجل الرسمي — أبيض مستدير مع شعار G، تفاعلي عند التحويم والضغط */
 .drawer-item.google-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #747775;color:#1f1f1f;border-radius:999px;padding:11px 16px;box-shadow:0 1px 2px rgba(0,0,0,.15);text-align:center}
+.drawer-item.google-btn[hidden]{display:none!important}
 .drawer-item.google-btn .google-g{flex:none;width:22px;height:22px;display:flex}
 .drawer-item.google-btn .google-g svg{width:22px;height:22px;display:block}
 .drawer.open .drawer-item.google-btn .google-g{animation:googlePop .5s var(--spring) .2s both}
@@ -228,16 +231,27 @@ section.tab.active{animation:viewIn .35s ease both}
 .splash-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));animation:splashFill 2.4s ease forwards}
 @keyframes splashFill{from{width:0}to{width:100%}}
 .splash-credit{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:var(--muted);font-size:15px;font-weight:700}
-/* نافذة الاحتفال بنجاح الدخول أو الخروج — علامة صح خضراء ترسم ببطء */
+/* نافذة الدخول: علامة صح خضراء ترسم ببطء — ونافذة الخروج مختلفة تماماً: باب يفتح وسهم يغادر */
 .auth-celebration{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
 .auth-celebration[hidden]{display:none}
-.auth-celebration.signout{--cele-color:var(--gold)}
 .cele-card{--cele-color:#22c55e;display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:34px 28px;min-width:min(320px,84vw);text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:celeCardIn .5s var(--spring) both}
 @keyframes celeCardIn{from{opacity:0;transform:scale(.8) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .cele-check{width:84px;height:84px}
 .cele-circle{fill:none;stroke:var(--cele-color);stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:celeDraw 1.1s ease-out .15s forwards}
 .cele-mark{fill:none;stroke:var(--cele-color);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:celeDraw .7s ease-out .9s forwards}
 @keyframes celeDraw{to{stroke-dashoffset:0}}
+.cele-exit{display:none;width:104px;height:92px;overflow:visible}
+.auth-celebration.signout .cele-card{border-color:var(--red);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(239,68,68,.18);animation:celeCardOutIn .55s var(--spring) both}
+.auth-celebration.signout .cele-check{display:none}
+.auth-celebration.signout .cele-exit{display:block}
+@keyframes celeCardOutIn{from{opacity:0;transform:scale(.92) translateX(-18px)}to{opacity:1;transform:scale(1) translateX(0)}}
+.cele-door-frame{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.cele-door-panel{fill:rgba(239,68,68,.16);stroke:var(--red);stroke-width:4;stroke-linejoin:round;transform-box:fill-box;transform-origin:right center;animation:celeDoorSwing 1.15s var(--spring) .15s both}
+.cele-door-knob{fill:var(--gold-light);stroke:var(--gold-deep);stroke-width:1.5}
+.cele-exit-arrow{fill:none;stroke:var(--gold-light);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;animation:celeExitArrow 1.15s ease-out .35s both}
+.cele-tarboush{fill:var(--red);stroke:var(--gold);stroke-width:2;stroke-linejoin:round}
+@keyframes celeDoorSwing{from{transform:perspective(180px) rotateY(0)}to{transform:perspective(180px) rotateY(-24deg)}}
+@keyframes celeExitArrow{0%{opacity:0;transform:translateX(14px)}35%{opacity:1}100%{opacity:1;transform:translateX(-7px)}}
 .cele-title{font-size:20px;font-weight:800}
 .cele-sub{color:var(--muted);font-size:16px}
 .auth-celebration.out{animation:celeOut .35s ease both}
@@ -285,10 +299,17 @@ section.tab.active{animation:viewIn .35s ease both}
   </div>
   <div class="splash-credit">برمجة وتصميم — المهندس جلال مسعد</div>
 </div>
-<!-- نافذة الاحتفال بنجاح الدخول أو الخروج — علامة صح ترسم ببطء مع رسالة ترحيب -->
+<!-- نافذة الدخول: علامة صح ورسالة ترحيب — نافذة الخروج: باب وسهم مغادرة ورسالة وداع -->
 <div class="auth-celebration" id="authCelebration" hidden>
   <div class="cele-card" id="authCelebrationCard">
     <svg class="cele-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="cele-circle" cx="26" cy="26" r="24"/><path class="cele-mark" d="M14 27l8 8 16-16"/></svg>
+    <svg class="cele-exit" viewBox="0 0 104 92" aria-hidden="true">
+      <path class="cele-tarboush" d="M55 4h24l4 13H51z"/>
+      <path class="cele-door-frame" d="M42 84V18h42v66"/>
+      <path class="cele-door-panel" d="M50 84V25l27 6v47z"/>
+      <circle class="cele-door-knob" cx="70" cy="54" r="3.5"/>
+      <path class="cele-exit-arrow" d="M62 52H17M30 38L15 52l15 14"/>
+    </svg>
     <div class="cele-title" id="authCelebrationTitle"></div>
     <div class="cele-sub" id="authCelebrationSub"></div>
   </div>
@@ -975,8 +996,8 @@ function renderAdmin(){
     return;
   }
   listEl.innerHTML = '<p class="muted">جارٍ تحميل الحسابات…</p>';
+  if (statsEl) statsEl.innerHTML = '';
   var fsdb = firebase.firestore();
-  var listP = fsdb.collection('users').get();
   var done = function(rows){
     var googleCount = 0, anonCount = 0, totalClients = 0, totalLoads = 0;
     var htmlRows = '';
@@ -1012,20 +1033,39 @@ function renderAdmin(){
   };
   var fail = function(){
     listEl.innerHTML = '';
-    if (errEl) { errEl.hidden = false; errEl.textContent = 'تعذر تحميل القائمة — تأكد من نشر قواعد Firestore.'; }
+    if (statsEl) statsEl.innerHTML = '';
+    if (errEl) { errEl.hidden = false; errEl.textContent = 'تعذر تحميل حسابات لوحة التحكم — تأكد من الإنترنت ومن نشر قواعد Firestore الجديدة، ثم اضغط «تحديث القائمة».'; }
   };
-  if (listP && listP.then) listP.then(function(snap){
-    var ids = [];
-    if (snap && snap.forEach) snap.forEach(function(d){ ids.push(d.id); });
-    var jobs = ids.map(function(uid){
-      return fsdb.doc('users/' + uid + '/data/main').get().then(function(s){
-        return { uid: uid, data: (s && s.exists) ? s.data() : null };
-      }).catch(function(){ return { uid: uid, data: null }; });
-    });
-    if (jobs.length && Promise && Promise.all) Promise.all(jobs).then(done, fail);
-    else done([]);
-  }, fail);
-  else fail();
+  /* مستندات users/{uid} الأب ضمنية لأن التطبيق يكتب users/{uid}/data/main فقط؛
+     لذلك نجلب مجموعة data كلها ونحتفظ بمستند main وحده، ونستخرج uid من المسار. */
+  try {
+    var listP = fsdb.collectionGroup('data').get();
+    if (listP && listP.then) listP.then(function(snap){
+      var rows = [];
+      var seen = {};
+      var addDoc = function(d){
+        try {
+          if (!d || d.id !== 'main' || !d.ref || !d.ref.path) return;
+          var parts = String(d.ref.path).split('/');
+          if (parts.length !== 4 || parts[0] !== 'users' || parts[2] !== 'data' || parts[3] !== 'main') return;
+          var uid = parts[1];
+          if (!uid || seen[uid]) return;
+          seen[uid] = true;
+          rows.push({ uid: uid, data: (typeof d.data === 'function') ? d.data() : null });
+        } catch (e) {}
+      };
+      if (snap && snap.forEach) snap.forEach(addDoc);
+      else if (snap && snap.docs) snap.docs.forEach(addDoc);
+      rows.sort(function(a, b){
+        var at = a.data && a.data._updatedAt ? a.data._updatedAt : 0;
+        var bt = b.data && b.data._updatedAt ? b.data._updatedAt : 0;
+        if (bt !== at) return bt - at;
+        return a.uid < b.uid ? -1 : (a.uid > b.uid ? 1 : 0);
+      });
+      done(rows);
+    }, fail);
+    else fail();
+  } catch (e) { fail(); }
 }
 function deleteAdminAccount(uid, btn){
   try {

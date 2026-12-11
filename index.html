@@ -619,6 +619,7 @@ var FIREBASE_CONFIG = { apiKey: 'AIzaSyAnRONMtJG7SEf4660AWHaGCK00SW_mWEc', authD
 var MIGRATED_KEY = 'elbasha-migrated';
 var BACKUP_KEY = 'elbasha-db-v2-backup';
 var firebaseUser = null;
+var profileReloadUid = null;
 var cloudSyncTimer = null;
 var anonSignInTried = false;
 function firebaseAvailable(){
@@ -861,8 +862,10 @@ function handleAuthState(user){
     if (user.email) { try { sessionStorage.removeItem(GOOGLE_FALLBACK_KEY); } catch (e) {} }
     updateAuthUI();
     stampAccountInfo();
+    refreshGoogleProfile(user);
     syncFromCloud(user);
   } else if (!anonSignInTried) {
+    profileReloadUid = null;
     anonSignInTried = true;
     startAnonymousSignIn();
   }
@@ -876,11 +879,60 @@ function handleAuthState(user){
    - تعتمد على قواعد Firestore التي تسمح لجلال فقط بسرد مستندات المستخدمين وقراءتها وحذفها. */
 var ADMIN_UID = 'uKcuJ7sa49O34ckqLgAFInZwqeC2';
 function isAdminUser(u){ return !!(u && u.uid === ADMIN_UID); }
+/* صورة الحساب واسم العرض: من الحساب مباشرة، أو من بيانات مزوّد جوجل إن لم تكن منسوخة على الحساب */
+function accountPhotoURL(u){
+  try {
+    if (!u) return '';
+    if (u.photoURL) return u.photoURL;
+    var providers = u.providerData || [];
+    for (var i = 0; i < providers.length; i++) {
+      if (providers[i] && providers[i].photoURL) return providers[i].photoURL;
+    }
+  } catch (e) {}
+  return '';
+}
+function accountDisplayName(u){
+  try {
+    if (!u) return '';
+    if (u.displayName) return u.displayName;
+    var providers = u.providerData || [];
+    for (var i = 0; i < providers.length; i++) {
+      if (providers[i] && providers[i].displayName) return providers[i].displayName;
+    }
+  } catch (e) {}
+  return '';
+}
+/* تحديث الملف الشخصي من جوجل عند بدء التطبيق أو الدخول: الجلسة المحفوظة قد تحمل نسخة قديمة
+   بلا صورة، فإعادة التحميل تجلب الصورة والاسم الحاليين ثم تُعاد رسم الشريحة ويُحدَّث الختم.
+   محمي بالكامل: أي فشل يبقي الواجهة كما هي ولا يعطّل أي تدفق. */
+function refreshGoogleProfile(user){
+  try {
+    if (!user || !user.email || typeof user.reload !== 'function') return;
+    if (profileReloadUid === user.uid) return;
+    profileReloadUid = user.uid;
+    var done = function(){
+      try {
+        if (firebaseUser && firebaseUser.uid === user.uid) {
+          firebaseUser = user;
+          updateAuthUI();
+          stampAccountInfo();
+        }
+      } catch (e) {}
+    };
+    var fail = function(){ if (profileReloadUid === user.uid) profileReloadUid = null; };
+    var p = user.reload();
+    if (p && p.then) p.then(done, fail);
+    else if (p && p.catch) p.catch(fail);
+    else done();
+  } catch (e) {
+    if (user && profileReloadUid === user.uid) profileReloadUid = null;
+  }
+}
 /* ختم هوية الحساب في المستند عند الدخول بحساب جوجل حتى تعرف اللوحة صاحب كل مستند */
 function stampAccountInfo(){
   try {
     if (!firebaseUser || !firebaseUser.email) return;
-    var acc = { email: firebaseUser.email, name: firebaseUser.displayName || '', photo: firebaseUser.photoURL || '' };
+    var acc = { email: firebaseUser.email, name: accountDisplayName(firebaseUser), photo: accountPhotoURL(firebaseUser) };
     var cur = db && db._account;
     if (cur && cur.email === acc.email && cur.name === acc.name && cur.photo === acc.photo) return;
     db._account = acc;
@@ -923,7 +975,7 @@ function renderAdmin(){
       var lastUp = data && data._updatedAt ? new Date(data._updatedAt).toLocaleDateString('ar-EG') : '—';
       var name = isGoogle ? esc(acc.name || acc.email) : 'جهاز مجهول';
       var sub = isGoogle ? esc(acc.email) : esc(row.uid.slice(0, 8)) + '…';
-      var photo = (isGoogle && acc.photo) ? '<img class="admin-photo" src="' + esc(acc.photo) + '" alt="">' : '';
+      var photo = (isGoogle && acc.photo) ? '<img class="admin-photo" src="' + esc(acc.photo) + '" alt="" referrerpolicy="no-referrer">' : '';
       var isSelf = !!(firebaseUser && row.uid === firebaseUser.uid);
       var action = isSelf ? '<span class="admin-meta">حسابك الحالي</span>' :
         '<button type="button" class="btn btn-outline btn-sm" data-admin-del="' + esc(row.uid) + '">حذف البيانات</button>';
@@ -1036,10 +1088,20 @@ function updateAuthUI(){
   if (chip) {
     chip.hidden = !g;
     if (g && firebaseUser) {
-      if (firebaseUser.photoURL) {
-        chip.innerHTML = '<img class="account-photo" src="' + esc(firebaseUser.photoURL) + '" alt="الصورة الشخصية">';
-      } else if (firebaseUser.email) {
-        chip.textContent = firebaseUser.email.charAt(0).toUpperCase();
+      var photoURL = accountPhotoURL(firebaseUser);
+      var letter = firebaseUser.email ? firebaseUser.email.charAt(0).toUpperCase() : '';
+      if (photoURL) {
+        chip.textContent = '';
+        var img = document.createElement('img');
+        img.className = 'account-photo';
+        img.alt = 'الصورة الشخصية';
+        /* صور googleusercontent قد تُرفض عند إرسال Referer من GitHub Pages */
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        img.onerror = function(){ chip.textContent = letter; };
+        img.src = photoURL;
+        chip.appendChild(img);
+      } else if (letter) {
+        chip.textContent = letter;
       }
     }
   }
@@ -1228,6 +1290,7 @@ function signOutGoogle(){
     stopCloudListener();
     /* امسح البيانات المحلية قبل الخروج حتى لا تظهر بيانات الحساب بعد الخروج */
     firebaseUser = null;
+    profileReloadUid = null;
     updateAuthUI();
     db = emptyDB();
     try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}

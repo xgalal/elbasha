@@ -57,9 +57,22 @@ html[data-theme="light"] .theme-toggle .sun{display:block}
 html[data-theme="light"] .theme-toggle .moon{display:none}
 .theme-toggle.pop svg{animation:themePop .5s var(--spring)}
 @keyframes themePop{0%{opacity:0;transform:rotate(-120deg) scale(.4)}60%{opacity:1;transform:rotate(10deg) scale(1.15)}100%{opacity:1;transform:rotate(0) scale(1)}}
-.account-chip{width:40px;height:40px;min-height:40px;flex:none;border-radius:50%;border:1.5px solid var(--gold);background:rgba(201,162,39,.14);color:var(--hgold-light);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;animation:chipPop .45s var(--spring) both}
+.account-chip{width:48px;height:48px;min-height:48px;flex:none;border-radius:50%;border:2px solid var(--gold);background:rgba(201,162,39,.14);color:var(--hgold-light);font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;animation:chipPop .45s var(--spring) both;transition:transform .15s ease,border-color .2s ease,box-shadow .2s ease}
+.account-chip:hover{border-color:var(--hgold-light);box-shadow:0 4px 14px rgba(201,162,39,.28)}
+.account-chip:active{transform:scale(.94)}
 @keyframes chipPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 .account-chip[hidden]{display:none}
+/* لوحة إعدادات الحساب: لا تظهر إلا بالضغط على صورة البروفايل في الهيدر */
+.account-popover{position:absolute;top:calc(100% + 10px);left:12px;width:min(300px,calc(100vw - 56px));z-index:120;background:var(--card);color:var(--ink);border:1.5px solid var(--gold);border-radius:16px;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.38);text-align:center;animation:accountPopoverIn .28s var(--spring) both}
+.account-popover[hidden]{display:none}
+@keyframes accountPopoverIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.account-popover-avatar{width:76px;height:76px;min-height:76px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--gold);background:rgba(201,162,39,.14);color:var(--gold-light);font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.account-popover img.account-popover-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.account-popover-email{color:var(--muted);font-size:15px;font-weight:700;text-align:center;word-break:break-all;margin:0 0 14px}
+.account-popover-email span{direction:ltr;unicode-bidi:plaintext}
+.account-signout{width:100%;border:1.5px solid var(--red);background:transparent;color:var(--danger);border-radius:12px;padding:12px 16px;font-size:16px;font-weight:800;min-height:48px;transition:transform .15s ease,background-color .2s ease,border-color .2s ease}
+.account-signout:hover{background:rgba(239,68,68,.10);border-color:var(--danger)}
+.account-signout:active{transform:scale(.97)}
 .gold-text{background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;word-spacing:normal;letter-spacing:normal;border:none;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:700;min-height:48px;text-decoration:none;text-align:center}
 .btn-gold{background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111}
@@ -94,7 +107,6 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 @keyframes googlePop{from{opacity:0;transform:scale(.4) rotate(-30deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 .drawer-item.google-btn:hover{background:#f8f9fa;border-color:var(--gold);box-shadow:0 4px 14px rgba(201,162,39,.35);transform:translateY(-1px)}
 .drawer-item.google-btn:active{transform:scale(.96);box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.drawer-user span{direction:ltr;unicode-bidi:plaintext}
 .drawer-foot{margin-top:auto;padding:16px 14px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
 section.tab{display:none}
 section.tab.active{display:block}
@@ -129,6 +141,8 @@ th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-
   header.site img{height:48px}
   header.site h1{font-size:22px}
   header.site p{font-size:13px}
+  .account-chip{width:46px;height:46px;min-height:46px;font-size:21px}
+  .account-popover{left:10px;width:min(300px,calc(100vw - 48px))}
   .card{padding:20px;margin-bottom:20px}
   .card h2{font-size:23px}
   label{font-size:16px}
@@ -179,7 +193,7 @@ section.tab.active{animation:viewIn .35s ease both}
 /* قائمة العملاء وكشف الحساب يدخلان بحركة خفيفة عند ظهورهما */
 #peopleListView,#supStatement{animation:viewIn .35s ease both}
 @media (prefers-reduced-motion: reduce){
-  .person-row.rise,.account-chip,#peopleListView,#supStatement,.stats .stat{animation:none}
+  .person-row.rise,.account-chip,.account-popover,#peopleListView,#supStatement,.stats .stat{animation:none}
   .drawer-item.google-btn{transition:none}
 }
 .stats .stat:nth-child(2){animation-delay:.07s}
@@ -289,11 +303,16 @@ section.tab.active{animation:viewIn .35s ease both}
       <p>شركة الباشا لتجارة الكرتون</p>
     </div>
     <div class="header-spacer"></div>
-    <button class="account-chip" id="accountChip" type="button" hidden title="الحساب المسجّل" aria-label="الحساب المسجّل">ج</button>
+    <button class="account-chip" id="accountChip" type="button" hidden title="إعدادات الحساب" aria-label="إعدادات الحساب" aria-haspopup="dialog" aria-expanded="false" aria-controls="accountPopover">ج</button>
     <button class="icon-btn theme-toggle" id="themeToggle" type="button" title="تبديل الوضع النهاري / الليلي" aria-label="تبديل الوضع النهاري / الليلي">
       <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
+    <div class="account-popover" id="accountPopover" hidden role="dialog" aria-label="إعدادات الحساب">
+      <div class="account-popover-avatar" id="accountPopoverAvatar" aria-hidden="true">ج</div>
+      <div class="account-popover-email" id="authUserLine" hidden><span id="authUserEmail" dir="ltr"></span></div>
+      <button type="button" class="account-signout" id="signOutBtn" hidden>تسجيل الخروج</button>
+    </div>
   </header>
 
   <!-- ===== العملاء (الصفحة الافتتاحية — بلا لوحة تحكم) ===== -->
@@ -494,8 +513,6 @@ section.tab.active{animation:viewIn .35s ease both}
   </nav>
   <div class="drawer-auth" id="drawerAuth">
     <button type="button" class="drawer-item google-btn" id="googleSignInBtn"><span class="google-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span>تسجيل الدخول بحساب جوجل</span></button>
-    <div class="drawer-user" id="authUserLine" hidden>متصل بحساب <span id="authUserEmail" dir="ltr"></span></div>
-    <button type="button" class="drawer-item" id="signOutBtn" hidden>تسجيل الخروج</button>
     <div class="drawer-user auth-status" id="authStatus">غير مسجّل بحساب جوجل — البيانات على هذا الجهاز فقط</div>
   </div>
   <div class="drawer-auth" id="drawerBackup">
@@ -1032,7 +1049,7 @@ function deleteAdminAccount(uid, btn){
     else after();
   } catch (e) {}
 }
-/* ============ الدخول بحساب جوجل (اختياري، من القايمة الجانبية) ============
+/* ============ الدخول بحساب جوجل (اختياري، من القائمة الجانبية؛ والخروج من لوحة صورة البروفايل فقط) ============
    - دخول مباشر بحساب جوجل (signInWithPopup — نافذة منبثقة، نتيجتها ترجع لنفس التبويب).
      عند أول دخول تُرفع البيانات المحلية الحالية (عملاء وحمولات وفلوس ويومية ومصنع ومواعيد)
      إلى مستند حساب جوجل، فتتبع الحساب على أي جهاز.
@@ -1073,38 +1090,65 @@ function reportAuthDiag(outcome, code){
   } catch (e) {}
 }
 function isGoogleUser(u){ return !!(u && u.email); }
+/* رسم صورة الحساب (أو حرف الإيميل بديلاً) في شريحة الهيدر ولوحة إعدادات الحساب معاً */
+function renderAccountAvatar(el, imgClass){
+  if (!el) return;
+  var photoURL = isGoogleUser(firebaseUser) ? accountPhotoURL(firebaseUser) : '';
+  var letter = (firebaseUser && firebaseUser.email) ? firebaseUser.email.charAt(0).toUpperCase() : '';
+  if (photoURL) {
+    el.textContent = '';
+    var img = document.createElement('img');
+    img.className = imgClass;
+    img.alt = 'الصورة الشخصية';
+    /* صور googleusercontent قد تُرفض عند إرسال Referer من GitHub Pages */
+    img.setAttribute('referrerpolicy', 'no-referrer');
+    img.onerror = function(){ el.textContent = letter; };
+    img.src = photoURL;
+    el.appendChild(img);
+  } else {
+    el.textContent = letter;
+  }
+}
+function closeAccountPopover(){
+  var pop = document.getElementById('accountPopover');
+  var chip = document.getElementById('accountChip');
+  if (pop) pop.hidden = true;
+  if (chip) chip.setAttribute('aria-expanded', 'false');
+}
+/* إعدادات الحساب لا تظهر إلا بالضغط على صورة البروفايل؛ الضغط عليها مجدداً يقفل اللوحة */
+function toggleAccountPopover(event){
+  if (event && event.stopPropagation) event.stopPropagation();
+  if (!isGoogleUser(firebaseUser)) { closeAccountPopover(); return; }
+  var pop = document.getElementById('accountPopover');
+  var chip = document.getElementById('accountChip');
+  if (!pop || !chip) return;
+  var willOpen = pop.hidden;
+  if (willOpen) {
+    closeDrawer();
+    updateAuthUI();
+  }
+  pop.hidden = !willOpen;
+  chip.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
 function updateAuthUI(){
   var btn = document.getElementById('googleSignInBtn');
   var line = document.getElementById('authUserLine');
   var out = document.getElementById('signOutBtn');
   var emailEl = document.getElementById('authUserEmail');
-  if (!btn || !line || !out) return;
+  if (!btn) return;
   var g = isGoogleUser(firebaseUser);
+  /* زر دخول جوجل في القائمة الجانبية يظهر قبل الدخول فقط ويختفي بعده */
   btn.hidden = g;
-  line.hidden = !g;
-  out.hidden = !g;
+  if (line) line.hidden = !g;
+  if (out) out.hidden = !g;
   if (emailEl) emailEl.textContent = g ? firebaseUser.email : '';
   var chip = document.getElementById('accountChip');
   if (chip) {
     chip.hidden = !g;
-    if (g && firebaseUser) {
-      var photoURL = accountPhotoURL(firebaseUser);
-      var letter = firebaseUser.email ? firebaseUser.email.charAt(0).toUpperCase() : '';
-      if (photoURL) {
-        chip.textContent = '';
-        var img = document.createElement('img');
-        img.className = 'account-photo';
-        img.alt = 'الصورة الشخصية';
-        /* صور googleusercontent قد تُرفض عند إرسال Referer من GitHub Pages */
-        img.setAttribute('referrerpolicy', 'no-referrer');
-        img.onerror = function(){ chip.textContent = letter; };
-        img.src = photoURL;
-        chip.appendChild(img);
-      } else if (letter) {
-        chip.textContent = letter;
-      }
-    }
+    renderAccountAvatar(chip, 'account-photo');
   }
+  renderAccountAvatar(document.getElementById('accountPopoverAvatar'), 'account-popover-photo');
+  if (!g) closeAccountPopover();
   var adminBtn = document.getElementById('adminNavBtn');
   if (adminBtn) adminBtn.hidden = !isAdminUser(firebaseUser);
   updateAuthStatus();
@@ -1560,6 +1604,7 @@ function showToast(msg, ms){
   t._h = setTimeout(function(){ t.classList.remove('show'); }, ms || 2200);
 }
 function openDrawer(){
+  closeAccountPopover();
   document.getElementById('drawer').classList.add('open');
   document.getElementById('drawerOverlay').classList.add('show');
   document.querySelector('header.site').classList.remove('header-hidden');
@@ -1579,11 +1624,18 @@ function closeDrawer(){
 document.getElementById('menuBtn').addEventListener('click', openDrawer);
 document.getElementById('drawerClose').addEventListener('click', closeDrawer);
 document.getElementById('googleSignInBtn').addEventListener('click', function(){ closeDrawer(); signInWithGoogle(); });
-document.getElementById('signOutBtn').addEventListener('click', function(){ closeDrawer(); signOutGoogle(); });
+document.getElementById('signOutBtn').addEventListener('click', function(){ closeAccountPopover(); signOutGoogle(); });
 document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { closeAccountPopover(); closeDrawer(); } });
 document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-document.getElementById('accountChip').addEventListener('click', openDrawer);
+document.getElementById('accountChip').addEventListener('click', toggleAccountPopover);
+document.addEventListener('click', function(e){
+  var pop = document.getElementById('accountPopover');
+  var chip = document.getElementById('accountChip');
+  if (!pop || pop.hidden) return;
+  if (pop.contains(e.target) || (chip && chip.contains(e.target))) return;
+  closeAccountPopover();
+});
 document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
   b.addEventListener('click', function(){ showTab(b.dataset.tab); closeDrawer(); });
 });
@@ -1595,7 +1647,7 @@ function onScrollHeader(){
   var header = document.querySelector('header.site');
   if (!header) return;
   var y = window.scrollY || document.documentElement.scrollTop || 0;
-  if (document.getElementById('drawer').classList.contains('open')) {
+  if (document.getElementById('drawer').classList.contains('open') || !document.getElementById('accountPopover').hidden) {
     header.classList.remove('header-hidden');
   } else if (y <= 0) {
     header.classList.remove('header-hidden');

@@ -311,7 +311,7 @@ section.tab.active{animation:viewIn .35s ease both}
           <p class="muted" style="margin:6px 0">أو اكتب البيانات يدوياً</p>
           <div class="form-grid">
             <div><label for="supName">الاسم</label><input id="supName" required placeholder="مثال: مخزن النور"></div>
-            <div><label for="supPhone">رقم الهاتف</label><input id="supPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+            <div><label for="supPhone">رقم الهاتف</label><input id="supPhone" inputmode="tel"></div>
           </div>
           <div style="margin-top:14px">
             <button class="btn btn-gold" type="submit">إضافة العميل</button>
@@ -340,9 +340,9 @@ section.tab.active{animation:viewIn .35s ease both}
       <select id="diaryFactorySelect"></select>
       <div class="total-preview" id="diaryBuyInfo">اختر حمولة من فواتير اليوم أو الأيام اللي فاتت لسحب بيانات الشراء منها.</div>
       <div class="form-grid">
-        <div><label for="diarySellTons">البيع — طن</label><input type="text" inputmode="decimal" data-num id="diarySellTons" placeholder="2"></div>
-        <div><label for="diarySellKg">البيع — كيلو</label><input type="text" inputmode="numeric" data-num id="diarySellKg" placeholder="0"></div>
-        <div><label for="diarySellPrice">سعر البيع للطن (جنيه)</label><input type="text" inputmode="decimal" data-num id="diarySellPrice" placeholder="مثال: 11000"></div>
+        <div><label for="diarySellTons">البيع — طن</label><input type="text" inputmode="decimal" data-num id="diarySellTons"></div>
+        <div><label for="diarySellKg">البيع — كيلو</label><input type="text" inputmode="numeric" data-num id="diarySellKg"></div>
+        <div><label for="diarySellPrice">سعر البيع للطن (جنيه)</label><input type="text" inputmode="decimal" data-num id="diarySellPrice"></div>
         <div><label for="diarySellNote">ملاحظة البيع (اختياري)</label><input id="diarySellNote" placeholder="مثال: عمولة جنيه"></div>
         <div><label for="diaryTruck">العربية</label><select id="diaryTruck"><option value="big">العربية الكبيرة</option><option value="small">العربية الصغيرة</option><option value="outside">عربية خارجية</option></select></div>
       </div>
@@ -350,7 +350,7 @@ section.tab.active{animation:viewIn .35s ease both}
       <div id="diaryExpList"></div>
       <div class="form-grid">
         <div><label for="diaryExpLabel">البند</label><select id="diaryExpLabel"><option value="نقل">نقل</option><option value="أجرة عمال">أجرة عمال</option><option value="كارتة / ميزان">كارتة / ميزان</option><option value="أخرى">أخرى</option></select></div>
-        <div><label for="diaryExpAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="diaryExpAmount" placeholder="مثال: 1500"></div>
+        <div><label for="diaryExpAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="diaryExpAmount"></div>
       </div>
       <div style="margin-top:10px"><button class="btn btn-outline btn-sm" type="button" id="diaryExpAddBtn">إضافة المصروف</button></div>
       <div class="total-preview" id="diaryNetPreview">الصافي: —</div>
@@ -400,7 +400,7 @@ section.tab.active{animation:viewIn .35s ease both}
         <button type="button" class="btn btn-outline btn-sm" id="facOpeningClearBtn" hidden>مسح الرصيد الافتتاحي</button>
       </div>
       <div id="facOpeningForm" hidden style="margin-top:12px">
-        <div class="form-grid"><div><label for="facOpeningAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="facOpeningAmount" placeholder="مثال: 5000"></div></div>
+        <div class="form-grid"><div><label for="facOpeningAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="facOpeningAmount"></div></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
           <button type="button" class="btn btn-gold btn-sm" id="facOpeningSave">حفظ الرصيد الافتتاحي</button>
           <button type="button" class="btn btn-outline btn-sm" id="facOpeningCancel">إلغاء</button>
@@ -413,7 +413,7 @@ section.tab.active{animation:viewIn .35s ease both}
       <form id="facRecForm">
         <div class="form-grid">
           <div><label for="facRecDate">التاريخ</label><input type="date" id="facRecDate"></div>
-          <div><label for="facRecAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="facRecAmount" placeholder="مثال: 50000"></div>
+          <div><label for="facRecAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="facRecAmount"></div>
           <div class="full"><label for="facRecNote">ملاحظة (اختياري)</label><input id="facRecNote" placeholder="مثال: دفعة من الحساب"></div>
         </div>
         <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit">حفظ الفلوس الواردة</button><button class="btn btn-outline btn-sm" type="button" id="facRecCancelEdit" hidden>إلغاء التعديل</button></div>
@@ -1786,7 +1786,7 @@ function openStatement(id){
         (b.opening ? '<button type="button" class="btn btn-outline btn-sm" id="stmtOpeningClearBtn">مسح الرصيد الافتتاحي</button>' : '') +
       '</div>' +
       '<div id="stmtOpeningForm" hidden style="margin-top:12px">' +
-        '<div class="form-grid"><div><label for="stmtOpeningAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtOpeningAmount" placeholder="مثال: 5000"></div></div>' +
+        '<div class="form-grid"><div><label for="stmtOpeningAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtOpeningAmount"></div></div>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' +
           '<button type="button" class="btn btn-gold btn-sm" id="stmtOpeningSave">حفظ الرصيد الافتتاحي</button>' +
           '<button type="button" class="btn btn-outline btn-sm" id="stmtOpeningCancel">إلغاء</button>' +
@@ -1801,13 +1801,13 @@ function openStatement(id){
         '<div><label for="stmtLoadDate">التاريخ</label><input type="date" id="stmtLoadDate" value="' + todayISO() + '"></div>' +
         '<div><label>الكمية</label>' +
       '<div class="qty-group">' +
-        '<div class="qty-field"><span>كيلو</span><input type="text" inputmode="numeric" data-num id="stmtLoadKg" placeholder="500" aria-label="الكمية بالكيلو"></div>' +
-        '<div class="qty-field"><span>طن</span><input type="text" inputmode="decimal" data-num id="stmtLoadTons" placeholder="2" aria-label="الكمية بالطن"></div>' +
+        '<div class="qty-field"><span>كيلو</span><input type="text" inputmode="numeric" data-num id="stmtLoadKg" aria-label="الكمية بالكيلو"></div>' +
+        '<div class="qty-field"><span>طن</span><input type="text" inputmode="decimal" data-num id="stmtLoadTons" aria-label="الكمية بالطن"></div>' +
       '</div></div>' +
       '</div>' +
       '<div class="form-grid">' +
-        '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtLoadPrice" placeholder="مثال: 5000"></div>' +
-        '<div><label for="stmtLoadPaid">وصل له (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtLoadPaid" placeholder="مثال: 8000"></div>' +
+        '<div><label for="stmtLoadPrice">سعر الطن (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtLoadPrice"></div>' +
+        '<div><label for="stmtLoadPaid">وصل له (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtLoadPaid"></div>' +
         '<div class="full"><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
       '</div>' +
       '<div class="total-preview" id="stmtLoadPreview">إجمالي الحمولة: 0 جنيه</div>' +
@@ -1817,7 +1817,7 @@ function openStatement(id){
     '<div class="card" style="margin-top:14px"><h3>تسجيل دفعة</h3>' +
       '<p class="muted" id="stmtPayCarried">الرصيد الحالي: <span class="' + carried.cls + '">' + esc(carried.text) + '</span></p>' +
       '<form id="stmtPayForm"><div class="form-grid">' +
-        '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtPayAmount" placeholder="مثال: 8000"></div>' +
+        '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtPayAmount"></div>' +
         '<div><label for="stmtPayDate">التاريخ</label><input type="date" id="stmtPayDate"></div>' +
         '<div class="full"><label for="stmtPayNote">ملاحظة (حسبة)</label><input id="stmtPayNote" placeholder="مثال: حسبة قبل الحمولة"></div>' +
       '</div>' +
@@ -2510,9 +2510,9 @@ function renderDiary(){
         '<p>المصاريف: ' + fmt(diaryExpTotal(t.expenses)) + ' جنيه</p>' +
         '<p><strong>صافي النقلة: ' + netTxt + '</strong></p>' +
         (t.sell ? '' : '<div class="sell-box" hidden><div class="form-grid">' +
-          '<div><label>البيع — طن</label><input type="text" inputmode="decimal" data-num class="sell-tons" placeholder="2"></div>' +
-          '<div><label>البيع — كيلو</label><input type="text" inputmode="numeric" data-num class="sell-kg" placeholder="0"></div>' +
-          '<div><label>سعر البيع للطن (جنيه)</label><input type="text" inputmode="decimal" data-num class="sell-price" placeholder="11000"></div>' +
+          '<div><label>البيع — طن</label><input type="text" inputmode="decimal" data-num class="sell-tons"></div>' +
+          '<div><label>البيع — كيلو</label><input type="text" inputmode="numeric" data-num class="sell-kg"></div>' +
+          '<div><label>سعر البيع للطن (جنيه)</label><input type="text" inputmode="decimal" data-num class="sell-price"></div>' +
           '<div><label>ملاحظة البيع</label><input class="sell-note" placeholder="مثال: عمولة جنيه"></div></div>' +
           '<div style="margin-top:10px"><button type="button" class="btn btn-gold btn-sm sell-save">حفظ البيع</button></div>' +
           '<div class="error sell-error"></div></div>' +

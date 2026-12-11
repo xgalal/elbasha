@@ -518,7 +518,7 @@ function todayISO(){
   var day = String(d.getDate()).padStart(2, '0');
   return d.getFullYear() + '-' + m + '-' + day;
 }
-/* التطبيق يبدأ فارغًا تمامًا — لا بيانات تجريبية */
+/* التطبيق يبدأ فارغًا تمامًا */
 function emptyDB(){
   return { suppliers: [], loads: [], payments: [], invoices: [], receipts: [], diary: [], factories: [{ id: 'f1', name: 'المصنع', deliveries: [], receipts: [], opening: 0 }], appointments: [] };
 }
@@ -1251,9 +1251,7 @@ function startAnonymousSignIn(){
     var authObj = firebase.auth();
     if (!authObj || typeof authObj.signInAnonymously !== 'function') return;
     var p = authObj.signInAnonymously();
-    if (p && p.catch) p.catch(function(err){
-      try { console.warn('الدخول المجهول:', err && err.code ? err.code : err); } catch (e2) {}
-    });
+    if (p && p.catch) p.catch(function(){ /* يعمل التطبيق محلياً حتى ينجح الدخول */ });
   } catch (e) { /* يعمل التطبيق من غير اتصال */ }
 }
 /* تحميل مكتبات Firebase ديناميكياً: أي حجب أو بطء في الشبكة لا يوقف التطبيق أبداً.
@@ -3311,14 +3309,6 @@ $('#backupFileInput').addEventListener('change', function(){
   reader.readAsText(file);
   this.value = '';
 });
-/* خطافات للاختبارات */
-window.__exportBackupJSON = exportBackupJSON;
-window.__importBackupText = importBackupText;
-window.__validateBackup = validateBackupData;
-window.__dbSizeBytes = function(d){ return dbSizeBytes(d || db); };
-window.__checkDbSizeWarn = checkDbSizeWarn;
-window.__mergeDb = mergeDb;
-window.__isAdminUser = isAdminUser;
 /* تسجيل Service Worker للأوفلاين الحقيقي — يتجاهل الفشل بصمت في المتصفحات غير الداعمة */
 function registerServiceWorker(){
   if (!('serviceWorker' in navigator)) return;
@@ -3353,13 +3343,8 @@ initFirebase();
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fadeDelay = reduced ? 100 : 2500;
   var removeDelay = reduced ? 300 : 3000;
-  var fadeTimer = setTimeout(function(){ splash.classList.add('fading'); }, fadeDelay);
-  var removeTimer = setTimeout(function(){ splash.remove(); }, removeDelay);
-  /* خطاف للاختبارات: إخفاء شاشة التحميل فوراً */
-  window.__hideSplash = function(){
-    clearTimeout(fadeTimer); clearTimeout(removeTimer);
-    splash.remove();
-  };
+  setTimeout(function(){ splash.classList.add('fading'); }, fadeDelay);
+  setTimeout(function(){ splash.remove(); }, removeDelay);
 })();
 </script>
 </body>

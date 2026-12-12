@@ -2616,7 +2616,6 @@ function startLoadEdit(personId, loadId, panel){
   var cancelBtn = panel.querySelector('#stmtLoadCancelEdit');
   if (cancelBtn) cancelBtn.hidden = false;
   openSheet(panel.querySelector('#stmtLoadSheet'));
-  panel.querySelector('#stmtLoadTons').focus();
 }
 function startPayEdit(personId, payId, panel){
   var pm = db.payments.find(function(x){ return x.id === payId; });
@@ -2631,7 +2630,6 @@ function startPayEdit(personId, payId, panel){
   var cancelBtn = panel.querySelector('#stmtPayCancelEdit');
   if (cancelBtn) cancelBtn.hidden = false;
   openSheet(panel.querySelector('#stmtPaySheet'));
-  panel.querySelector('#stmtPayAmount').focus();
 }
 function deleteLoad(personId, loadId, panel, listView){
   var l = db.loads.find(function(x){ return x.id === loadId; });
@@ -2693,11 +2691,9 @@ function bindStatementHandlers(id, p, panel, listView){
   var deleteSheet = panel.querySelector('#stmtDeleteSheet');
   panel.querySelector('#stmtNewLoadBtn').addEventListener('click', function(){
     openSheet(loadSheet);
-    panel.querySelector('#stmtLoadKg').focus();
   });
   panel.querySelector('#stmtNewPayBtn').addEventListener('click', function(){
     openSheet(paySheet);
-    panel.querySelector('#stmtPayAmount').focus();
   });
   panel.querySelector('#stmtOpeningBtn').addEventListener('click', function(){ openSheet(openingSheet); });
   panel.querySelector('#stmtDeleteOpenBtn').addEventListener('click', function(){ openSheet(deleteSheet); });
@@ -2736,12 +2732,10 @@ function bindStatementHandlers(id, p, panel, listView){
   panel.querySelector('#stmtOpeningLehBtn').addEventListener('click', function(){
     openingDir = 'leh';
     openingForm.hidden = false;
-    panel.querySelector('#stmtOpeningAmount').focus();
   });
   panel.querySelector('#stmtOpeningAlehBtn').addEventListener('click', function(){
     openingDir = 'aleh';
     openingForm.hidden = false;
-    panel.querySelector('#stmtOpeningAmount').focus();
   });
   panel.querySelector('#stmtOpeningCancel').addEventListener('click', function(){
     openingForm.hidden = true;
@@ -3396,7 +3390,6 @@ function startFactoryReceiptEdit(recId){
   if (submitBtn) submitBtn.textContent = 'حفظ التعديل';
   var cancelBtn = $('#facRecCancelEdit');
   if (cancelBtn) cancelBtn.hidden = false;
-  $('#facRecAmount').focus();
 }
 function cancelFactoryReceiptEdit(){
   editingFacReceiptId = null;
@@ -3747,12 +3740,10 @@ $('#facAddBtn').addEventListener('click', function(){
 $('#facOpeningLehBtn').addEventListener('click', function(){
   facOpeningDir = 'leh';
   $('#facOpeningForm').hidden = false;
-  $('#facOpeningAmount').focus();
 });
 $('#facOpeningAlehBtn').addEventListener('click', function(){
   facOpeningDir = 'aleh';
   $('#facOpeningForm').hidden = false;
-  $('#facOpeningAmount').focus();
 });
 $('#facOpeningCancel').addEventListener('click', function(){
   $('#facOpeningForm').hidden = true;

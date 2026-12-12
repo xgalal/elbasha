@@ -536,12 +536,6 @@ section.tab.active{animation:viewIn .35s ease both}
     <button type="button" class="drawer-item google-btn" id="googleSignInBtn"><span class="google-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span>تسجيل الدخول بحساب جوجل</span></button>
     <div class="drawer-user auth-status" id="authStatus">غير مسجّل بحساب جوجل — البيانات على هذا الجهاز فقط</div>
   </div>
-  <div class="drawer-auth" id="drawerBackup">
-    <button type="button" class="drawer-item" id="backupExportBtn">تصدير نسخة احتياطية</button>
-    <button type="button" class="drawer-item" id="backupImportBtn">استيراد نسخة احتياطية</button>
-    <button type="button" class="drawer-item" id="backupRestoreBtn" hidden>استعادة النسخة الاحتياطية المحلية</button>
-    <input type="file" id="backupFileInput" accept="application/json,.json" hidden>
-  </div>
   <div class="drawer-foot">برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
 </aside>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -617,7 +611,7 @@ function checkDbSizeWarn(){
   if (bytes > 700 * 1024) {
     if (!dbSizeWarned) {
       dbSizeWarned = true;
-      showToast('تنبيه: حجم البيانات يقترب من الحد الأقصى للتخزين السحابي — صدّر نسخة احتياطية قبل أن يكبر أكثر', 6000);
+      showToast('تنبيه: حجم البيانات يقترب من الحد الأقصى للتخزين السحابي', 6000);
     }
   } else if (bytes < 600 * 1024) {
     dbSizeWarned = false;
@@ -655,7 +649,6 @@ function saveDB(){
    الدخول بحساب جوجل اختياري من القايمة الجانبية — دخول مباشر بالحساب، فالبيانات تتبع الحساب على أي جهاز، وكل حساب جوجل ليه مستنده وبياناته الخاصة. */
 var FIREBASE_CONFIG = { apiKey: 'AIzaSyAnRONMtJG7SEf4660AWHaGCK00SW_mWEc', authDomain: 'elbasha-6a2fd.firebaseapp.com', projectId: 'elbasha-6a2fd', storageBucket: 'elbasha-6a2fd.firebasestorage.app', messagingSenderId: '461897207353', appId: '1:461897207353:web:2953bcfc631658f85007e8' };
 var MIGRATED_KEY = 'elbasha-migrated';
-var BACKUP_KEY = 'elbasha-db-v2-backup';
 var firebaseUser = null;
 var profileReloadUid = null;
 var cloudSyncTimer = null;
@@ -703,7 +696,7 @@ function scheduleCloudSync(){
 }
 /* مزامنة أولية مع السحابة عند وصول الهوية — تُنفَّذ لكل هوية:
    - علامة الترحيل مربوطة بالهوية الحالية: قيمة قديمة (مثلاً من محاولة سابقة) لا تُحسب ترحيلاً لهذه الهوية.
-   - إن وُجد مستند سحابي لهذه الهوية: عند أول ترحيل تُحفظ بيانات الجهاز نسخة احتياطية محلية أولاً ثم تُستخدم نسخة السحابة،
+   - إن وُجد مستند سحابي لهذه الهوية: عند أول ترحيل تُدمج بيانات الجهاز مع نسخة السحابة،
      وإن كانت بيانات الجهاز موجودة أصلاً تبقى هي المرجع وتُرفع للسحابة مع الحفظ التالي.
    - بعد أول ترحيل، الفصل بين النسختين يكون بالوقت: نسخة السحابة الأحدث تُعتمد، وإن كانت النسخة المحلية أحدث تُرفع للسحابة.
    - إن لم يوجد مستند وكانت على الجهاز بيانات: تُرفع مرة واحدة.
@@ -817,7 +810,6 @@ function mergeDb(local, remote){
 function adoptRemoteData(data){
   stripServerTs(data);
   normalizeLegacyDoc(data);
-  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); } catch (e) {}
   db = mergeDb(db, data);
   migrateDB();
   try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
@@ -871,8 +863,7 @@ function syncFromCloud(user){
             var remoteTs = data._updatedAt || 0;
             var localTs = (db && db._updatedAt) || 0;
             if (!migrated || isDbEmpty(db) || remoteTs > localTs) {
-              try { localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); } catch (e) {}
-              adoptRemoteData(data);
+                          adoptRemoteData(data);
               saveDB();
             } else if (localTs > remoteTs) {
               scheduleCloudSync();
@@ -3073,7 +3064,6 @@ function renderAll(){
   renderFactory();
   renderAppointments();
   if (typeof refreshApptPersonSelect === 'function') refreshApptPersonSelect();
-  if (typeof refreshBackupButtons === 'function') refreshBackupButtons();
 }
 </script>
 
@@ -3393,77 +3383,6 @@ $('#apptForm').addEventListener('submit', function(e){
   renderAll();
 });
 
-/* ================= النسخ الاحتياطي (v39) =================
-   - تصدير: ملف JSON بكل بيانات التطبيق — يُحمَّل على الجهاز.
-   - استيراد: ملف JSON يُفحص قبل القبول؛ النسخة الحالية تُحفظ محلياً أولاً لاستعادتها عند الخطأ.
-   - الاستعادة المحلية: زر يظهر في القايمة عند وجود نسخة محلية محفوظة (مثلاً بعد أول دخول بجوجل). */
-function validateBackupData(d){
-  if (!d || typeof d !== 'object') return 'ملف النسخة غير صالح.';
-  var arrs = ['suppliers', 'loads', 'payments', 'invoices', 'receipts', 'diary', 'factories', 'appointments'];
-  for (var i = 0; i < arrs.length; i++) {
-    if (!Array.isArray(d[arrs[i]])) return 'ملف النسخة غير مكتمل — ينقصه قسم ' + arrs[i] + '.';
-  }
-  return null;
-}
-function exportBackupJSON(){
-  return JSON.stringify(db, null, 2);
-}
-function importBackupText(text){
-  var parsed;
-  try { parsed = JSON.parse(text); } catch (e) { return 'ملف النسخة غير صالح — تعذر قراءة JSON.'; }
-  var err = validateBackupData(parsed);
-  if (err) return err;
-  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(db)); } catch (e) {}
-  db = parsed;
-  migrateDB();
-  saveDB();
-  renderAll();
-  refreshBackupButtons();
-  return null;
-}
-function refreshBackupButtons(){
-  var btn = $('#backupRestoreBtn');
-  if (!btn) return;
-  var has = false;
-  try { has = !!localStorage.getItem(BACKUP_KEY); } catch (e) {}
-  btn.hidden = !has;
-}
-function exportBackup(){
-  var blob = new Blob([exportBackupJSON()], { type: 'application/json' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'elbasha-backup-' + todayISO() + '.json';
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-  showToast('تم تصدير النسخة الاحتياطية');
-}
-function restoreLocalBackup(){
-  var raw = null;
-  try { raw = localStorage.getItem(BACKUP_KEY); } catch (e) {}
-  if (!raw) { showToast('لا توجد نسخة احتياطية محلية محفوظة.'); return; }
-  if (!confirm('سيتم استبدال البيانات الحالية بالنسخة الاحتياطية المحلية المحفوظة. هل أنت متأكد؟')) return;
-  var err = importBackupText(raw);
-  if (err) { showToast(err); return; }
-  showToast('تمت استعادة النسخة الاحتياطية');
-}
-$('#backupExportBtn').addEventListener('click', exportBackup);
-$('#backupImportBtn').addEventListener('click', function(){ $('#backupFileInput').click(); });
-$('#backupRestoreBtn').addEventListener('click', restoreLocalBackup);
-$('#backupFileInput').addEventListener('change', function(){
-  var file = this.files && this.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(){
-    var text = reader.result;
-    if (!confirm('سيتم استيراد هذه النسخة واستبدال البيانات الحالية بها (النسخة الحالية تُحفظ محلياً أولاً). هل أنت متأكد؟')) return;
-    var err = importBackupText(text);
-    if (err) { showToast(err); return; }
-    showToast('تم استيراد النسخة الاحتياطية');
-  };
-  reader.readAsText(file);
-  this.value = '';
-});
 /* تسجيل Service Worker للأوفلاين الحقيقي — يتجاهل الفشل بصمت في المتصفحات غير الداعمة */
 function registerServiceWorker(){
   if (!('serviceWorker' in navigator)) return;
@@ -3476,7 +3395,6 @@ function registerServiceWorker(){
 loadDB();
 applyTheme();
 refreshContactsNote();
-refreshBackupButtons();
 $('#diaryDate').value = todayISO();
 $('#facRecDate').value = todayISO();
 $('#facDayDate').value = todayISO();

@@ -1,7 +1,7 @@
-/* حسابات الباشا — Service Worker للأوفلاين الحقيقي (v43)
+/* حسابات الباشا — Service Worker للأوفلاين الحقيقي (v44)
    Network-First مع Fallback للكاش: يفتح التطبيق من غير إنترنت بعد أول زيارة،
    ويُنظَّف الكاش القديم تلقائياً عند كل إصدار جديد. */
-var CACHE_NAME = 'elbasha-v43';
+var CACHE_NAME = 'elbasha-v44';
 var PRECACHE = [
   './index.html',
   './manifest.json',

@@ -48,7 +48,7 @@ header.site.header-hidden{transform:translateY(-100%)}
 header.site img{height:92px;width:auto;flex:none}
 .brand-block{display:flex;flex-direction:column;gap:2px;min-width:0}
 .brand-row{display:flex;align-items:center;gap:12px}
-header.site h1{font-size:68px;line-height:1.05;transform:translateY(10px);font-weight:800;white-space:nowrap;background:linear-gradient(180deg,var(--hgold-light),var(--hgold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+header.site h1{font-size:62px;line-height:1.05;transform:translateY(16px);font-weight:800;white-space:nowrap;background:linear-gradient(180deg,var(--hgold-light),var(--hgold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 header.site p{margin:0;color:var(--hmuted);font-size:16px;font-weight:700;white-space:nowrap}
 .header-spacer{flex:1}
 .icon-btn{background:transparent;border:1.5px solid var(--gold);color:var(--hgold-light);border-radius:10px;padding:8px 12px;font-size:16px;font-weight:700;min-height:44px;flex:none;transition:transform .15s ease,border-color .2s ease}
@@ -63,10 +63,11 @@ html[data-theme="light"] .theme-toggle .moon{display:none}
 .theme-toggle.pop svg{animation:themePop .5s var(--spring)}
 @keyframes themePop{0%{opacity:0;transform:rotate(-120deg) scale(.4)}60%{opacity:1;transform:rotate(10deg) scale(1.15)}100%{opacity:1;transform:rotate(0) scale(1)}}
 /* صورة الحساب أعلى القائمة الجانبية مكان الشعار عند تسجيل الدخول بجوجل */
-.drawer-avatar{width:56px;height:56px;min-height:56px;flex:none;border-radius:50%;border:2px solid var(--gold);background:rgba(201,162,39,.14);color:var(--hgold-light);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:avatarPop .45s var(--spring) both}
+.drawer-avatar{width:56px;height:56px;min-height:56px;flex:none;border-radius:50%;border:2px solid var(--gold);background:rgba(201,162,39,.14);color:var(--hgold-light);font-size:24px;font-weight:800;font-family:inherit;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;animation:avatarPop .45s var(--spring) both}
 @keyframes avatarPop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 .drawer-avatar[hidden]{display:none}
-.drawer-account{display:flex;flex-direction:column;gap:8px;padding:12px 14px 4px}
+.drawer-account{display:flex;flex-direction:column;gap:8px;padding:12px 14px 4px;animation:accountReveal .3s ease both}
+@keyframes accountReveal{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 .drawer-account[hidden]{display:none}
 .drawer-account-email{color:var(--muted);font-size:14px;font-weight:700;text-align:center;word-break:break-all;margin:0}
 .drawer-account-email span{direction:ltr;unicode-bidi:plaintext}
@@ -141,7 +142,7 @@ th{color:var(--gold-light);font-family:"Changa",sans-serif;font-size:15px;white-
   header.site{gap:8px;padding:10px 12px}
   header.site img{height:min(68px,17vw)}
   .brand-row{gap:9px}
-  header.site h1{font-size:min(50px,12.5vw);transform:translateY(7px)}
+  header.site h1{font-size:min(46px,11.5vw);transform:translateY(12px)}
   header.site p{font-size:min(13.5px,3.6vw)}
   .card{padding:20px;margin-bottom:20px}
   .card h2{font-size:23px}
@@ -284,10 +285,11 @@ body.sheet-open{overflow:hidden}
 .logo-card-logo img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 10px 26px rgba(201,162,39,.45))}
 @keyframes logoPop{0%{opacity:0;transform:scale(.55) rotate(-6deg)}60%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
-.logo-card-logo::before{content:'';position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(246,211,110,.4),rgba(246,211,110,0) 65%);animation:logoGlow 2.6s ease-in-out infinite;pointer-events:none}
+.logo-card-logo::before{content:'';position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(246,211,110,.4),rgba(246,211,110,0) 65%);animation:logoCardGlow 2.6s ease-in-out 2 both;pointer-events:none}
+@keyframes logoCardGlow{0%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.05)}}
 @keyframes logoGlow{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
-.logo-card-logo::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 30%,rgba(255,244,200,.55) 48%,transparent 62%);background-size:250% 100%;background-position:120% 0;animation:logoShine 1.5s ease .45s 3 both;pointer-events:none}
-@keyframes logoShine{from{background-position:120% 0}to{background-position:-120% 0}}
+.logo-card-logo::after{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 30%,rgba(255,244,200,.55) 48%,transparent 62%);background-size:250% 100%;background-repeat:no-repeat;background-position:120% 0;opacity:0;animation:logoShine 1.5s ease .45s 3 both;pointer-events:none}
+@keyframes logoShine{0%{background-position:120% 0;opacity:1}90%{opacity:1}100%{background-position:-120% 0;opacity:0}}
 .logo-card-name{font-size:30px;font-weight:800;background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo-card-company{margin:2px 0 0;color:var(--muted);font-weight:700}
 .logo-card-credit{margin:8px 0 18px;color:var(--gold-light);font-weight:700;font-size:14px}
@@ -618,7 +620,7 @@ body.sheet-open{overflow:hidden}
   <div class="drawer-brand">
     <button class="drawer-close" id="drawerClose" type="button" aria-label="إغلاق">✕</button>
     <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون" id="drawerLogo">
-    <div class="drawer-avatar" id="drawerAccountAvatar" hidden aria-hidden="true">ج</div>
+    <button type="button" class="drawer-avatar" id="drawerAccountAvatar" hidden aria-expanded="false" aria-controls="drawerAccount" aria-label="إظهار بيانات الحساب">ج</button>
     <div>
       <div class="drawer-title">الباشا</div>
       <div class="drawer-sub">شركة الباشا لتجارة الكرتون</div>
@@ -1477,6 +1479,8 @@ function renderAccountAvatar(el, imgClass){
     el.textContent = letter;
   }
 }
+/* الإيميل وزر الخروج مخفيان حتى يضغط المستخدم صورة الحساب في القائمة */
+var drawerAccountOpen = false;
 function updateAuthUI(){
   var btn = document.getElementById('googleSignInBtn');
   var line = document.getElementById('authUserLine');
@@ -1484,20 +1488,24 @@ function updateAuthUI(){
   var emailEl = document.getElementById('authUserEmail');
   if (!btn) return;
   var g = isGoogleUser(firebaseUser);
+  if (!g) drawerAccountOpen = false;
+  var showAccount = g && drawerAccountOpen;
   /* زر دخول جوجل في القائمة الجانبية يظهر قبل الدخول فقط ويختفي بعده */
   btn.hidden = g;
-  if (line) line.hidden = !g;
-  if (out) out.hidden = !g;
+  if (line) line.hidden = !showAccount;
+  if (out) out.hidden = !showAccount;
   if (emailEl) emailEl.textContent = g ? firebaseUser.email : '';
   var avatar = document.getElementById('drawerAccountAvatar');
   if (avatar) {
     avatar.hidden = !g;
+    avatar.setAttribute('aria-expanded', showAccount ? 'true' : 'false');
+    avatar.setAttribute('aria-label', showAccount ? 'إخفاء بيانات الحساب' : 'إظهار بيانات الحساب');
     renderAccountAvatar(avatar, 'account-photo');
   }
   var drawerLogo = document.getElementById('drawerLogo');
   if (drawerLogo) drawerLogo.hidden = g;
   var accountBox = document.getElementById('drawerAccount');
-  if (accountBox) accountBox.hidden = !g;
+  if (accountBox) accountBox.hidden = !showAccount;
   var statusEl = document.getElementById('authStatus');
   if (statusEl) statusEl.hidden = g;
   var adminBtn = document.getElementById('adminNavBtn');
@@ -1970,6 +1978,8 @@ function showToast(msg, ms){
   t._h = setTimeout(function(){ t.classList.remove('show'); }, ms || 2200);
 }
 function openDrawer(){
+  drawerAccountOpen = false;
+  updateAuthUI();
   document.getElementById('drawer').classList.add('open');
   document.getElementById('drawerOverlay').classList.add('show');
   document.querySelector('header.site').classList.remove('header-hidden');
@@ -1984,6 +1994,8 @@ function openDrawer(){
   });
 }
 function closeDrawer(){
+  drawerAccountOpen = false;
+  updateAuthUI();
   document.getElementById('drawer').classList.remove('open');
   document.getElementById('drawerOverlay').classList.remove('show');
 }
@@ -2001,6 +2013,17 @@ document.getElementById('logoBtn').addEventListener('click', function(){
 document.getElementById('logoCardClose').addEventListener('click', closeLogoCard);
 logoCardOverlay.addEventListener('click', function(e){ if (e.target === logoCardOverlay) closeLogoCard(); });
 document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+document.getElementById('drawerAccountAvatar').addEventListener('click', function(e){
+  e.stopPropagation();
+  drawerAccountOpen = !drawerAccountOpen;
+  updateAuthUI();
+});
+document.addEventListener('click', function(e){
+  if (!drawerAccountOpen) return;
+  if (e.target.closest && e.target.closest('#drawerAccountAvatar, #drawerAccount')) return;
+  drawerAccountOpen = false;
+  updateAuthUI();
+});
 document.getElementById('googleSignInBtn').addEventListener('click', function(){ closeDrawer(); signInWithGoogle(); });
 document.getElementById('signOutBtn').addEventListener('click', function(){ closeDrawer(); signOutGoogle(); });
 document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);

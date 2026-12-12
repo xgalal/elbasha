@@ -577,6 +577,8 @@ function migrateDB(){
   /* صور الكارتات أُلغيت نهائياً — أي صور محفوظة قديماً تُحذف عند أول تحميل */
   if (db.loads) db.loads.forEach(function(l){ delete l.photo; });
   if (db.invoices) db.invoices.forEach(function(v){ delete v.photo; });
+  /* expireAt حقل سحابي فقط لحذف بيانات الهوية المجهولة تلقائياً — لا يدخل البيانات المحلية أبداً */
+  delete db.expireAt;
   /* ربط النقلات اليومية القديمة بحمولاتها — لمنع سحب الحمولة مرتين */
   if (db.diary) db.diary.forEach(function(t){ if (!t.linkedLoadId && t.loadId) t.linkedLoadId = t.loadId; });
   /* سجلات الحذف للدمج الذكي بين الأجهزة */
@@ -671,6 +673,50 @@ function isDbEmpty(d){
   var hasTombs = !!(d._deleted && Object.keys(d._deleted).length);
   return !(d.suppliers && d.suppliers.length) && !(d.loads && d.loads.length) && !(d.payments && d.payments.length) && !(d.invoices && d.invoices.length) && !(d.receipts && d.receipts.length) && !(d.diary && d.diary.length) && !(d.appointments && d.appointments.length) && !facDel && !facRec && !hasTombs;
 }
+/* حذف تلقائي لبيانات الهوية المجهولة (v45): مستندات المجهول تحمل expireAt بعد 7 أيام من آخر نشاط،
+   فتمسحها سياسة TTL في Firestore إن لم يعد صاحبها، ويتجدد الحقل مع كل حفظ وكل فتح للتطبيق.
+   مستند حساب جوجل بلا expireAt نهائياً حتى لا تُمسح بياناته أبداً. */
+var ANON_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+function isAnonUser(u){ return !!(u && !u.email); }
+function anonExpireAt(){
+  try {
+    if (firebase.firestore && firebase.firestore.Timestamp && firebase.firestore.Timestamp.fromMillis) {
+      return firebase.firestore.Timestamp.fromMillis(Date.now() + ANON_TTL_MS);
+    }
+  } catch (e) {}
+  return null;
+}
+/* نسخة الحفظ السحابي: البيانات كاملة، مع expireAt للهوية المجهولة فقط؛
+   الكتابة الكاملة من غير الحقل تزيل أي expireAt قديم من مستند حساب جوجل. */
+function cloudPayload(forUser){
+  var payload = JSON.parse(JSON.stringify(db));
+  delete payload.expireAt;
+  delete payload._serverTs;
+  if (isAnonUser(forUser || firebaseUser)) {
+    var exp = anonExpireAt();
+    if (exp) payload.expireAt = exp;
+  }
+  return payload;
+}
+/* تجديد انتهاء مستند المجهول عند فتح التطبيق — تحديث الحقل فقط، من غير كتابة المستند كله
+   حتى لا تُمسح بيانات أحدث كتبها جهاز آخر. */
+function renewAnonExpiry(ref){
+  try {
+    var exp = anonExpireAt();
+    if (!exp || !ref || typeof ref.update !== 'function') return;
+    var p = ref.update({ expireAt: exp });
+    if (p && p.catch) p.catch(function(){});
+  } catch (e) {}
+}
+/* إزالة expireAt من مستند حساب جوجل إن وُجد من فترة سابقة — بيانات جوجل لا تُمسح أبداً */
+function removeCloudExpiry(ref){
+  try {
+    if (!ref || typeof ref.update !== 'function') return;
+    if (!(firebase.firestore && firebase.firestore.FieldValue && firebase.firestore.FieldValue.delete)) return;
+    var p = ref.update({ expireAt: firebase.firestore.FieldValue.delete() });
+    if (p && p.catch) p.catch(function(){});
+  } catch (e) {}
+}
 /* حفظ سحابي مؤجل: يكتب نسخة البيانات كاملة في مستند الحساب، من غير أن يعطّل الحفظ المحلي */
 function scheduleCloudSync(){
   if (!firebaseAvailable() || !firebaseUser) return;
@@ -682,7 +728,7 @@ function scheduleCloudSync(){
     var ref = cloudDocRef();
     if (!ref) return;
     try {
-      var payload = JSON.parse(JSON.stringify(db));
+      var payload = cloudPayload();
       /* ختم زمني من خادم Firebase عند توفره — يقلل أثر فروق ساعة الجهاز؛ يُحذف عند القراءة ولا يدخل في المقارنات */
       try {
         if (firebase.firestore && firebase.firestore.FieldValue && firebase.firestore.FieldValue.serverTimestamp) {
@@ -709,8 +755,12 @@ function stopCloudListener(){
   cloudUnsubscribe = null;
   cloudListenUid = null;
 }
-function stripServerTs(data){
-  if (data && typeof data === 'object' && data._serverTs !== undefined) { try { delete data._serverTs; } catch (e) {} }
+/* حقول وصفية سحابية فقط (_serverTs وexpireAt) — تُحذف عند القراءة فلا تدخل البيانات المحلية ولا المقارنات ولا الدمج */
+function stripCloudMeta(data){
+  if (data && typeof data === 'object') {
+    try { delete data._serverTs; } catch (e) {}
+    try { delete data.expireAt; } catch (e) {}
+  }
   return data;
 }
 /* توحيد مستند سحابي قديم بنموذج مصنع واحد إلى النموذج الحالي قبل الدمج */
@@ -808,7 +858,7 @@ function mergeDb(local, remote){
 }
 /* اعتماد نسخة سحابية بالدمج الذكي بدلاً من الاستبدال الكامل */
 function adoptRemoteData(data){
-  stripServerTs(data);
+  stripCloudMeta(data);
   normalizeLegacyDoc(data);
   db = mergeDb(db, data);
   migrateDB();
@@ -835,7 +885,7 @@ function startCloudListener(user){
         var remoteTs = data._updatedAt || 0;
         var localTs = (db && db._updatedAt) || 0;
         if (remoteTs <= localTs) return;
-        var before = JSON.stringify(stripServerTs(JSON.parse(JSON.stringify(data))));
+        var before = JSON.stringify(stripCloudMeta(JSON.parse(JSON.stringify(data))));
         if (before === JSON.stringify(db)) return;
         adoptRemoteData(data);
         showToast('وصل تحديث جديد من جهاز آخر');
@@ -859,7 +909,11 @@ function syncFromCloud(user){
         if (snap && snap.exists) {
           var data = snap.data();
           if (data && typeof data === 'object') {
-            stripServerTs(data);
+            /* فتح التطبيق نشاط: مستند المجهول الموجود يتجدد انتهاؤه بتحديث الحقل فقط،
+               ومستند حساب جوجل يُنظَّف من أي expireAt قديم حتى لا تُمسح بياناته أبداً */
+            if (isAnonUser(user)) renewAnonExpiry(ref);
+            else if (data.expireAt !== undefined) removeCloudExpiry(ref);
+            stripCloudMeta(data);
             var remoteTs = data._updatedAt || 0;
             var localTs = (db && db._updatedAt) || 0;
             if (!migrated || isDbEmpty(db) || remoteTs > localTs) {
@@ -873,7 +927,7 @@ function syncFromCloud(user){
         } else {
           /* لا مستند سحابي بعد: يُنشأ فقط إن كانت على الجهاز بيانات حقيقية — جلسة مجهولة فارغة لا تُنشئ مستنداً */
           if (!isDbEmpty(db)) {
-            var up = ref.set(JSON.parse(JSON.stringify(db)));
+            var up = ref.set(cloudPayload(user));
             if (up && up.then) up.then(done, function(){});
             else done();
           } else {
@@ -1116,7 +1170,10 @@ function reportAuthDiag(outcome, code){
     var u = firebaseUser || ((firebase.auth() && firebase.auth().currentUser) || null);
     if (!u || !u.uid) return;
     var ref = firebase.firestore().doc('users/' + u.uid + '/data/diag');
-    var p = ref.set({ t: new Date().toISOString(), outcome: outcome, code: code || '' });
+    var diag = { t: new Date().toISOString(), outcome: outcome, code: code || '' };
+    /* تشخيص الهوية المجهولة ينتهي مع بياناتها بعد 7 أيام من آخر نشاط؛ تشخيص حساب جوجل بلا انتهاء */
+    if (isAnonUser(u)) { var exp = anonExpireAt(); if (exp) diag.expireAt = exp; }
+    var p = ref.set(diag);
     if (p && p.catch) p.catch(function(){});
   } catch (e) {}
 }

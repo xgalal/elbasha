@@ -9,7 +9,8 @@ try { document.documentElement.setAttribute('data-theme', localStorage.getItem('
 <meta name="theme-color" content="#0e0e0e">
 <title>الباشا — شركة الباشا لتجارة الكرتون</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Changa:wght@700;800&display=swap" rel="stylesheet">
@@ -432,7 +433,6 @@ section.tab.active{animation:viewIn .35s ease both}
     </div>
     <div class="card">
       <h3>رصيد قديم من قبل التطبيق</h3>
-      <p class="muted">إذا كان للمصنع رصيد قديم من قبل التطبيق — له مبلغ عند أحمد أو عليه مبلغ — سجّله هنا، وسيكون بداية الحساب.</p>
       <p id="facOpeningLine" style="font-weight:700"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button type="button" class="btn btn-red" id="facOpeningLehBtn">ليه — أحمد مديون للمصنع (للمصنع عند أحمد)</button>
@@ -503,6 +503,7 @@ section.tab.active{animation:viewIn .35s ease both}
       <h2>لوحة التحكم</h2>
       <p class="muted">كل الحسابات المسجلة في التطبيق — عدد العملاء والحمولات وآخر تحديث لكل حساب. حذف البيانات يمسح مستند الحساب من السحابة فقط، وحساب الدخول نفسه يُمسح من لوحة تحكم Firebase.</p>
       <div class="stats" id="adminStats"></div>
+      <p class="muted" id="adminCleanNote" hidden></p>
       <div id="adminList"></div>
       <p class="muted" id="adminError" hidden></p>
       <div style="margin-top:14px"><button class="btn btn-outline" type="button" id="adminRefreshBtn">تحديث القائمة</button></div>
@@ -1117,12 +1118,25 @@ function stampAccountInfo(){
     scheduleCloudSync();
   } catch (e) {}
 }
+/* وقت انتهاء مستند المجهول بالملي ثانية من أي صيغة Timestamp تصل من Firestore أو الاختبارات */
+function expiryMillis(v){
+  try {
+    if (!v) return 0;
+    if (typeof v.toMillis === 'function') return v.toMillis();
+    if (typeof v.seconds === 'number') return v.seconds * 1000 + Math.floor((v.nanoseconds || 0) / 1000000);
+    if (typeof v.__tsMillis === 'number') return v.__tsMillis;
+    if (typeof v === 'number') return v;
+  } catch (e) {}
+  return 0;
+}
 function renderAdmin(){
   var listEl = document.getElementById('adminList');
   var errEl = document.getElementById('adminError');
   var statsEl = document.getElementById('adminStats');
+  var cleanEl = document.getElementById('adminCleanNote');
   if (!listEl) return;
   if (errEl) errEl.hidden = true;
+  if (cleanEl) cleanEl.hidden = true;
   if (!isAdminUser(firebaseUser)) {
     listEl.innerHTML = '';
     if (statsEl) statsEl.innerHTML = '';
@@ -1137,7 +1151,13 @@ function renderAdmin(){
   listEl.innerHTML = '<p class="muted">جارٍ تحميل الحسابات…</p>';
   if (statsEl) statsEl.innerHTML = '';
   var fsdb = firebase.firestore();
-  var done = function(rows){
+  var done = function(rows, cleanedCount){
+    if (cleanEl) {
+      if (cleanedCount > 0) {
+        cleanEl.hidden = false;
+        cleanEl.textContent = 'تنظيف تلقائي: حُذف ' + cleanedCount + ' حساب مجهول خامل أكثر من 7 أيام في هذه الفتحة.';
+      } else cleanEl.hidden = true;
+    }
     var googleCount = 0, anonCount = 0, totalClients = 0, totalLoads = 0;
     var htmlRows = '';
     rows.forEach(function(row){
@@ -1206,7 +1226,44 @@ function renderAdmin(){
         if (bt !== at) return bt - at;
         return a.uid < b.uid ? -1 : (a.uid > b.uid ? 1 : 0);
       });
-      done(rows);
+      /* تنظيف تلقائي عند فتح اللوحة (v49، من غير فوترة): الحساب المجهول الذي انتهى
+         expireAt الخاص به (خمول أكثر من 7 أيام) تُحذف مستنداته main وdiag وcontrol.
+         ممنوع مسح حسابات جوجل وحساب جلال نفسه وأي مجهول بلا expireAt (المستندات
+         القديمة قبل v45 تبقى للحذف اليدوي من اللوحة). */
+      var nowMs = Date.now();
+      var expired = rows.filter(function(row){
+        var acc = row.data && row.data._account;
+        if (acc && acc.email) return false;
+        if (firebaseUser && row.uid === firebaseUser.uid) return false;
+        var exp = expiryMillis(row.data && row.data.expireAt);
+        return exp > 0 && exp <= nowMs;
+      });
+      if (!expired.length) { done(rows, 0); return; }
+      var expiredUids = {};
+      expired.forEach(function(row){ expiredUids[row.uid] = true; });
+      var cleaned = 0, pending = expired.length, failedUids = {};
+      var finishClean = function(){
+        var remaining = rows.filter(function(row){ return !expiredUids[row.uid] || failedUids[row.uid]; });
+        done(remaining, cleaned);
+      };
+      expired.forEach(function(row){
+        var settled = false;
+        var settle = function(ok){
+          if (settled) return;
+          settled = true;
+          if (ok) cleaned++; else failedUids[row.uid] = true;
+          if (--pending === 0) finishClean();
+        };
+        try {
+          var mainDel = fsdb.doc('users/' + row.uid + '/data/main').delete();
+          var diagDel = fsdb.doc('users/' + row.uid + '/data/diag').delete();
+          var controlDel = fsdb.doc('users/' + row.uid + '/data/control').delete();
+          if (diagDel && diagDel.catch) diagDel.catch(function(){});
+          if (controlDel && controlDel.catch) controlDel.catch(function(){});
+          if (mainDel && mainDel.then) mainDel.then(function(){ settle(true); }, function(){ settle(false); });
+          else settle(true);
+        } catch (e) { settle(false); }
+      });
     }, fail);
     else fail();
   } catch (e) { fail(); }
@@ -2104,7 +2161,6 @@ function openStatement(id){
       '</div>' +
     '</div>' +
     '<div class="card" style="margin-top:14px"><h3>رصيد قديم من قبل التطبيق</h3>' +
-      '<p class="muted">إذا كان للعميل رصيد قديم من قبل التطبيق — له مبلغ عند أحمد أو عليه مبلغ — سجّله هنا، وسيكون بداية الحساب.</p>' +
       openingLine +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
         '<button type="button" class="btn btn-red" id="stmtOpeningLehBtn">ليه — ليه فلوس عند أحمد</button>' +

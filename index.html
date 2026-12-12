@@ -264,6 +264,19 @@ section.tab.active{animation:viewIn .35s ease both}
 /* ===== v17: مستندات قابلة للطباعة (فاتورة / إيصال / شريط) ===== */
 .doc-panel{display:none}
 .doc-panel.doc-open{display:block}
+/* صفحة العميل: أزرار إجراءات كبيرة + نماذج في لوحات منبثقة مركزة */
+.stmt-actions{display:flex;gap:10px;margin:14px 0 10px}
+.btn-big{flex:1;font-size:18px;font-weight:800;min-height:58px;border-radius:12px}
+.stmt-wa{display:flex;width:100%}
+.stmt-secondary{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);color:var(--ink);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:none;padding:16px 16px 26px;box-shadow:0 -12px 40px rgba(0,0,0,.4);animation:sheetUp .32s var(--spring) both}
+@keyframes sheetUp{from{transform:translateY(48px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(min-width:700px){.sheet-overlay{align-items:center;padding:20px}.sheet{border-radius:18px;border-bottom:1px solid var(--line)}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sheet-head h3{margin:0;font-size:20px}
+.sheet-close{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center}
+body.sheet-open{overflow:hidden}
 .doc{background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:18px;margin-bottom:16px}
 .doc-head{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border-bottom:1.5px solid var(--gold);padding-bottom:12px;margin-bottom:12px}
 .doc-head img{width:90px;height:90px;object-fit:contain}
@@ -2139,9 +2152,40 @@ function renderPersonReport(id, panel){
 }
 
 /* ================= كشف حساب العميل ================= */
+/* لوحات منبثقة مركزة لنماذج صفحة العميل — الإغلاق يطلب تأكيداً إذا وُجدت بيانات مكتوبة لم تُحفظ */
+function sheetInputs(overlay){
+  return Array.prototype.slice.call(overlay.querySelectorAll('input, textarea')).filter(function(el){
+    return ['date', 'month', 'week', 'hidden', 'checkbox', 'radio'].indexOf(el.type) === -1;
+  });
+}
+function openSheet(overlay){
+  if (!overlay) return;
+  sheetInputs(overlay).forEach(function(el){ el.dataset.sheetInitial = el.value; });
+  overlay.hidden = false;
+  document.body.classList.add('sheet-open');
+}
+function sheetIsDirty(overlay){
+  return sheetInputs(overlay).some(function(el){
+    return el.value !== (el.dataset.sheetInitial || '');
+  });
+}
+function closeSheet(overlay){
+  if (!overlay || overlay.hidden) return true;
+  if (sheetIsDirty(overlay) && !confirm('توجد بيانات مكتوبة لم تُحفظ بعد. هل تريد الإغلاق دون حفظ؟')) return false;
+  overlay.hidden = true;
+  if (!document.querySelector('.sheet-overlay:not([hidden])')) document.body.classList.remove('sheet-open');
+  return true;
+}
+document.addEventListener('keydown', function(e){
+  if (e.key !== 'Escape') return;
+  var open = document.querySelectorAll('.sheet-overlay:not([hidden])');
+  if (open.length) closeSheet(open[open.length - 1]);
+});
+
 function openStatement(id){
   var p = db.suppliers.find(function(x){ return x.id === id; });
   if (!p) return;
+  document.body.classList.remove('sheet-open');
   var b = balanceOf(id);
   var rows = movementsOf(id);
   var running = 0, htmlRows = '';
@@ -2199,10 +2243,11 @@ function openStatement(id){
   var openingLine = b.opening
     ? '<p style="font-weight:700">الرصيد الافتتاحي الحالي: <span class="' + balanceLabel(b.opening).cls + '">' + esc(balanceLabel(b.opening).text) + '</span></p>'
     : '<p class="muted">لا يوجد رصيد افتتاحي مسجل بعد.</p>';
-  /* لوحة تحكم العميل — تعديل البيانات + رصيد افتتاحي قديم + تسجيل حمولة + تسجيل دفعة */
-  var ctrlHtml =
-    '<div id="stmtEditForm" hidden style="margin-top:14px">' +
-      '<div class="card"><h3>تعديل بيانات العميل</h3>' +
+  /* نماذج العميل في لوحات منبثقة مركزة: تعديل البيانات + رصيد افتتاحي قديم + تسجيل حمولة + تسجيل دفعة + حذف العميل */
+  var sheetsHtml =
+    '<div class="sheet-overlay" id="stmtEditSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="تعديل بيانات العميل">' +
+      '<div class="sheet-head"><h3>تعديل بيانات العميل</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
+      '<div id="stmtEditForm" hidden>' +
       '<div class="form-grid">' +
         '<div><label for="stmtEditName">الاسم</label><input id="stmtEditName" value="' + esc(p.name) + '"></div>' +
         '<div><label for="stmtEditPhone">رقم الهاتف</label><input id="stmtEditPhone" inputmode="tel" value="' + esc(p.phone || '') + '"></div>' +
@@ -2213,8 +2258,9 @@ function openStatement(id){
       '</div>' +
       '<div class="error" id="stmtEditError"></div>' +
       '</div>' +
-    '</div>' +
-    '<div class="card" style="margin-top:14px"><h3>رصيد قديم من قبل التطبيق</h3>' +
+    '</div></div>' +
+    '<div class="sheet-overlay" id="stmtOpeningSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="رصيد قديم من قبل التطبيق">' +
+      '<div class="sheet-head"><h3>رصيد قديم من قبل التطبيق</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
       openingLine +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
         '<button type="button" class="btn btn-red" id="stmtOpeningLehBtn">ليه — ليه فلوس عند أحمد</button>' +
@@ -2229,8 +2275,9 @@ function openStatement(id){
         '</div>' +
         '<div class="error" id="stmtOpeningError"></div>' +
       '</div>' +
-    '</div>' +
-    '<div class="card" style="margin-top:14px"><h3>تسجيل حمولة جديدة لهذا العميل</h3>' +
+    '</div></div>' +
+    '<div class="sheet-overlay" id="stmtLoadSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="تسجيل حمولة جديدة">' +
+      '<div class="sheet-head"><h3>تسجيل حمولة جديدة لهذا العميل</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
       '<form id="stmtLoadForm">' +
       '<div class="carried-line" id="stmtCarriedLine">الرصيد المرحّل: <span class="' + carried.cls + '">' + esc(carried.text) + '</span> — حمولة رقم ' + nextSeq + '</div>' +
       '<div class="form-grid">' +
@@ -2247,19 +2294,25 @@ function openStatement(id){
         '<div class="full"><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
       '</div>' +
       '<div class="total-preview" id="stmtLoadPreview">إجمالي الحمولة: 0 جنيه</div>' +
-      '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtLoadSaveBtn">حفظ الحمولة</button><button type="button" class="btn btn-outline btn-sm" id="stmtLoadCancelEdit" hidden>إلغاء التعديل</button></div>' +
+      '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtLoadSaveBtn">حفظ الحمولة</button><button type="button" class="btn btn-outline btn-sm" id="stmtLoadCancelEdit" hidden>إلغاء التعديل</button><button type="button" class="btn btn-outline btn-sm" data-sheet-close>إلغاء</button></div>' +
       '<div class="error" id="stmtLoadError"></div></form>' +
-    '</div>' +
-    '<div class="card" style="margin-top:14px"><h3>تسجيل دفعة</h3>' +
+    '</div></div>' +
+    '<div class="sheet-overlay" id="stmtPaySheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="تسجيل دفعة">' +
+      '<div class="sheet-head"><h3>تسجيل دفعة</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
       '<p class="muted" id="stmtPayCarried">الرصيد الحالي: <span class="' + carried.cls + '">' + esc(carried.text) + '</span></p>' +
       '<form id="stmtPayForm"><div class="form-grid">' +
         '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtPayAmount"></div>' +
         '<div><label for="stmtPayDate">التاريخ</label><input type="date" id="stmtPayDate"></div>' +
         '<div class="full"><label for="stmtPayNote">ملاحظة (حسبة)</label><input id="stmtPayNote" placeholder="مثال: حسبة قبل الحمولة"></div>' +
       '</div>' +
-      '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtPaySaveBtn">حفظ</button><button type="button" class="btn btn-outline btn-sm" id="stmtPayCancelEdit" hidden>إلغاء التعديل</button></div>' +
+      '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtPaySaveBtn">حفظ</button><button type="button" class="btn btn-outline btn-sm" id="stmtPayCancelEdit" hidden>إلغاء التعديل</button><button type="button" class="btn btn-outline btn-sm" data-sheet-close>إلغاء</button></div>' +
       '<div class="error" id="stmtPayError"></div></form>' +
-    '</div>';
+    '</div></div>' +
+    '<div class="sheet-overlay" id="stmtDeleteSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="حذف العميل نهائياً">' +
+      '<div class="sheet-head"><h3 style="color:var(--danger)">حذف العميل نهائياً</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
+      '<p class="muted">سيتم حذف العميل مع كل حمولاته والفلوس اللي اتدفعت له، ولا يمكن التراجع عن هذا الإجراء.</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-danger" id="stmtDeleteBtn">حذف العميل</button><button type="button" class="btn btn-outline btn-sm" data-sheet-close>إلغاء</button></div>' +
+    '</div></div>';
   /* لوحة تقرير العميل — شهرية + إجمالية + طباعة */
   var repPanelHtml =
     '<div class="card" id="stmtReportPanel" hidden style="margin-top:14px">' +
@@ -2285,10 +2338,16 @@ function openStatement(id){
     '<h2>كشف حساب — ' + esc(p.name) + ' <button type="button" class="edit-name-btn" id="stmtEditBtn" aria-label="تعديل بيانات العميل" title="تعديل بيانات العميل">✏️</button></h2>' +
     '<p class="muted">الهاتف: <span style="direction:ltr;unicode-bidi:isolate">' + esc(p.phone || '') + '</span></p>' +
     '<p style="font-size:19px;font-weight:700">الرصيد الحالي: <span class="' + carried.cls + '">' + esc(carried.text) + '</span></p>' +
-    '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
-    '<a class="btn btn-green" id="stmtWa-supplier" href="' + waHref + '" target="_blank" rel="noopener">إرسال كشف الحساب على واتساب</a>' +
-    ' <button type="button" class="btn btn-outline" id="stmtReportBtn">إصدار تقرير</button>' +
-    ' <button type="button" class="btn btn-gold" id="stmtFullReportBtn">تقرير شامل</button>' +
+    '<div class="stmt-actions">' +
+    '<button type="button" class="btn btn-gold btn-big" id="stmtNewLoadBtn">حمولة جديدة</button>' +
+    '<button type="button" class="btn btn-green btn-big" id="stmtNewPayBtn">تسجيل فلوس</button>' +
+    '</div>' +
+    '<a class="btn btn-green stmt-wa" id="stmtWa-supplier" href="' + waHref + '" target="_blank" rel="noopener">إرسال كشف الحساب على واتساب</a>' +
+    '<div class="stmt-secondary">' +
+    '<button type="button" class="btn btn-outline btn-sm" id="stmtReportBtn">إصدار تقرير</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" id="stmtFullReportBtn">تقرير شامل</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" id="stmtOpeningBtn">رصيد قديم</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" id="stmtDeleteOpenBtn" style="color:var(--danger);border-color:var(--red)">حذف العميل</button>' +
     '</div></div>' +
     repPanelHtml +
     '<div class="doc-panel" id="stmtPeriodPrintPanel" style="margin-top:14px"></div>' +
@@ -2297,13 +2356,8 @@ function openStatement(id){
     '<div class="doc-panel" id="stmtReceiptPanel" style="margin-top:14px"></div>' +
     '<div class="doc-panel" id="stmtDetailPanel" style="margin-top:14px"></div>' +
     '<div class="doc-panel" id="stmtReviewPanel" style="margin-top:14px"></div>' +
-    ctrlHtml +
     '<div class="card"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th><th>إجراءات</th></tr></thead><tbody>' + htmlRows + '</tbody></table></div></div>' +
-    '<div class="card" style="margin-top:14px;border:1.5px solid var(--red)">' +
-      '<h3 style="color:var(--danger)">حذف العميل نهائياً</h3>' +
-      '<p class="muted">سيتم حذف العميل مع كل حمولاته والفلوس اللي اتدفعت له، ولا يمكن التراجع عن هذا الإجراء.</p>' +
-      '<button type="button" class="btn btn-danger" id="stmtDeleteBtn">حذف العميل</button>' +
-    '</div>';
+    sheetsHtml;
   panel.hidden = false;
   listView.hidden = true;
   bindStatementHandlers(id, p, panel, listView);
@@ -2494,6 +2548,7 @@ function startLoadEdit(personId, loadId, panel){
   if (saveBtn) saveBtn.textContent = 'حفظ التعديل';
   var cancelBtn = panel.querySelector('#stmtLoadCancelEdit');
   if (cancelBtn) cancelBtn.hidden = false;
+  openSheet(panel.querySelector('#stmtLoadSheet'));
   panel.querySelector('#stmtLoadTons').focus();
 }
 function startPayEdit(personId, payId, panel){
@@ -2508,6 +2563,7 @@ function startPayEdit(personId, payId, panel){
   if (saveBtn) saveBtn.textContent = 'حفظ التعديل';
   var cancelBtn = panel.querySelector('#stmtPayCancelEdit');
   if (cancelBtn) cancelBtn.hidden = false;
+  openSheet(panel.querySelector('#stmtPaySheet'));
   panel.querySelector('#stmtPayAmount').focus();
 }
 function deleteLoad(personId, loadId, panel, listView){
@@ -2562,6 +2618,28 @@ function bindStatementHandlers(id, p, panel, listView){
   panel.querySelector('#stmtWa-supplier').addEventListener('click', function(){
     showToast('تم فتح واتساب لإرسال كشف الحساب');
   });
+  /* أزرار الإجراءات: كل نموذج يفتح في لوحته المنبثقة المركزة */
+  var loadSheet = panel.querySelector('#stmtLoadSheet');
+  var paySheet = panel.querySelector('#stmtPaySheet');
+  var openingSheet = panel.querySelector('#stmtOpeningSheet');
+  var editSheet = panel.querySelector('#stmtEditSheet');
+  var deleteSheet = panel.querySelector('#stmtDeleteSheet');
+  panel.querySelector('#stmtNewLoadBtn').addEventListener('click', function(){
+    openSheet(loadSheet);
+    panel.querySelector('#stmtLoadKg').focus();
+  });
+  panel.querySelector('#stmtNewPayBtn').addEventListener('click', function(){
+    openSheet(paySheet);
+    panel.querySelector('#stmtPayAmount').focus();
+  });
+  panel.querySelector('#stmtOpeningBtn').addEventListener('click', function(){ openSheet(openingSheet); });
+  panel.querySelector('#stmtDeleteOpenBtn').addEventListener('click', function(){ openSheet(deleteSheet); });
+  panel.querySelectorAll('.sheet-overlay').forEach(function(overlay){
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) closeSheet(overlay); });
+    overlay.querySelectorAll('[data-sheet-close]').forEach(function(b){
+      b.addEventListener('click', function(){ closeSheet(overlay); });
+    });
+  });
   panel.querySelectorAll('.load-row').forEach(function(row){
     row.addEventListener('click', function(){ showLoadDetail(row.dataset.loadId); });
   });
@@ -2582,7 +2660,8 @@ function bindStatementHandlers(id, p, panel, listView){
   /* (أ) تعديل بيانات العميل */
   var stmtEditForm = panel.querySelector('#stmtEditForm');
   panel.querySelector('#stmtEditBtn').addEventListener('click', function(){
-    stmtEditForm.hidden = !stmtEditForm.hidden;
+    stmtEditForm.hidden = false;
+    openSheet(editSheet);
   });
   /* الرصيد الافتتاحي القديم — زر أحمر «ليه» وزر أخضر «عليه»، والمبلغ يُحفظ بدايةً للحساب */
   var openingDir = 'leh';
@@ -2622,7 +2701,7 @@ function bindStatementHandlers(id, p, panel, listView){
     showToast('تم مسح الرصيد الافتتاحي');
   });
   panel.querySelector('#stmtEditCancel').addEventListener('click', function(){
-    stmtEditForm.hidden = true;
+    if (closeSheet(editSheet)) stmtEditForm.hidden = true;
   });
   panel.querySelector('#stmtEditSave').addEventListener('click', function(){
     var nm = panel.querySelector('#stmtEditName').value.trim();
@@ -2870,6 +2949,7 @@ function bindStatementHandlers(id, p, panel, listView){
     db.invoices = db.invoices.filter(function(x){ return x.personId !== id; });
     db.receipts = db.receipts.filter(function(x){ return x.personId !== id; });
     saveDB();
+    document.body.classList.remove('sheet-open');
     panel.hidden = true;
     listView.hidden = false;
     renderAll();

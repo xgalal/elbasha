@@ -750,10 +750,86 @@ function scheduleCloudSync(){
    - بعد المزامنة الأولية يبدأ مستمع لحظي (onSnapshot) فيستقبل أي تعديل من جهاز آخر فور وصوله. */
 var cloudUnsubscribe = null;
 var cloudListenUid = null;
+var controlUnsubscribe = null;
+var controlListenUid = null;
+/* هوية شوهد مستندها السحابي موجوداً في هذه الجلسة — اختفاؤه بعدها يعني حذفاً من لوحة التحكم */
+var cloudDocSeenUid = null;
+var wipeInProgress = false;
 function stopCloudListener(){
   try { if (cloudUnsubscribe) cloudUnsubscribe(); } catch (e) {}
   cloudUnsubscribe = null;
   cloudListenUid = null;
+  try { if (controlUnsubscribe) controlUnsubscribe(); } catch (e) {}
+  controlUnsubscribe = null;
+  controlListenUid = null;
+}
+/* مسح فوري لصفحة المستخدم وبياناته المحلية (v46) عند حذف بياناته من لوحة التحكم أو طرده منها:
+   يُلغى أي حفظ سحابي معلّق وتتوقف المستمعات حتى لا تُبعث البيانات المحذوفة من جديد، وتُعرض الصفحة فارغة.
+   الحذف: مستخدم جوجل يُسجَّل خروجه، والمجهول يبقى بهويته على بيانات فارغة.
+   الطرد: تسجيل خروج دائماً حتى يترك المجهول هويته، وبيانات السحابة تبقى كما هي وترجع عند الدخول من جديد. */
+function wipeLocalDataAndSignOut(kind){
+  if (wipeInProgress) return;
+  wipeInProgress = true;
+  try {
+    if (cloudSyncTimer) { clearTimeout(cloudSyncTimer); cloudSyncTimer = null; }
+    stopCloudListener();
+    cloudDocSeenUid = null;
+    var wasGoogle = isGoogleUser(firebaseUser);
+    db = emptyDB();
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+    try { localStorage.removeItem(MIGRATED_KEY); } catch (e) {}
+    closeAccountPopover();
+    closeDrawer();
+    renderAll();
+    if (kind === 'kick' || wasGoogle) {
+      firebaseUser = null;
+      profileReloadUid = null;
+      anonSignInTried = false;
+      updateAuthUI();
+      if (firebaseAvailable()) {
+        var authObj = firebase.auth();
+        if (authObj && typeof authObj.signOut === 'function') {
+          var p = authObj.signOut();
+          if (p && p.catch) p.catch(function(){});
+        }
+      }
+    } else {
+      updateAuthUI();
+    }
+    showToast(kind === 'kick' ? 'سجّلت الإدارة خروجك من هذا الحساب' : 'حُذفت بيانات هذا الحساب من الإدارة', 6000);
+  } catch (e) {}
+  wipeInProgress = false;
+}
+/* مستمع إشارة الطرد من لوحة التحكم: مستند users/{uid}/data/control فيه وقت الإشارة kickAt.
+   الإشارة الأحدث من آخر إشارة منفَّذة على هذا الجهاز تُنفَّذ فوراً — ولو وصلت والمستخدم غير متصل
+   أو التطبيق مغلق تُنفَّذ عند أول فتح واتصال، ولا تتكرر على الجلسة نفسها بعد تنفيذها. */
+var KICK_HANDLED_PREFIX = 'elbasha-kick-handled-';
+function startControlListener(user){
+  try {
+    if (!firebaseAvailable() || !user) return;
+    if (controlUnsubscribe && controlListenUid === user.uid) return;
+    try { if (controlUnsubscribe) controlUnsubscribe(); } catch (e) {}
+    controlUnsubscribe = null;
+    var ref;
+    try { ref = firebase.firestore().doc('users/' + user.uid + '/data/control'); } catch (e) { return; }
+    if (!ref || typeof ref.onSnapshot !== 'function') return;
+    var uid = user.uid;
+    controlListenUid = uid;
+    controlUnsubscribe = ref.onSnapshot(function(snap){
+      try {
+        if (!firebaseUser || firebaseUser.uid !== uid) return;
+        if (!snap || !snap.exists) return;
+        var data = snap.data();
+        var kickAt = (data && +data.kickAt) || 0;
+        if (!kickAt) return;
+        var handled = 0;
+        try { handled = +localStorage.getItem(KICK_HANDLED_PREFIX + uid) || 0; } catch (e) {}
+        if (kickAt <= handled) return;
+        try { localStorage.setItem(KICK_HANDLED_PREFIX + uid, String(kickAt)); } catch (e) {}
+        wipeLocalDataAndSignOut('kick');
+      } catch (e) {}
+    });
+  } catch (e) {}
 }
 /* حقول وصفية سحابية فقط (_serverTs وexpireAt) — تُحذف عند القراءة فلا تدخل البيانات المحلية ولا المقارنات ولا الدمج */
 function stripCloudMeta(data){
@@ -877,9 +953,19 @@ function startCloudListener(user){
     cloudListenUid = uid;
     cloudUnsubscribe = ref.onSnapshot(function(snap){
       try {
-        if (firstSnap) { firstSnap = false; return; }
         if (!firebaseUser || firebaseUser.uid !== uid) return;
-        if (!snap || !snap.exists) return;
+        if (snap && snap.exists) cloudDocSeenUid = uid;
+        if (firstSnap) { firstSnap = false; return; }
+        if (!snap || !snap.exists) {
+          /* حذف من لوحة التحكم أثناء فتح التطبيق: المستند كان موجوداً ثم اختفى — تُمسح الصفحة فوراً.
+             جلسة جديدة فارغة لم يكن لها مستند أصلاً لا تتأثر. */
+          if (cloudDocSeenUid === uid && (!isDbEmpty(db) || isGoogleUser(firebaseUser))) {
+            wipeLocalDataAndSignOut('deleted');
+          } else if (cloudDocSeenUid === uid) {
+            cloudDocSeenUid = null;
+          }
+          return;
+        }
         var data = snap.data();
         if (!data || typeof data !== 'object') return;
         var remoteTs = data._updatedAt || 0;
@@ -897,6 +983,7 @@ function syncFromCloud(user){
   var ref = cloudDocRef();
   if (!ref) return;
   startCloudListener(user);
+  startControlListener(user);
   try {
     var migratedUid = null;
     try { migratedUid = localStorage.getItem(MIGRATED_KEY); } catch (e) {}
@@ -909,6 +996,7 @@ function syncFromCloud(user){
         if (snap && snap.exists) {
           var data = snap.data();
           if (data && typeof data === 'object') {
+            cloudDocSeenUid = user.uid;
             /* فتح التطبيق نشاط: مستند المجهول الموجود يتجدد انتهاؤه بتحديث الحقل فقط،
                ومستند حساب جوجل يُنظَّف من أي expireAt قديم حتى لا تُمسح بياناته أبداً */
             if (isAnonUser(user)) renewAnonExpiry(ref);
@@ -925,7 +1013,13 @@ function syncFromCloud(user){
             done();
           }
         } else {
-          /* لا مستند سحابي بعد: يُنشأ فقط إن كانت على الجهاز بيانات حقيقية — جلسة مجهولة فارغة لا تُنشئ مستنداً */
+          /* لا مستند سحابي: إن كانت هذه الهوية قد زامنت من قبل (علامة الترحيل باسمها) وعلى الجهاز بيانات،
+             فالمستند حُذف من لوحة التحكم أثناء غياب المستخدم — تُمسح الصفحة فوراً ولا تُرفع البيانات من جديد.
+             جلسة جديدة فارغة أو بيانات لم تُزامن بعد لا تتأثر: تُرفع البيانات كما هي عند وجودها. */
+          if (migrated && !isDbEmpty(db)) {
+            wipeLocalDataAndSignOut('deleted');
+            return;
+          }
           if (!isDbEmpty(db)) {
             var up = ref.set(cloudPayload(user));
             if (up && up.then) up.then(done, function(){});
@@ -1061,7 +1155,9 @@ function renderAdmin(){
       var photo = (isGoogle && acc.photo) ? '<img class="admin-photo" src="' + esc(acc.photo) + '" alt="" referrerpolicy="no-referrer">' : '';
       var isSelf = !!(firebaseUser && row.uid === firebaseUser.uid);
       var action = isSelf ? '<span class="admin-meta">حسابك الحالي</span>' :
-        '<button type="button" class="btn btn-outline btn-sm" data-admin-del="' + esc(row.uid) + '">حذف البيانات</button>';
+        '<div style="display:flex;gap:6px;flex:none">' +
+        '<button type="button" class="btn btn-outline btn-sm" data-admin-kick="' + esc(row.uid) + '" data-admin-google="' + (isGoogle ? '1' : '') + '">تسجيل خروج</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-admin-del="' + esc(row.uid) + '">حذف البيانات</button></div>';
       htmlRows += '<div class="person-row"><div style="display:flex;align-items:center;gap:10px;min-width:0">' + photo +
         '<div style="min-width:0"><div class="nm">' + name + '</div><div class="admin-meta">' + sub + ' • ' + clients + ' عملاء • ' + loads + ' حمولات • آخر تحديث ' + lastUp + '</div></div></div>' +
         action + '</div>';
@@ -1074,6 +1170,9 @@ function renderAdmin(){
     listEl.innerHTML = htmlRows || '<p class="muted">لا توجد حسابات بعد.</p>';
     listEl.querySelectorAll('[data-admin-del]').forEach(function(b){
       b.addEventListener('click', function(){ deleteAdminAccount(b.dataset.adminDel, b); });
+    });
+    listEl.querySelectorAll('[data-admin-kick]').forEach(function(b){
+      b.addEventListener('click', function(){ kickAdminAccount(b.dataset.adminKick, b); });
     });
   };
   var fail = function(){
@@ -1124,6 +1223,9 @@ function deleteAdminAccount(uid, btn){
     var fsdb = firebase.firestore();
     var mainDel = fsdb.doc('users/' + uid + '/data/main').delete();
     var diagDel = fsdb.doc('users/' + uid + '/data/diag').delete();
+    /* مستند التحكم يُحذف مع البيانات حتى لا تبقى إشارة طرد قديمة تطرد الحساب عند عودته */
+    var controlDel = fsdb.doc('users/' + uid + '/data/control').delete();
+    if (controlDel && controlDel.catch) controlDel.catch(function(){});
     var after = function(){
       showToast('تم حذف بيانات الحساب');
       renderAdmin();
@@ -1131,6 +1233,26 @@ function deleteAdminAccount(uid, btn){
     if (mainDel && mainDel.then) mainDel.then(function(){
       if (diagDel && diagDel.then) diagDel.then(after, after); else after();
     }, function(){ showToast('تعذر حذف بيانات الحساب — حاول مجدداً'); });
+    else after();
+  } catch (e) {}
+}
+/* تسجيل خروج قسري من لوحة التحكم (v46): إشارة طرد في مستند تحكم الحساب، فيمسح تطبيقه صفحته
+   وبياناته المحلية ويسجّل خروجه فور وصولها — وبياناته السحابية تبقى وترجع عند الدخول من جديد.
+   مستند تحكم المجهول يحمل expireAt نفسه حتى ينتهي مع بياناته بعد 7 أيام من آخر نشاط. */
+function kickAdminAccount(uid, btn){
+  try {
+    if (!isAdminUser(firebaseUser) || !firebaseAvailable() || !uid) return;
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = '1';
+      btn.textContent = 'تأكيد تسجيل الخروج؟';
+      setTimeout(function(){ try { delete btn.dataset.armed; btn.textContent = 'تسجيل خروج'; } catch (e) {} }, 5000);
+      return;
+    }
+    var control = { kickAt: Date.now() };
+    if (!btn.dataset.adminGoogle) { var exp = anonExpireAt(); if (exp) control.expireAt = exp; }
+    var p = firebase.firestore().doc('users/' + uid + '/data/control').set(control);
+    var after = function(){ showToast('تم إرسال تسجيل الخروج إلى الحساب'); renderAdmin(); };
+    if (p && p.then) p.then(after, function(){ showToast('تعذر إرسال تسجيل الخروج — تأكد من نشر قواعد Firestore الجديدة'); });
     else after();
   } catch (e) {}
 }
@@ -1419,6 +1541,7 @@ function checkGoogleRedirectResult(){
 }
 function signOutGoogle(){
   try {
+    if (cloudSyncTimer) { clearTimeout(cloudSyncTimer); cloudSyncTimer = null; }
     stopCloudListener();
     /* امسح البيانات المحلية قبل الخروج حتى لا تظهر بيانات الحساب بعد الخروج */
     firebaseUser = null;

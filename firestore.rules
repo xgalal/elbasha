@@ -15,6 +15,9 @@ service cloud.firestore {
       allow get, create, update: if request.auth != null && request.auth.uid == userId;
       // لوحة تحكم جلال: بمعرّف حسابه، أو ببريده الموثّق كشبكة أمان.
       allow read, delete: if isAdmin();
+      // إشارة تسجيل الخروج القسري: الأدمن يكتب مستند التحكم فقط لأي مستخدم،
+      // من غير توسيع صلاحياته على مستند البيانات main.
+      allow create, update: if isAdmin() && docId == 'control';
     }
     match /users/{userId} {
       allow list: if isAdmin();

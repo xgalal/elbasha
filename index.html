@@ -342,6 +342,11 @@ body.sheet-open{overflow:hidden}
   #printRoot .doc-head img{display:block;width:84px;height:84px;max-width:84px;max-height:84px;object-fit:contain;margin:0 auto 4px}
   #printRoot .doc-title{color:#111111}
   #printRoot .doc-sub{color:#555555}
+  /* الفاتورة المطبوعة (التصميم المعتمد): الشعار على الشمال واسم الشركة وعنوان الفاتورة على اليمين */
+  #printRoot .doc-head-invoice{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;text-align:right;padding-bottom:14px}
+  #printRoot .doc-head-invoice img{width:100px;height:100px;max-width:100px;max-height:100px;margin:0;flex:none}
+  #printRoot .doc-head-invoice .doc-title{font-size:30px}
+  #printRoot .doc-head-invoice .doc-sub{font-size:15px}
   #printRoot .doc-kv{border-bottom:1px dashed #bbbbbb;break-inside:avoid}
   #printRoot .doc-kv .k{color:#444444}
   #printRoot .doc-kv .v{color:#111111}
@@ -2046,10 +2051,10 @@ function openDoc(panel){
   closeAllDocs();
   if (panel) panel.classList.add('doc-open');
 }
-function docHead(title, sub){
+function docHead(title, sub, cls){
   /* اسم الشركة يظهر مرة واحدة في العنوان — لا يتكرر في السطر الفرعي */
   if (sub === 'شركة الباشا لتجارة الكرتون') sub = '';
-  return '<div class="doc-head"><img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون"><div class="doc-title">شركة الباشا لتجارة الكرتون</div><div class="doc-sub">' + esc(title) + '</div>' + (sub ? '<div class="doc-sub">' + esc(sub) + '</div>' : '') + '</div>';
+  return '<div class="doc-head' + (cls ? ' ' + cls : '') + '"><img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون"><div class="doc-head-text"><div class="doc-title">شركة الباشا لتجارة الكرتون</div><div class="doc-sub">' + esc(title) + '</div>' + (sub ? '<div class="doc-sub">' + esc(sub) + '</div>' : '') + '</div></div>';
 }
 function docSign(){
   return '<div class="sig-row"><div class="sig-box"><div class="sig-line">توقيع / اعتماد أحمد الباشا</div></div><div class="stamp-box"><div class="stamp-frame">ختم الشركة</div></div></div>';
@@ -2438,7 +2443,7 @@ function invoiceWaText(inv, p){
 }
 function buildInvoiceHTML(inv, p){
   var cb = balanceLabel(inv.carriedBefore);
-  var html = '<div class="doc">' + docHead('فاتورة — حمولة رقم ' + inv.seq, 'شركة الباشا لتجارة الكرتون') +
+  var html = '<div class="doc">' + docHead('فاتورة — حمولة رقم ' + inv.seq, 'شركة الباشا لتجارة الكرتون', 'doc-head-invoice') +
     docKV('العميل', esc(p.name)) +
     docKV('رقم الهاتف', '<span dir="ltr">' + esc(p.phone || '') + '</span>') +
     docKV('تاريخ الحمولة', esc(fmtDate(inv.date))) +

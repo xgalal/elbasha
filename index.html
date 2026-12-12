@@ -228,6 +228,20 @@ section.tab.active{animation:viewIn .35s ease both}
 .splash-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-light));animation:splashFill 2.4s ease forwards}
 @keyframes splashFill{from{width:0}to{width:100%}}
 .splash-credit{position:absolute;bottom:28px;left:0;right:0;text-align:center;color:var(--muted);font-size:15px;font-weight:700}
+/* بوابة الصيانة: أول ما يراه الزائر، فوق شاشة الافتتاح، ولا يمر إلا بكود لوحة التحكم الداخلية */
+.maint-gate{position:fixed;inset:0;z-index:450;display:flex;align-items:center;justify-content:center;padding:20px;background-color:var(--bg);background-image:radial-gradient(720px 460px at 8% -8%,rgba(201,162,39,.16),rgba(201,162,39,0) 62%),radial-gradient(560px 560px at 102% 104%,rgba(245,166,35,.12),rgba(245,166,35,0) 62%);overflow-y:auto}
+.maint-card{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px 24px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.35);animation:splashPop .6s var(--spring) both}
+.maint-logo{width:118px;height:118px;object-fit:contain}
+.maint-title{font-family:"Changa",sans-serif;font-size:34px;font-weight:800;line-height:1.45;background:linear-gradient(180deg,var(--gold-light),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.maint-sub{color:var(--muted);font-size:15px;margin:6px 0 4px}
+.maint-card label{text-align:start}
+.maint-card input{text-align:center;font-size:20px;font-weight:700;letter-spacing:4px}
+.maint-card .btn{width:100%;margin-top:14px}
+.maint-error{display:none;color:var(--error-ink);background:#EF444422;border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:12px;font-weight:700}
+.maint-error.show{display:block}
+.maint-card.shake{animation:maintShake .4s ease}
+@keyframes maintShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media (prefers-reduced-motion: reduce){.maint-card,.maint-card.shake{animation:none}}
 /* نافذة الدخول: علامة صح خضراء ترسم ببطء — ونافذة الخروج مختلفة تماماً: باب يفتح وسهم يغادر */
 .auth-celebration{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
 .auth-celebration[hidden]{display:none}
@@ -380,6 +394,83 @@ body.sheet-open{overflow:hidden}
 </style>
 </head>
 <body>
+<!-- بوابة الصيانة: تظهر قبل أي محتوى، وتُتخطى بكود لوحة التحكم الداخلية لجلسة واحدة -->
+<div class="maint-gate" id="maintGate" role="dialog" aria-modal="true" aria-labelledby="maintTitle">
+  <div class="maint-card" id="maintCard">
+    <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون" class="maint-logo">
+    <div class="maint-title" id="maintTitle">التطبيق في صيانة</div>
+    <p class="maint-sub">نقوم حاليًا بإجراء تحديثات على التطبيق، وسنعود قريبًا بإذن الله.</p>
+    <form id="maintForm" autocomplete="off">
+      <label for="maintCode">كود لوحة التحكم الداخلية</label>
+      <input id="maintCode" type="password" inputmode="numeric" autocomplete="off" dir="ltr">
+      <button class="btn btn-gold" type="submit">دخول</button>
+      <div class="maint-error" id="maintError" role="alert">الكود غير صحيح</div>
+    </form>
+  </div>
+</div>
+<script>
+(function(){
+  var gate = document.getElementById('maintGate');
+  if (!gate) return;
+  var KEY = 'elbasha-maint-ok';
+  try {
+    if (sessionStorage.getItem(KEY) === '1') { gate.remove(); return; }
+  } catch (e) {}
+  document.documentElement.style.overflow = 'hidden';
+  var form = document.getElementById('maintForm');
+  var input = document.getElementById('maintCode');
+  var error = document.getElementById('maintError');
+  var card = document.getElementById('maintCard');
+  /* بصمة الكود فقط — الكود نفسه لا يُكتب في الملف */
+  var EXPECTED_SHA256 = '75207bd374d4e68dbc510936870f964e65a258a84be4ecc911000d3c6ea96c0b';
+  var EXPECTED_FALLBACK = 'd1ed5b334f270f11';
+  function normalize(v){
+    return String(v || '').replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x660); })
+      .replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) - 0x6F0); }).trim();
+  }
+  function fallbackHash(s){
+    var a = 0x811c9dc5, b = 5381, i, c;
+    for (i = 0; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      a = Math.imul(a ^ c, 0x01000193) >>> 0;
+      b = (Math.imul(b, 33) ^ c) >>> 0;
+    }
+    function hex(n){ return ('0000000' + n.toString(16)).slice(-8); }
+    return hex(a) + hex(b);
+  }
+  function unlock(){
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    document.documentElement.style.overflow = '';
+    gate.remove();
+  }
+  function reject(){
+    error.classList.add('show');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+    input.select();
+  }
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var code = normalize(input.value);
+    if (!code) { reject(); return; }
+    if (window.crypto && crypto.subtle && crypto.subtle.digest && window.TextEncoder) {
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode(code)).then(function(buf){
+        var hex = Array.prototype.map.call(new Uint8Array(buf), function(x){
+          return ('0' + x.toString(16)).slice(-2);
+        }).join('');
+        if (hex === EXPECTED_SHA256) unlock(); else reject();
+      }).catch(function(){
+        if (fallbackHash(code) === EXPECTED_FALLBACK) unlock(); else reject();
+      });
+    } else if (fallbackHash(code) === EXPECTED_FALLBACK) {
+      unlock();
+    } else {
+      reject();
+    }
+  });
+})();
+</script>
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-inner">
     <img src="logo.png" alt="شعار الباشا" class="splash-logo">

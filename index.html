@@ -1856,9 +1856,22 @@ function clientOpening(id){
   var p = db.suppliers.find(function(x){ return x.id === id; });
   return p ? (+p.opening || 0) : 0;
 }
+/* «وصل له» المدمج مع الحمولة (من v58): مبلغ محفوظ على الحمولة نفسها كعملية واحدة — الحمولات القديمة من غير الحقل ده وفلوسها دفعة منفصلة مربوطة بها كما هي */
+function loadPaidWith(l){
+  return (l && typeof l.paidWith === 'number') ? l.paidWith : 0;
+}
+function linkedLoadPayments(loadId){
+  return db.payments.filter(function(pm){ return pm.loadId === loadId; });
+}
+function loadPaidTotal(l){
+  if (l && typeof l.paidWith === 'number') return l.paidWith;
+  var t = 0;
+  linkedLoadPayments(l.id).forEach(function(pm){ t = round2(t + pm.amount); });
+  return t;
+}
 function balanceOf(id){
   var loadsTotal = 0, paysTotal = 0;
-  db.loads.forEach(function(l){ if (l.personId === id) loadsTotal = round2(loadsTotal + l.total); });
+  db.loads.forEach(function(l){ if (l.personId === id) { loadsTotal = round2(loadsTotal + l.total); paysTotal = round2(paysTotal + loadPaidWith(l)); } });
   db.payments.forEach(function(p){ if (p.personId === id) paysTotal = round2(paysTotal + p.amount); });
   var opening = clientOpening(id);
   return { loads: loadsTotal, pays: paysTotal, opening: opening, bal: round2(opening + loadsTotal - paysTotal) };
@@ -1909,7 +1922,7 @@ function movementsOf(id){
   rows.sort(function(a, b){ return (a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i); });
   var running = 0;
   rows.forEach(function(r){
-    if (r.kind === 'load') running = round2(running + r.data.total); else if (r.kind === 'pay') running = round2(running - r.data.amount); else running = round2(running + r.data.amount);
+    if (r.kind === 'load') running = round2(running + r.data.total - loadPaidWith(r.data)); else if (r.kind === 'pay') running = round2(running - r.data.amount); else running = round2(running + r.data.amount);
     r.running = running;
   });
   return rows;
@@ -2115,7 +2128,7 @@ function personMonthStats(id, prefix){
   db.loads.forEach(function(l){
     if (l.personId !== id) return;
     if (prefix && l.date.slice(0, 7) !== prefix) return;
-    tons = round2(tons + loadQty(l)); tot = round2(tot + l.total);
+    tons = round2(tons + loadQty(l)); tot = round2(tot + l.total); pays = round2(pays + loadPaidWith(l));
   });
   db.payments.forEach(function(pm){
     if (pm.personId !== id) return;
@@ -2148,7 +2161,7 @@ function personStatsRange(id, from, to){
   db.loads.forEach(function(l){
     if (l.personId !== id) return;
     if (l.date < from || l.date > to) return;
-    tons = round2(tons + loadQty(l)); tot = round2(tot + l.total);
+    tons = round2(tons + loadQty(l)); tot = round2(tot + l.total); pays = round2(pays + loadPaidWith(l));
   });
   db.payments.forEach(function(pm){
     if (pm.personId !== id) return;
@@ -2160,7 +2173,7 @@ function personStatsRange(id, from, to){
 /* الرصيد المرحّل قبل بداية فترة (التشيك على الحساب السابق) */
 function balanceBeforeDate(id, from){
   var bal = clientOpening(id);
-  db.loads.forEach(function(l){ if (l.personId === id && l.date < from) bal = round2(bal + l.total); });
+  db.loads.forEach(function(l){ if (l.personId === id && l.date < from) bal = round2(bal + l.total - loadPaidWith(l)); });
   db.payments.forEach(function(p){ if (p.personId === id && p.date < from) bal = round2(bal - p.amount); });
   return bal;
 }
@@ -2311,7 +2324,12 @@ function openStatement(id){
       var l = r.data;
       var seq = loadSeq(l);
       desc = 'حمولة رقم ' + seq + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن';
-      amt = l.total; running += amt;
+      amt = l.total;
+      if (loadPaidWith(l) > 0) {
+        desc += ' = ' + fmt(l.total) + ' جنيه — وصل له ' + fmt(loadPaidWith(l)) + ' جنيه — المتبقي منها ' + fmt(round2(l.total - loadPaidWith(l))) + ' جنيه';
+        amt = round2(l.total - loadPaidWith(l));
+      }
+      running += amt;
     } else if (r.kind === 'opening') {
       desc = 'رصيد افتتاحي (حساب قديم)';
       amt = r.data.amount; running += amt;
@@ -2338,7 +2356,7 @@ function openStatement(id){
   rows.forEach(function(r){
     if (r.kind === 'load') {
       var l = r.data;
-      waLines.push(fmtDate(r.date) + ': حمولة رقم ' + loadSeq(l) + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه');
+      waLines.push(fmtDate(r.date) + ': حمولة رقم ' + loadSeq(l) + ' — ' + qtyText(l.tons, l.kg) + ' × ' + fmt(l.pricePerTon) + ' جنيه/طن = ' + fmt(l.total) + ' جنيه' + (loadPaidWith(l) > 0 ? ' — وصل له ' + fmt(loadPaidWith(l)) + ' جنيه — المتبقي منها ' + fmt(round2(l.total - loadPaidWith(l))) + ' جنيه' : ''));
     } else if (r.kind === 'opening') {
       waLines.push('رصيد افتتاحي (حساب قديم): ' + balanceLabel(r.data.amount).text);
     } else {
@@ -2581,6 +2599,7 @@ function showLoadDetail(loadId){
     docKV('الوزن', esc(qtyText(l.tons, l.kg))) +
     docKV('سعر الطن', fmt(l.pricePerTon) + ' جنيه') +
     docKV('مبلغ الحمولة', fmt(l.total) + ' جنيه') +
+    (loadPaidWith(l) > 0 ? docKV('وصل له مع الحمولة', fmt(loadPaidWith(l)) + ' جنيه') + docKV('المتبقي منها', fmt(round2(l.total - loadPaidWith(l))) + ' جنيه') : '') +
     docKV('الرصيد قبلها', '<span class="' + bl.cls + '">' + esc(bl.text) + '</span>') +
     docKV('الرصيد بعدها', '<span class="' + al.cls + '">' + esc(al.text) + '</span>') +
     (l.note ? docKV('ملاحظة', esc(l.note)) : '') +
@@ -2616,7 +2635,7 @@ function showReview(loadId){
   for (var i = idx; i < rows.length; i++) {
     var r = rows[i];
     var desc = '', amt = 0;
-    if (r.kind === 'load') { desc = 'حمولة رقم ' + loadSeq(r.data) + ' — ' + qtyText(r.data.tons, r.data.kg) + ' × ' + fmt(r.data.pricePerTon) + ' جنيه/طن'; amt = r.data.total; }
+    if (r.kind === 'load') { desc = 'حمولة رقم ' + loadSeq(r.data) + ' — ' + qtyText(r.data.tons, r.data.kg) + ' × ' + fmt(r.data.pricePerTon) + ' جنيه/طن'; amt = r.data.total; if (loadPaidWith(r.data) > 0) { desc += ' = ' + fmt(r.data.total) + ' جنيه — وصل له ' + fmt(loadPaidWith(r.data)) + ' جنيه — المتبقي منها ' + fmt(round2(r.data.total - loadPaidWith(r.data))) + ' جنيه'; amt = round2(r.data.total - loadPaidWith(r.data)); } }
     else { desc = 'فلوس دفعتها' + (r.data.note ? ' — ' + esc(r.data.note) : ''); amt = -r.data.amount; }
     var rl = balanceLabel(r.running);
     html += '<tr><td class="num" data-label="التاريخ">' + esc(fmtDate(r.date)) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
@@ -2644,11 +2663,20 @@ function recomputeInvoices(personId){
     if (r.kind !== 'load') return;
     var inv = db.invoices.find(function(x){ return x.loadId === r.data.id; });
     if (!inv) return;
-    inv.carriedBefore = round2(r.running - r.data.total);
     inv.loadTons = r.data.tons; inv.loadKg = r.data.kg;
     inv.pricePerTon = r.data.pricePerTon; inv.loadTotal = r.data.total;
     inv.date = r.data.date; inv.seq = loadSeq(r.data);
-    inv.balanceAfter = round2(r.running - (inv.paidWithLoad || 0));
+    if (typeof r.data.paidWith === 'number') {
+      /* عملية مدمجة: الرصيد الجاري بعدها شامل «وصل له» أصلاً */
+      inv.paidWithLoad = r.data.paidWith;
+      inv.carriedBefore = round2(r.running - r.data.total + r.data.paidWith);
+      inv.balanceAfter = r.running;
+    } else {
+      /* حمولة قديمة: «وصل له» دفعة منفصلة مربوطة بها كما هي */
+      inv.paidWithLoad = loadPaidTotal(r.data);
+      inv.carriedBefore = round2(r.running - r.data.total);
+      inv.balanceAfter = round2(r.running - inv.paidWithLoad);
+    }
     touch(inv);
   });
 }
@@ -2664,7 +2692,7 @@ function startLoadEdit(personId, loadId, panel){
   panel.querySelector('#stmtLoadTons').value = l.tons;
   panel.querySelector('#stmtLoadKg').value = l.kg;
   panel.querySelector('#stmtLoadPrice').value = l.pricePerTon;
-  panel.querySelector('#stmtLoadPaid').value = '';
+  panel.querySelector('#stmtLoadPaid').value = loadPaidTotal(l) > 0 ? loadPaidTotal(l) : '';
   panel.querySelector('#stmtLoadNote').value = l.note || '';
   var saveBtn = panel.querySelector('#stmtLoadSaveBtn');
   if (saveBtn) saveBtn.textContent = 'حفظ التعديل';
@@ -2694,7 +2722,7 @@ function deleteLoad(personId, loadId, panel, listView){
   var tripIds = trips.map(function(t){ return t.id; });
   var delCount = 0;
   db.factories.forEach(function(f){ (f.deliveries || []).forEach(function(d){ if (tripIds.indexOf(d.diaryTripId) !== -1) delCount++; }); });
-  var msg = 'سيتم حذف حمولة رقم ' + seq + ' (' + qtyText(l.tons, l.kg) + ' — ' + fmt(l.total) + ' جنيه) نهائياً مع فاتورتها' +
+  var msg = 'سيتم حذف حمولة رقم ' + seq + ' (' + qtyText(l.tons, l.kg) + ' — ' + fmt(l.total) + ' جنيه' + (loadPaidWith(l) > 0 ? ' — وصل له ' + fmt(loadPaidWith(l)) + ' جنيه' : '') + ') نهائياً مع فاتورتها' +
     (trips.length ? ' و ' + trips.length + ' نقلة يومية مرتبطة و ' + delCount + ' توريد مصنع' : '') + '. هل أنت متأكد؟';
   if (!confirm(msg)) return;
   trips.forEach(function(t){
@@ -2855,6 +2883,10 @@ function bindStatementHandlers(id, p, panel, listView){
     if (paid < 0) { preview.textContent = 'تنبيه: المبلغ لا يكون سالباً.'; return; }
     var total = calcTotal(tons, kg, price);
     var carriedNow = balanceOf(id).bal;
+    if (stmtEditingLoadId) {
+      var exPreview = db.loads.find(function(x){ return x.id === stmtEditingLoadId; });
+      if (exPreview) carriedNow = round2(carriedNow - (exPreview.total - loadPaidTotal(exPreview)));
+    }
     var after = carriedNow + total - paid;
     var txt = 'إجمالي الحمولة: ' + fmt(total) + ' جنيه';
     if (paid > 0) txt += ' — المتبقي منها: ' + fmt(total - paid) + ' جنيه';
@@ -2891,6 +2923,27 @@ function bindStatementHandlers(id, p, panel, listView){
       ex.date = date; ex.tons = tons; ex.kg = kg; ex.pricePerTon = price;
       ex.total = calcTotal(tons, kg, price);
       ex.note = note;
+      if (typeof ex.paidWith === 'number') {
+        /* عملية مدمجة: «وصل له» يتعدل على الحمولة نفسها */
+        ex.paidWith = paid;
+      } else {
+        /* حمولة قديمة: «وصل له» دفعة منفصلة مربوطة بها — تُحدَّث أو تُنشأ أو تُحذف من غير دمج رجعي */
+        var linkedPays = linkedLoadPayments(ex.id);
+        if (paid > 0) {
+          if (linkedPays.length) {
+            linkedPays[0].amount = paid; linkedPays[0].date = date;
+            if (note) linkedPays[0].note = note;
+            touch(linkedPays[0]);
+            linkedPays.slice(1).forEach(function(extra){ addTombstone('payments', extra.id); });
+            if (linkedPays.length > 1) db.payments = db.payments.filter(function(pm){ return linkedPays.slice(1).indexOf(pm) === -1; });
+          } else {
+            db.payments.push(touch({ id: uid(), personId: id, loadId: ex.id, date: date, amount: paid, note: note || 'فلوس من حق الحمولة' }));
+          }
+        } else if (linkedPays.length) {
+          linkedPays.forEach(function(oldPay){ addTombstone('payments', oldPay.id); });
+          db.payments = db.payments.filter(function(pm){ return pm.loadId !== ex.id; });
+        }
+      }
       touch(ex);
       recomputeInvoices(id);
       stmtEditingLoadId = null;
@@ -2901,20 +2954,16 @@ function bindStatementHandlers(id, p, panel, listView){
       return;
     }
     var carriedBefore = balanceOf(id).bal;
+    /* عملية واحدة مدمجة: «وصل له» يتحفظ على الحمولة نفسها، من غير دفعة منفصلة في كشف الحساب */
     var load = {
       id: uid(), personId: id,
       date: date, tons: tons, kg: kg, pricePerTon: price,
       total: calcTotal(tons, kg, price),
+      paidWith: paid,
       note: note
     };
     touch(load);
     db.loads.push(load);
-    if (paid > 0) {
-      db.payments.push(touch({
-        id: uid(), personId: id, loadId: load.id,
-        date: date, amount: paid, note: note || 'فلوس من حق الحمولة'
-      }));
-    }
     var inv = {
       id: uid(), personId: id, loadId: load.id, seq: loadSeq(load), date: date,
       carriedBefore: carriedBefore, loadTons: tons, loadKg: kg, pricePerTon: price,
@@ -3024,7 +3073,7 @@ function bindStatementHandlers(id, p, panel, listView){
     if (!rows.length) html += '<tr><td colspan="4" class="muted" data-label="">لا توجد عمليات بعد لهذا العميل.</td></tr>';
     rows.forEach(function(r){
       var desc = '', amt = 0;
-      if (r.kind === 'load') { desc = 'حمولة رقم ' + loadSeq(r.data) + ' — ' + qtyText(r.data.tons, r.data.kg) + ' × ' + fmt(r.data.pricePerTon) + ' جنيه/طن'; amt = r.data.total; }
+      if (r.kind === 'load') { desc = 'حمولة رقم ' + loadSeq(r.data) + ' — ' + qtyText(r.data.tons, r.data.kg) + ' × ' + fmt(r.data.pricePerTon) + ' جنيه/طن'; amt = r.data.total; if (loadPaidWith(r.data) > 0) { desc += ' = ' + fmt(r.data.total) + ' جنيه — وصل له ' + fmt(loadPaidWith(r.data)) + ' جنيه — المتبقي منها ' + fmt(round2(r.data.total - loadPaidWith(r.data))) + ' جنيه'; amt = round2(r.data.total - loadPaidWith(r.data)); } }
       else if (r.kind === 'opening') { desc = 'رصيد افتتاحي (حساب قديم)'; amt = r.data.amount; }
       else { desc = 'فلوس دفعتها' + (r.data.note ? ' — ' + esc(r.data.note) : ''); amt = -r.data.amount; }
       var rl = balanceLabel(r.running);

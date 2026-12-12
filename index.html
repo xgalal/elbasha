@@ -320,8 +320,8 @@ body.sheet-open{overflow:hidden}
 .stamp-box{flex:1;text-align:center}
 .stamp-frame{border:1.5px dashed var(--gold);border-radius:12px;min-height:74px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;font-size:14px}
 .doc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.load-row{cursor:pointer}
-.load-row:hover td{background:#C9A22714}
+.load-row,.pay-row{cursor:pointer}
+.load-row:hover td,.pay-row:hover td{background:#C9A22714}
 .reminder{border:1.5px solid var(--gold);background:#C9A22718;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:16px}
 .warn-note{color:var(--error-ink);font-weight:700}
 /* جذر الطباعة: يُملأ بنسخة من المستند عند الضغط على طباعة، ولا يظهر على الشاشة أبداً */
@@ -2303,6 +2303,14 @@ window.addEventListener('popstate', function(){
   if (!panel || panel.hidden || !stmtNavPersonId) { stmtNavPersonId = null; stmtNavPageId = null; return; }
   if (stmtNavPageId) {
     var page = document.getElementById(stmtNavPageId);
+    if (page && !page.hidden && page.id === 'stmtPayDetailPage') {
+      var opsPage = document.getElementById('stmtOpsPage');
+      if (opsPage) {
+        openStmtPage(opsPage);
+        try { history.pushState({ elbashaStmt: stmtNavPersonId }, ''); } catch (e) {}
+        return;
+      }
+    }
     if (page && !page.hidden && page.id === 'stmtEditPage' && stmtEditFromList) {
       if (!stmtPageIsDirty(page) || confirm('توجد بيانات مكتوبة لم تُحفظ بعد. هل تريد الرجوع دون حفظ؟')) {
         backToPeopleList();
@@ -2338,7 +2346,10 @@ document.addEventListener('keydown', function(e){
   }
   if (stmtNavPageId) {
     var page = document.getElementById(stmtNavPageId);
-    if (page && !page.hidden) closeStmtPage(page, false);
+    if (page && !page.hidden && page.id === 'stmtPayDetailPage') {
+      var opsPage = document.getElementById('stmtOpsPage');
+      if (opsPage) openStmtPage(opsPage);
+    } else if (page && !page.hidden) closeStmtPage(page, false);
   }
 });
 
@@ -2384,7 +2395,9 @@ function openStatement(id){
     var act = '';
     if (r.kind === 'load') act = '<button type="button" class="btn btn-outline btn-sm" data-mov-edit-load="' + r.data.id + '">تعديل</button> <button type="button" class="btn btn-danger btn-sm" data-mov-del-load="' + r.data.id + '">حذف</button>';
     else if (r.kind === 'pay') act = '<button type="button" class="btn btn-outline btn-sm" data-mov-edit-pay="' + r.data.id + '">تعديل</button> <button type="button" class="btn btn-danger btn-sm" data-mov-del-pay="' + r.data.id + '">حذف</button>';
-    if (r.kind === 'load') {
+    if (r.kind === 'pay') {
+      htmlRows += '<tr class="pay-row" data-pay-id="' + r.data.id + '"><td class="num" data-label="التاريخ">' + dateTxt + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td><td data-label="إجراءات">' + act + '</td></tr>';
+    } else if (r.kind === 'load') {
       htmlRows += '<tr class="load-row" data-load-id="' + r.data.id + '"><td class="num" data-label="التاريخ">' + dateTxt + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td><td data-label="إجراءات">' + act + '</td></tr>';
     } else {
       htmlRows += '<tr><td class="num" data-label="التاريخ">' + dateTxt + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td><td data-label="إجراءات">' + act + '</td></tr>';
@@ -2521,7 +2534,11 @@ function openStatement(id){
     '</div>' +
     '<div class="doc-panel" id="stmtDetailPanel" style="margin-top:14px"></div>' +
     '<div class="doc-panel" id="stmtReviewPanel" style="margin-top:14px"></div>' +
-    '</div>';
+    '</div>' +
+    '<div class="stmt-subpage" id="stmtPayDetailPage" hidden><div class="card">' +
+    '<div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" id="payDetailBack">← رجوع</button><h3>تفاصيل العملية — فلوس دفعتها</h3></div>' +
+    '<div id="stmtPayDetailBody"></div>' +
+    '</div></div>';
   panel.innerHTML =
     '<div id="stmtMainView">' +
     '<div class="card">' +
@@ -2672,6 +2689,51 @@ function showLoadDetail(loadId){
   });
   openDoc(panel);
   panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+/* تفاصيل عملية «تسجيل فلوس» من صفحة العمليات — زي الحمولة: بيانات العملية وأزرار تعديل وحذف وطباعة،
+   والطباعة تطلع إيصال الدفعة الحالي بتنسيقه على A4، والرجوع يعود لصفحة العمليات */
+function showPayDetail(payId){
+  var pm = db.payments.find(function(x){ return x.id === payId; });
+  if (!pm) return;
+  var p = db.suppliers.find(function(x){ return x.id === pm.personId; });
+  var page = document.getElementById('stmtPayDetailPage');
+  var body = document.getElementById('stmtPayDetailBody');
+  if (!page || !body || !p) return;
+  var rows = movementsOf(pm.personId);
+  var idx = rows.findIndex(function(r){ return r.kind === 'pay' && r.data.id === payId; });
+  var after = idx >= 0 ? rows[idx].running : 0;
+  var before = round2(after + pm.amount);
+  var prev = idx > 0 ? rows[idx - 1] : null;
+  var rc = {
+    title: before < 0 ? 'إيصال دفعة مقدمة' : 'إيصال دفعة',
+    date: pm.date, amount: pm.amount, kind: 'نقدي',
+    balanceBefore: before, balanceAfter: after,
+    oldDate: prev && prev.date ? prev.date : pm.date,
+    note: pm.note || ''
+  };
+  body.innerHTML = buildReceiptHTML(rc, p) +
+    '<div class="doc-actions">' +
+    '<button type="button" class="btn btn-gold btn-sm" data-print>طباعة</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" id="payDetailEditBtn">تعديل</button>' +
+    '<button type="button" class="btn btn-danger btn-sm" id="payDetailDeleteBtn">حذف</button>' +
+    '<button type="button" class="btn btn-outline btn-sm" id="payDetailCloseBtn">إغلاق</button></div>';
+  var backToOps = function(){
+    var ops = document.getElementById('stmtOpsPage');
+    if (ops) openStmtPage(ops);
+  };
+  body.querySelector('[data-print]').addEventListener('click', function(){ printDoc(body); });
+  body.querySelector('#payDetailEditBtn').addEventListener('click', function(){
+    startPayEdit(pm.personId, payId, document.getElementById('supStatement'));
+  });
+  body.querySelector('#payDetailDeleteBtn').addEventListener('click', function(){
+    deletePayment(pm.personId, payId, document.getElementById('supStatement'));
+    var ops = document.getElementById('stmtOpsPage');
+    if (ops && ops.hidden) openStmtPage(ops);
+  });
+  body.querySelector('#payDetailCloseBtn').addEventListener('click', backToOps);
+  var backBtn = document.getElementById('payDetailBack');
+  if (backBtn) backBtn.onclick = backToOps;
+  openStmtPage(page);
 }
 function showReview(loadId){
   var l = db.loads.find(function(x){ return x.id === loadId; });
@@ -2849,6 +2911,9 @@ function bindStatementHandlers(id, p, panel, listView){
   });
   panel.querySelectorAll('.load-row').forEach(function(row){
     row.addEventListener('click', function(){ showLoadDetail(row.dataset.loadId); });
+  });
+  panel.querySelectorAll('.pay-row').forEach(function(row){
+    row.addEventListener('click', function(){ showPayDetail(row.dataset.payId); });
   });
   panel.querySelectorAll('[data-mov-edit-load]').forEach(function(b){
     b.addEventListener('click', function(e){ e.stopPropagation(); startLoadEdit(id, b.dataset.movEditLoad, panel); });

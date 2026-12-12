@@ -283,11 +283,52 @@ section.tab.active{animation:viewIn .35s ease both}
 .load-row:hover td{background:#C9A22714}
 .reminder{border:1.5px solid var(--gold);background:#C9A22718;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:16px}
 .warn-note{color:var(--error-ink);font-weight:700}
+/* جذر الطباعة: يُملأ بنسخة من المستند عند الضغط على طباعة، ولا يظهر على الشاشة أبداً */
+#printRoot{display:none}
+@page{size:A4;margin:14mm 12mm}
 @media print{
-  body *{visibility:hidden}
-  .doc-panel.doc-open,.doc-panel.doc-open *{visibility:visible}
-  .doc-panel.doc-open{position:absolute;top:0;right:0;left:0;width:100%}
-  .doc-actions{display:none}
+  /* الورق أبيض دائماً مهما كان وضع التطبيق نهارياً أو ليلياً — ألوان طباعة فاتحة صريحة */
+  html,body{background:#ffffff!important;color:#111111!important}
+  body>*{display:none!important}
+  body>#printRoot{display:block!important;width:100%}
+  #printRoot,#printRoot *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printRoot .doc{background:#ffffff!important;color:#111111;border:1.5px solid #B8860B;border-radius:10px;padding:18px 20px;margin:0 0 14px;box-shadow:none}
+  #printRoot .doc:last-child{margin-bottom:0}
+  /* مستندات متعددة (إيصالا السداد والزيادة): كل إيصال كامل في صفحته لا ينقسم بين صفحتين،
+     والمستند الواحد الطويل (التقرير الشامل) ينقسم طبيعياً مع تكرار رأس الجدول */
+  #printRoot .doc:not(:only-of-type){break-inside:avoid}
+  #printRoot .doc-head{display:block;text-align:center;border-bottom:1.5px solid #B8860B;break-inside:avoid}
+  #printRoot .doc-head img{display:block;width:84px;height:84px;max-width:84px;max-height:84px;object-fit:contain;margin:0 auto 4px}
+  #printRoot .doc-title{color:#111111}
+  #printRoot .doc-sub{color:#555555}
+  #printRoot .doc-kv{border-bottom:1px dashed #bbbbbb;break-inside:avoid}
+  #printRoot .doc-kv .k{color:#444444}
+  #printRoot .doc-kv .v{color:#111111}
+  #printRoot .doc-total{background:#faf3dd!important;border:1px solid #B8860B;color:#111111;break-inside:avoid}
+  #printRoot .pos{color:#15803d!important}
+  #printRoot .neg{color:#b91c1c!important}
+  #printRoot .muted{color:#555555!important}
+  #printRoot p,#printRoot h3{color:#111111}
+  #printRoot h3{break-after:avoid}
+  /* الجداول في الطباعة جداول دائماً — لا تتحول لبطاقات مهما ضاق عرض الورق */
+  #printRoot .table-wrap{overflow:visible}
+  #printRoot table{display:table;width:100%;min-width:0;border-collapse:collapse}
+  #printRoot thead{display:table-header-group}
+  #printRoot tbody{display:table-row-group}
+  #printRoot tr{display:table-row;break-inside:avoid}
+  #printRoot th,#printRoot td{display:table-cell}
+  #printRoot td::before{content:none!important}
+  #printRoot th{color:#6d4f06;border-bottom:2px solid #B8860B}
+  #printRoot td{color:#111111;border-bottom:1px solid #dddddd;background:#ffffff!important}
+  #printRoot .stats{grid-template-columns:repeat(2,1fr)}
+  #printRoot .stat{background:#faf7f0!important;border:1px solid #d8d0bd;color:#111111;break-inside:avoid}
+  #printRoot .stat .lbl,#printRoot .stat .sub{color:#555555}
+  #printRoot .stat .val{color:#111111}
+  #printRoot .sig-row{break-inside:avoid}
+  #printRoot .sig-line{border-top:1.5px solid #111111;color:#111111}
+  #printRoot .stamp-frame{border:1.5px dashed #B8860B;color:#555555}
+  #printRoot .doc-actions,#printRoot button{display:none!important}
+  #printRoot a{color:#111111;text-decoration:none}
 }
 </style>
 </head>
@@ -1937,6 +1978,8 @@ function openDoc(panel){
   if (panel) panel.classList.add('doc-open');
 }
 function docHead(title, sub){
+  /* اسم الشركة يظهر مرة واحدة في العنوان — لا يتكرر في السطر الفرعي */
+  if (sub === 'شركة الباشا لتجارة الكرتون') sub = '';
   return '<div class="doc-head"><img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون"><div class="doc-title">شركة الباشا لتجارة الكرتون</div><div class="doc-sub">' + esc(title) + '</div>' + (sub ? '<div class="doc-sub">' + esc(sub) + '</div>' : '') + '</div>';
 }
 function docSign(){
@@ -1947,6 +1990,17 @@ function docKV(k, v){
 }
 function printDoc(panel){
   openDoc(panel);
+  /* الطباعة من نسخة نظيفة للمستند وحده في جذر الطباعة — واجهة التطبيق كلها خارج الورق،
+     فلا صفحات فارغة من محتوى مخفي ولا ألوان الوضع الليلي على ورق أبيض */
+  var root = document.getElementById('printRoot');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'printRoot';
+    document.body.appendChild(root);
+  }
+  var clone = panel.cloneNode(true);
+  clone.querySelectorAll('.doc-actions, button').forEach(function(el){ el.remove(); });
+  root.innerHTML = clone.innerHTML;
   window.print();
 }
 </script>
@@ -2221,7 +2275,7 @@ function openStatement(id){
     '</div>';
   var fullRepHtml =
     '<div class="doc-panel" id="stmtFullReportPanel" style="margin-top:14px">' +
-      '<div class="doc" id="stmtFullReportDoc"></div>' +
+      '<div id="stmtFullReportDoc"></div>' +
       '<div class="doc-actions"><button type="button" class="btn btn-gold btn-sm" id="stmtFullReportPrint">طباعة</button>' +
       '<button type="button" class="btn btn-outline btn-sm" id="stmtFullReportClose">إغلاق</button></div>' +
     '</div>';
@@ -2237,6 +2291,7 @@ function openStatement(id){
     ' <button type="button" class="btn btn-gold" id="stmtFullReportBtn">تقرير شامل</button>' +
     '</div></div>' +
     repPanelHtml +
+    '<div class="doc-panel" id="stmtPeriodPrintPanel" style="margin-top:14px"></div>' +
     fullRepHtml +
     '<div class="doc-panel" id="stmtInvoicePanel" style="margin-top:14px"></div>' +
     '<div class="doc-panel" id="stmtReceiptPanel" style="margin-top:14px"></div>' +
@@ -2747,7 +2802,16 @@ function bindStatementHandlers(id, p, panel, listView){
     renderPersonReport(id, panel);
   });
   panel.querySelector('#stmtRepPrint').addEventListener('click', function(){
-    window.print();
+    /* تقرير الفترة يُطبع كمستند رسمي بشعار الشركة وتوقيعها — لا طباعة مباشرة لواجهة التطبيق */
+    renderPersonReport(id, panel);
+    var body = panel.querySelector('#stmtRepBody').innerHTML;
+    var pp = panel.querySelector('#stmtPeriodPrintPanel');
+    pp.innerHTML = '<div class="doc">' + docHead('تقرير — ' + p.name, 'شركة الباشا لتجارة الكرتون') + body + docSign() + '</div>' +
+      '<div class="doc-actions"><button type="button" class="btn btn-gold btn-sm" data-print>طباعة</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-close>إغلاق</button></div>';
+    pp.querySelector('[data-print]').addEventListener('click', function(){ printDoc(pp); });
+    pp.querySelector('[data-close]').addEventListener('click', function(){ pp.classList.remove('doc-open'); });
+    printDoc(pp);
   });
   /* (هـ) التقرير الشامل — كل تعاملات العميل من أول يوم حتى اليوم */
   panel.querySelector('#stmtFullReportBtn').addEventListener('click', function(){
@@ -3574,7 +3638,8 @@ $('#facDayPrintBtn').addEventListener('click', function(){
   var date = $('#facDayDate').value || todayISO();
   var f = currentFactory();
   var n = factoryNetOf(f);
-  var body = $('#facDayBody').innerHTML;
+  /* جسم الشريط من غير سطر الصافي المكرر — الصافي يظهر مرة واحدة في خانة الإجمالي تحت */
+  var body = $('#facDayBody').innerHTML.replace(/<p><strong>الصافي المتبقي بعد اليوم:[^<]*<\/strong><\/p>/, '');
   var html = '<div class="doc">' + docHead('شريط توريد ' + f.name + ' — ' + fmtDate(date), 'شركة الباشا لتجارة الكرتون') +
     body +
     '<div class="doc-total">الصافي المتبقي لأحمد: ' + fmt(n.net) + ' جنيه</div>' +

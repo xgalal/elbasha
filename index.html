@@ -264,17 +264,14 @@ section.tab.active{animation:viewIn .35s ease both}
 /* ===== v17: مستندات قابلة للطباعة (فاتورة / إيصال / شريط) ===== */
 .doc-panel{display:none}
 .doc-panel.doc-open{display:block}
-/* صفحة العميل: أزرار إجراءات كبيرة + نماذج في لوحات منبثقة مركزة */
+/* صفحة العميل: أزرار إجراءات كبيرة + كل نموذج في صفحة كاملة ترجع لصفحة العميل عند الحفظ أو الإلغاء */
 .stmt-actions{display:flex;gap:10px;margin:14px 0 10px}
 .btn-big{flex:1;font-size:18px;font-weight:800;min-height:58px;border-radius:12px}
 .stmt-wa{display:flex;width:100%}
 .stmt-secondary{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--card);color:var(--ink);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:none;padding:16px 16px 26px;box-shadow:0 -12px 40px rgba(0,0,0,.4);animation:sheetUp .32s var(--spring) both}
-@keyframes sheetUp{from{transform:translateY(48px);opacity:0}to{transform:translateY(0);opacity:1}}
-@media(min-width:700px){.sheet-overlay{align-items:center;padding:20px}.sheet{border-radius:18px;border-bottom:1px solid var(--line)}}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.sheet-head h3{margin:0;font-size:20px}
+.stmt-subpage{animation:viewIn .3s ease both}
+.subpage-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.subpage-head h3{margin:0;font-size:21px}
 .sheet-close{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center}
 body.sheet-open{overflow:hidden}
 /* بطاقة الشعار: تفتح بالضغط على شعار التطبيق في الهيدر */
@@ -1937,6 +1934,7 @@ function showTab(name){
   });
   /* الرجوع لقسم العملاء يعيد دائماً لقائمة الأشخاص — يغلق أي كشف حساب مفتوح */
   if (name === 'clients') {
+    if (typeof stmtNavPersonId !== 'undefined') { stmtNavPersonId = null; stmtNavPageId = null; }
     peopleFirstRender = true;
     var sv = document.getElementById('supStatement');
     var lv = document.getElementById('peopleListView');
@@ -1997,7 +1995,7 @@ document.getElementById('menuBtn').addEventListener('click', openDrawer);
 var logoCardOverlay = document.getElementById('logoCardOverlay');
 function closeLogoCard(){
   logoCardOverlay.hidden = true;
-  if (!document.querySelector('.sheet-overlay:not([hidden])')) document.body.classList.remove('sheet-open');
+  document.body.classList.remove('sheet-open');
 }
 document.getElementById('logoBtn').addEventListener('click', function(){
   logoCardOverlay.hidden = false;
@@ -2213,46 +2211,97 @@ function renderPersonReport(id, panel){
 }
 
 /* ================= كشف حساب العميل ================= */
-/* لوحات منبثقة مركزة لنماذج صفحة العميل — الإغلاق يطلب تأكيداً إذا وُجدت بيانات مكتوبة لم تُحفظ */
-function sheetInputs(overlay){
-  return Array.prototype.slice.call(overlay.querySelectorAll('input, textarea')).filter(function(el){
+/* صفحات كاملة لنماذج العميل تحل محل صفحة العميل — الحفظ أو الإلغاء يرجع لصفحة العميل تلقائياً،
+   وزر رجوع الموبايل/المتصفح يرجع لها أيضاً من غير خروج من التطبيق،
+   والرجوع مع بيانات مكتوبة لم تُحفظ يطلب تأكيداً قبل أن تضيع */
+var stmtNavPersonId = null;
+var stmtNavPageId = null;
+function stmtPageInputs(page){
+  return Array.prototype.slice.call(page.querySelectorAll('input, textarea')).filter(function(el){
     return ['date', 'month', 'week', 'hidden', 'checkbox', 'radio'].indexOf(el.type) === -1;
   });
 }
-function openSheet(overlay){
-  if (!overlay) return;
-  sheetInputs(overlay).forEach(function(el){ el.dataset.sheetInitial = el.value; });
-  overlay.hidden = false;
-  document.body.classList.add('sheet-open');
+function openStmtPage(page){
+  if (!page) return;
+  stmtPageInputs(page).forEach(function(el){ el.dataset.pageInitial = el.value; });
+  var main = document.getElementById('stmtMainView');
+  if (main) main.hidden = true;
+  page.hidden = false;
+  stmtNavPageId = page.id;
+  window.scrollTo(0, 0);
+  try { history.replaceState({ elbashaStmt: stmtNavPersonId, elbashaPage: page.id }, ''); } catch (e) {}
 }
-function sheetIsDirty(overlay){
-  return sheetInputs(overlay).some(function(el){
-    return el.value !== (el.dataset.sheetInitial || '');
+function stmtPageIsDirty(page){
+  return stmtPageInputs(page).some(function(el){
+    return el.value !== (el.dataset.pageInitial || '');
   });
 }
-function closeSheet(overlay){
-  if (!overlay || overlay.hidden) return true;
-  if (sheetIsDirty(overlay) && !confirm('توجد بيانات مكتوبة لم تُحفظ بعد. هل تريد الإغلاق دون حفظ؟')) return false;
-  overlay.hidden = true;
-  if (!document.querySelector('.sheet-overlay:not([hidden])')) document.body.classList.remove('sheet-open');
+/* مغادرة صفحة النموذج والرجوع لصفحة العميل — force يتجاوز تأكيد البيانات غير المحفوظة */
+function leaveStmtPage(page, force){
+  if (!page || page.hidden) return true;
+  if (!force && stmtPageIsDirty(page) && !confirm('توجد بيانات مكتوبة لم تُحفظ بعد. هل تريد الرجوع دون حفظ؟')) return false;
+  page.hidden = true;
+  var main = document.getElementById('stmtMainView');
+  if (main) main.hidden = false;
+  stmtNavPageId = null;
+  window.scrollTo(0, 0);
   return true;
 }
+function closeStmtPage(page, force){
+  if (!leaveStmtPage(page, force)) return false;
+  try { history.replaceState({ elbashaStmt: stmtNavPersonId }, ''); } catch (e) {}
+  return true;
+}
+/* زر رجوع الموبايل/المتصفح: من صفحة نموذج يرجع لصفحة العميل، ومن صفحة العميل يرجع لقائمة العملاء */
+window.addEventListener('popstate', function(){
+  var panel = document.getElementById('supStatement');
+  if (!panel || panel.hidden || !stmtNavPersonId) { stmtNavPersonId = null; stmtNavPageId = null; return; }
+  if (stmtNavPageId) {
+    var page = document.getElementById(stmtNavPageId);
+    if (page && !page.hidden) {
+      if (leaveStmtPage(page, false)) {
+        /* أعد إدخال صفحة العميل في السجل حتى يرجع الضغط التالي لقائمة العملاء */
+        try { history.pushState({ elbashaStmt: stmtNavPersonId }, ''); } catch (e) {}
+      } else {
+        /* رفض الرجوع حفاظاً على البيانات: ابقَ في صفحة النموذج وأعد إدخالها في السجل */
+        try { history.pushState({ elbashaStmt: stmtNavPersonId, elbashaPage: page.id }, ''); } catch (e) {}
+      }
+      return;
+    }
+  }
+  panel.hidden = true;
+  var lv = document.getElementById('peopleListView');
+  if (lv) lv.hidden = false;
+  stmtNavPersonId = null;
+  stmtNavPageId = null;
+});
 document.addEventListener('keydown', function(e){
   if (e.key !== 'Escape') return;
   var lc = document.getElementById('logoCardOverlay');
   if (lc && !lc.hidden) {
     lc.hidden = true;
-    if (!document.querySelector('.sheet-overlay:not([hidden])')) document.body.classList.remove('sheet-open');
+    document.body.classList.remove('sheet-open');
     return;
   }
-  var open = document.querySelectorAll('.sheet-overlay:not([hidden])');
-  if (open.length) closeSheet(open[open.length - 1]);
+  if (stmtNavPageId) {
+    var page = document.getElementById(stmtNavPageId);
+    if (page && !page.hidden) closeStmtPage(page, false);
+  }
 });
 
 function openStatement(id){
   var p = db.suppliers.find(function(x){ return x.id === id; });
   if (!p) return;
   document.body.classList.remove('sheet-open');
+  /* الدخول لصفحة العميل من القائمة يضيف إدخالاً في السجل حتى يرجع زر رجوع الموبايل للقائمة،
+     وإعادة الرسم بعد حفظ/إلغاء من صفحة نموذج ترجع لصفحة العميل من غير إدخالات زائدة */
+  if (stmtNavPersonId !== id) {
+    stmtNavPersonId = id;
+    try { history.pushState({ elbashaStmt: id }, ''); } catch (e) {}
+  } else {
+    try { history.replaceState({ elbashaStmt: id }, ''); } catch (e) {}
+  }
+  stmtNavPageId = null;
   var b = balanceOf(id);
   var rows = movementsOf(id);
   var running = 0, htmlRows = '';
@@ -2310,11 +2359,11 @@ function openStatement(id){
   var openingLine = b.opening
     ? '<p style="font-weight:700">الرصيد الافتتاحي الحالي: <span class="' + balanceLabel(b.opening).cls + '">' + esc(balanceLabel(b.opening).text) + '</span></p>'
     : '<p class="muted">لا يوجد رصيد افتتاحي مسجل بعد.</p>';
-  /* نماذج العميل في لوحات منبثقة مركزة: تعديل البيانات + رصيد افتتاحي قديم + تسجيل حمولة + تسجيل دفعة + حذف العميل */
-  var sheetsHtml =
-    '<div class="sheet-overlay" id="stmtEditSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="تعديل بيانات العميل">' +
-      '<div class="sheet-head"><h3>تعديل بيانات العميل</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
-      '<div id="stmtEditForm" hidden>' +
+  /* نماذج العميل في صفحات كاملة: تعديل البيانات + رصيد افتتاحي قديم + تسجيل حمولة + تسجيل دفعة + حذف العميل */
+  var pagesHtml =
+    '<div class="stmt-subpage" id="stmtEditPage" hidden><div class="card">' +
+      '<div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" data-page-back>← رجوع</button><h3>تعديل بيانات العميل</h3></div>' +
+      '<div id="stmtEditForm">' +
       '<div class="form-grid">' +
         '<div><label for="stmtEditName">الاسم</label><input id="stmtEditName" value="' + esc(p.name) + '"></div>' +
         '<div><label for="stmtEditPhone">رقم الهاتف</label><input id="stmtEditPhone" inputmode="tel" value="' + esc(p.phone || '') + '"></div>' +
@@ -2326,8 +2375,8 @@ function openStatement(id){
       '<div class="error" id="stmtEditError"></div>' +
       '</div>' +
     '</div></div>' +
-    '<div class="sheet-overlay" id="stmtOpeningSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="رصيد قديم من قبل التطبيق">' +
-      '<div class="sheet-head"><h3>رصيد قديم من قبل التطبيق</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
+    '<div class="stmt-subpage" id="stmtOpeningPage" hidden><div class="card">' +
+      '<div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" data-page-back>← رجوع</button><h3>رصيد قديم من قبل التطبيق</h3></div>' +
       openingLine +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
         '<button type="button" class="btn btn-red" id="stmtOpeningLehBtn">ليه — ليه فلوس عند أحمد</button>' +
@@ -2343,8 +2392,8 @@ function openStatement(id){
         '<div class="error" id="stmtOpeningError"></div>' +
       '</div>' +
     '</div></div>' +
-    '<div class="sheet-overlay" id="stmtLoadSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="تسجيل حمولة جديدة">' +
-      '<div class="sheet-head"><h3>تسجيل حمولة جديدة لهذا العميل</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
+    '<div class="stmt-subpage" id="stmtLoadPage" hidden><div class="card">' +
+      '<div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" data-page-back>← رجوع</button><h3>تسجيل حمولة جديدة لهذا العميل</h3></div>' +
       '<form id="stmtLoadForm">' +
       '<div class="carried-line" id="stmtCarriedLine">الرصيد المرحّل: <span class="' + carried.cls + '">' + esc(carried.text) + '</span> — حمولة رقم ' + nextSeq + '</div>' +
       '<div class="form-grid">' +
@@ -2361,29 +2410,29 @@ function openStatement(id){
         '<div class="full"><label for="stmtLoadNote">ملاحظة (اختياري)</label><input id="stmtLoadNote" placeholder="أي تفاصيل إضافية"></div>' +
       '</div>' +
       '<div class="total-preview" id="stmtLoadPreview">إجمالي الحمولة: 0 جنيه</div>' +
-      '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtLoadSaveBtn">حفظ الحمولة</button><button type="button" class="btn btn-outline btn-sm" id="stmtLoadCancelEdit" hidden>إلغاء التعديل</button><button type="button" class="btn btn-outline btn-sm" data-sheet-close>إلغاء</button></div>' +
+      '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtLoadSaveBtn">حفظ الحمولة</button><button type="button" class="btn btn-outline btn-sm" id="stmtLoadCancelEdit" hidden>إلغاء التعديل</button><button type="button" class="btn btn-outline btn-sm" data-page-close>إلغاء</button></div>' +
       '<div class="error" id="stmtLoadError"></div></form>' +
     '</div></div>' +
-    '<div class="sheet-overlay" id="stmtPaySheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="تسجيل دفعة">' +
-      '<div class="sheet-head"><h3>تسجيل دفعة</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
+    '<div class="stmt-subpage" id="stmtPayPage" hidden><div class="card">' +
+      '<div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" data-page-back>← رجوع</button><h3>تسجيل دفعة</h3></div>' +
       '<p class="muted" id="stmtPayCarried">الرصيد الحالي: <span class="' + carried.cls + '">' + esc(carried.text) + '</span></p>' +
       '<form id="stmtPayForm"><div class="form-grid">' +
         '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtPayAmount"></div>' +
         '<div><label for="stmtPayDate">التاريخ</label><input type="date" id="stmtPayDate"></div>' +
         '<div class="full"><label for="stmtPayNote">ملاحظة (حسبة)</label><input id="stmtPayNote" placeholder="مثال: حسبة قبل الحمولة"></div>' +
       '</div>' +
-      '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtPaySaveBtn">حفظ</button><button type="button" class="btn btn-outline btn-sm" id="stmtPayCancelEdit" hidden>إلغاء التعديل</button><button type="button" class="btn btn-outline btn-sm" data-sheet-close>إلغاء</button></div>' +
+      '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtPaySaveBtn">حفظ</button><button type="button" class="btn btn-outline btn-sm" id="stmtPayCancelEdit" hidden>إلغاء التعديل</button><button type="button" class="btn btn-outline btn-sm" data-page-close>إلغاء</button></div>' +
       '<div class="error" id="stmtPayError"></div></form>' +
     '</div></div>' +
-    '<div class="sheet-overlay" id="stmtDeleteSheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="حذف العميل نهائياً">' +
-      '<div class="sheet-head"><h3 style="color:var(--danger)">حذف العميل نهائياً</h3><button type="button" class="sheet-close" data-sheet-close aria-label="إغلاق">✕</button></div>' +
+    '<div class="stmt-subpage" id="stmtDeletePage" hidden><div class="card">' +
+      '<div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" data-page-back>← رجوع</button><h3 style="color:var(--danger)">حذف العميل نهائياً</h3></div>' +
       '<p class="muted">سيتم حذف العميل مع كل حمولاته والفلوس اللي اتدفعت له، ولا يمكن التراجع عن هذا الإجراء.</p>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-danger" id="stmtDeleteBtn">حذف العميل</button><button type="button" class="btn btn-outline btn-sm" data-sheet-close>إلغاء</button></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-danger" id="stmtDeleteBtn">حذف العميل</button><button type="button" class="btn btn-outline btn-sm" data-page-close>إلغاء</button></div>' +
     '</div></div>';
-  /* لوحة تقرير العميل — شهرية + إجمالية + طباعة */
+  /* صفحة تقرير العميل — شهرية + إجمالية + طباعة */
   var repPanelHtml =
-    '<div class="card" id="stmtReportPanel" hidden style="margin-top:14px">' +
-      '<h3>تقرير — ' + esc(p.name) + '</h3>' +
+    '<div class="stmt-subpage" id="stmtReportPage" hidden><div class="card" id="stmtReportPanel">' +
+      '<div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" data-page-back>← رجوع</button><h3>إصدار تقرير — ' + esc(p.name) + '</h3></div>' +
       '<div class="form-grid">' +
         '<div><label for="stmtRepPeriod">الفترة</label><select id="stmtRepPeriod"><option value="month">شهري</option><option value="week">أسبوعي</option></select></div>' +
         '<div id="stmtRepMonthWrap"><label for="stmtRepMonth">اختر الشهر</label><input type="month" id="stmtRepMonth" class="month-input"></div>' +
@@ -2391,15 +2440,21 @@ function openStatement(id){
       '</div>' +
       '<button class="btn btn-outline btn-sm" id="stmtRepAllBtn" type="button">عرض الكل</button>' +
       '<div id="stmtRepBody" style="margin-top:12px"></div>' +
-      '<button class="btn btn-gold btn-sm" id="stmtRepPrint" type="button">طباعة</button>' +
-    '</div>';
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-gold btn-sm" id="stmtRepPrint" type="button">طباعة</button>' +
+      '<button type="button" class="btn btn-outline btn-sm" data-page-close>إلغاء</button></div>' +
+    '</div>' +
+    '<div class="doc-panel" id="stmtPeriodPrintPanel" style="margin-top:14px"></div></div>';
   var fullRepHtml =
-    '<div class="doc-panel" id="stmtFullReportPanel" style="margin-top:14px">' +
+    '<div class="stmt-subpage" id="stmtFullReportPage" hidden><div class="card">' +
+      '<div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" data-page-back>← رجوع</button><h3>تقرير شامل — ' + esc(p.name) + '</h3></div>' +
+      '<div class="doc-panel" id="stmtFullReportPanel">' +
       '<div id="stmtFullReportDoc"></div>' +
       '<div class="doc-actions"><button type="button" class="btn btn-gold btn-sm" id="stmtFullReportPrint">طباعة</button>' +
-      '<button type="button" class="btn btn-outline btn-sm" id="stmtFullReportClose">إغلاق</button></div>' +
-    '</div>';
+      '<button type="button" class="btn btn-outline btn-sm" id="stmtFullReportClose">إلغاء</button></div>' +
+      '</div>' +
+    '</div></div>';
   panel.innerHTML =
+    '<div id="stmtMainView">' +
     '<div class="card">' +
     '<button type="button" class="btn btn-outline btn-sm" data-back>← رجوع</button>' +
     '<h2>كشف حساب — ' + esc(p.name) + ' <button type="button" class="edit-name-btn" id="stmtEditBtn" aria-label="تعديل بيانات العميل" title="تعديل بيانات العميل">✏️</button></h2>' +
@@ -2416,15 +2471,15 @@ function openStatement(id){
     '<button type="button" class="btn btn-outline btn-sm" id="stmtOpeningBtn">رصيد قديم</button>' +
     '<button type="button" class="btn btn-outline btn-sm" id="stmtDeleteOpenBtn" style="color:var(--danger);border-color:var(--red)">حذف العميل</button>' +
     '</div></div>' +
-    repPanelHtml +
-    '<div class="doc-panel" id="stmtPeriodPrintPanel" style="margin-top:14px"></div>' +
-    fullRepHtml +
     '<div class="doc-panel" id="stmtInvoicePanel" style="margin-top:14px"></div>' +
     '<div class="doc-panel" id="stmtReceiptPanel" style="margin-top:14px"></div>' +
     '<div class="doc-panel" id="stmtDetailPanel" style="margin-top:14px"></div>' +
     '<div class="doc-panel" id="stmtReviewPanel" style="margin-top:14px"></div>' +
     '<div class="card"><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد بعد العملية</th><th>إجراءات</th></tr></thead><tbody>' + htmlRows + '</tbody></table></div></div>' +
-    sheetsHtml;
+    '</div>' +
+    pagesHtml +
+    repPanelHtml +
+    fullRepHtml;
   panel.hidden = false;
   listView.hidden = true;
   bindStatementHandlers(id, p, panel, listView);
@@ -2615,7 +2670,7 @@ function startLoadEdit(personId, loadId, panel){
   if (saveBtn) saveBtn.textContent = 'حفظ التعديل';
   var cancelBtn = panel.querySelector('#stmtLoadCancelEdit');
   if (cancelBtn) cancelBtn.hidden = false;
-  openSheet(panel.querySelector('#stmtLoadSheet'));
+  openStmtPage(panel.querySelector('#stmtLoadPage'));
 }
 function startPayEdit(personId, payId, panel){
   var pm = db.payments.find(function(x){ return x.id === payId; });
@@ -2629,7 +2684,7 @@ function startPayEdit(personId, payId, panel){
   if (saveBtn) saveBtn.textContent = 'حفظ التعديل';
   var cancelBtn = panel.querySelector('#stmtPayCancelEdit');
   if (cancelBtn) cancelBtn.hidden = false;
-  openSheet(panel.querySelector('#stmtPaySheet'));
+  openStmtPage(panel.querySelector('#stmtPayPage'));
 }
 function deleteLoad(personId, loadId, panel, listView){
   var l = db.loads.find(function(x){ return x.id === loadId; });
@@ -2679,28 +2734,32 @@ function bindStatementHandlers(id, p, panel, listView){
   panel.querySelector('[data-back]').addEventListener('click', function(){
     panel.hidden = true;
     listView.hidden = false;
+    stmtNavPersonId = null;
+    stmtNavPageId = null;
+    try { history.replaceState(null, ''); } catch (e) {}
   });
   panel.querySelector('#stmtWa-supplier').addEventListener('click', function(){
     showToast('تم فتح واتساب لإرسال كشف الحساب');
   });
-  /* أزرار الإجراءات: كل نموذج يفتح في لوحته المنبثقة المركزة */
-  var loadSheet = panel.querySelector('#stmtLoadSheet');
-  var paySheet = panel.querySelector('#stmtPaySheet');
-  var openingSheet = panel.querySelector('#stmtOpeningSheet');
-  var editSheet = panel.querySelector('#stmtEditSheet');
-  var deleteSheet = panel.querySelector('#stmtDeleteSheet');
+  /* أزرار الإجراءات: كل نموذج يفتح في صفحة كاملة، والحفظ أو الإلغاء أو الرجوع يعيد لصفحة العميل */
+  var loadPage = panel.querySelector('#stmtLoadPage');
+  var payPage = panel.querySelector('#stmtPayPage');
+  var openingPage = panel.querySelector('#stmtOpeningPage');
+  var editPage = panel.querySelector('#stmtEditPage');
+  var deletePage = panel.querySelector('#stmtDeletePage');
+  var reportPage = panel.querySelector('#stmtReportPage');
+  var fullReportPage = panel.querySelector('#stmtFullReportPage');
   panel.querySelector('#stmtNewLoadBtn').addEventListener('click', function(){
-    openSheet(loadSheet);
+    openStmtPage(loadPage);
   });
   panel.querySelector('#stmtNewPayBtn').addEventListener('click', function(){
-    openSheet(paySheet);
+    openStmtPage(payPage);
   });
-  panel.querySelector('#stmtOpeningBtn').addEventListener('click', function(){ openSheet(openingSheet); });
-  panel.querySelector('#stmtDeleteOpenBtn').addEventListener('click', function(){ openSheet(deleteSheet); });
-  panel.querySelectorAll('.sheet-overlay').forEach(function(overlay){
-    overlay.addEventListener('click', function(e){ if (e.target === overlay) closeSheet(overlay); });
-    overlay.querySelectorAll('[data-sheet-close]').forEach(function(b){
-      b.addEventListener('click', function(){ closeSheet(overlay); });
+  panel.querySelector('#stmtOpeningBtn').addEventListener('click', function(){ openStmtPage(openingPage); });
+  panel.querySelector('#stmtDeleteOpenBtn').addEventListener('click', function(){ openStmtPage(deletePage); });
+  panel.querySelectorAll('.stmt-subpage').forEach(function(page){
+    page.querySelectorAll('[data-page-back], [data-page-close]').forEach(function(b){
+      b.addEventListener('click', function(){ closeStmtPage(page, false); });
     });
   });
   panel.querySelectorAll('.load-row').forEach(function(row){
@@ -2718,13 +2777,17 @@ function bindStatementHandlers(id, p, panel, listView){
   panel.querySelectorAll('[data-mov-del-pay]').forEach(function(b){
     b.addEventListener('click', function(e){ e.stopPropagation(); deletePayment(id, b.dataset.movDelPay, panel); });
   });
-  panel.querySelector('#stmtLoadCancelEdit').addEventListener('click', function(){ openStatement(id); renderAll(); });
-  panel.querySelector('#stmtPayCancelEdit').addEventListener('click', function(){ openStatement(id); renderAll(); });
+  panel.querySelector('#stmtLoadCancelEdit').addEventListener('click', function(){
+    if (stmtPageIsDirty(loadPage) && !confirm('توجد بيانات مكتوبة لم تُحفظ بعد. هل تريد الرجوع دون حفظ؟')) return;
+    openStatement(id); renderAll();
+  });
+  panel.querySelector('#stmtPayCancelEdit').addEventListener('click', function(){
+    if (stmtPageIsDirty(payPage) && !confirm('توجد بيانات مكتوبة لم تُحفظ بعد. هل تريد الرجوع دون حفظ؟')) return;
+    openStatement(id); renderAll();
+  });
   /* (أ) تعديل بيانات العميل */
-  var stmtEditForm = panel.querySelector('#stmtEditForm');
   panel.querySelector('#stmtEditBtn').addEventListener('click', function(){
-    stmtEditForm.hidden = false;
-    openSheet(editSheet);
+    openStmtPage(editPage);
   });
   /* الرصيد الافتتاحي القديم — زر أحمر «ليه» وزر أخضر «عليه»، والمبلغ يُحفظ بدايةً للحساب */
   var openingDir = 'leh';
@@ -2738,8 +2801,8 @@ function bindStatementHandlers(id, p, panel, listView){
     openingForm.hidden = false;
   });
   panel.querySelector('#stmtOpeningCancel').addEventListener('click', function(){
-    openingForm.hidden = true;
     hideError('#stmtOpeningError');
+    closeStmtPage(openingPage, false);
   });
   panel.querySelector('#stmtOpeningSave').addEventListener('click', function(){
     var amount = parseNum(panel.querySelector('#stmtOpeningAmount').value);
@@ -2762,7 +2825,7 @@ function bindStatementHandlers(id, p, panel, listView){
     showToast('تم مسح الرصيد الافتتاحي');
   });
   panel.querySelector('#stmtEditCancel').addEventListener('click', function(){
-    if (closeSheet(editSheet)) stmtEditForm.hidden = true;
+    closeStmtPage(editPage, false);
   });
   panel.querySelector('#stmtEditSave').addEventListener('click', function(){
     var nm = panel.querySelector('#stmtEditName').value.trim();
@@ -2920,9 +2983,8 @@ function bindStatementHandlers(id, p, panel, listView){
   panel.querySelector('#stmtRepMonth').value = todayISO().slice(0, 7);
   renderPersonReport(id, panel);
   panel.querySelector('#stmtReportBtn').addEventListener('click', function(){
-    var rp = panel.querySelector('#stmtReportPanel');
-    rp.hidden = !rp.hidden;
-    if (!rp.hidden) renderPersonReport(id, panel);
+    renderPersonReport(id, panel);
+    openStmtPage(reportPage);
   });
   panel.querySelector('#stmtRepMonth').addEventListener('change', function(){
     renderPersonReport(id, panel);
@@ -2973,10 +3035,10 @@ function bindStatementHandlers(id, p, panel, listView){
       docSign() + '</div>';
     var fp = panel.querySelector('#stmtFullReportPanel');
     fp.querySelector('#stmtFullReportDoc').innerHTML = html;
-    fp.querySelector('#stmtFullReportPrint').addEventListener('click', function(){ printDoc(fp); });
-    fp.querySelector('#stmtFullReportClose').addEventListener('click', function(){ fp.classList.remove('doc-open'); });
+    fp.querySelector('#stmtFullReportPrint').onclick = function(){ printDoc(fp); };
+    fp.querySelector('#stmtFullReportClose').onclick = function(){ fp.classList.remove('doc-open'); closeStmtPage(fullReportPage, true); };
     openDoc(fp);
-    fp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    openStmtPage(fullReportPage);
   });
   /* (و) حذف العميل نهائياً مع كل حمولاته والفلوس اللي اتدفعت له — ومع أي نقلات يومية وتوريدات مصنع ومواعيد مرتبطة به حتى لا تبقى بيانات يتيمة */
   panel.querySelector('#stmtDeleteBtn').addEventListener('click', function(){
@@ -3013,6 +3075,9 @@ function bindStatementHandlers(id, p, panel, listView){
     document.body.classList.remove('sheet-open');
     panel.hidden = true;
     listView.hidden = false;
+    stmtNavPersonId = null;
+    stmtNavPageId = null;
+    try { history.replaceState(null, ''); } catch (e) {}
     renderAll();
   });
 }

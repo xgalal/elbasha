@@ -2197,7 +2197,7 @@ function printDoc(panel){
     document.body.appendChild(root);
   }
   var clone = panel.cloneNode(true);
-  clone.querySelectorAll('.doc-actions, button').forEach(function(el){ el.remove(); });
+  clone.querySelectorAll('.doc-actions, button, .no-print').forEach(function(el){ el.remove(); });
   root.innerHTML = clone.innerHTML;
   window.print();
 }
@@ -2837,6 +2837,11 @@ function showPayDetail(payId){
     note: pm.note || ''
   };
   body.innerHTML = buildReceiptHTML(rc, p) +
+    '<div class="no-print" style="margin-top:14px"><label>طريقة الدفع — اضغط للتغيير وتُحفظ فوراً</label>' +
+    '<div class="pay-method-group" role="radiogroup" aria-label="طريقة الدفع">' +
+    '<label class="pay-method-option"><input type="radio" name="payDetailMethod" value="cash"' + (payMethodOf(pm) === 'cash' ? ' checked' : '') + '><span>نقدي</span></label>' +
+    '<label class="pay-method-option"><input type="radio" name="payDetailMethod" value="vodafone"' + (payMethodOf(pm) === 'vodafone' ? ' checked' : '') + '><span>فودافون كاش</span></label>' +
+    '</div></div>' +
     '<div class="doc-actions">' +
     '<button type="button" class="btn btn-gold btn-sm" data-print>طباعة</button>' +
     '<button type="button" class="btn btn-outline btn-sm" id="payDetailEditBtn">تعديل</button>' +
@@ -2846,6 +2851,21 @@ function showPayDetail(payId){
     var ops = document.getElementById('stmtOpsPage');
     if (ops) openStmtPage(ops);
   };
+  body.querySelectorAll('input[name="payDetailMethod"]').forEach(function(r){
+    r.addEventListener('change', function(){
+      if (!r.checked) return;
+      /* تغيير طريقة الدفع من التفاصيل مباشرة — لتصحيح الدفعات القديمة، ويُحفظ ويتزامن فوراً من غير أي أثر على الأرصدة */
+      pm.method = r.value === 'vodafone' ? 'vodafone' : 'cash';
+      touch(pm);
+      saveDB();
+      renderAll();
+      openStatement(pm.personId);
+      var opsPage = document.getElementById('stmtOpsPage');
+      if (opsPage) openStmtPage(opsPage);
+      showPayDetail(payId);
+      showToast('تم حفظ طريقة الدفع');
+    });
+  });
   body.querySelector('[data-print]').addEventListener('click', function(){ printDoc(body); });
   body.querySelector('#payDetailEditBtn').addEventListener('click', function(){
     startPayEdit(pm.personId, payId, document.getElementById('supStatement'));

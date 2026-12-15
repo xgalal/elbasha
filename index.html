@@ -176,6 +176,11 @@ html[data-theme="light"] .drawer-foot{color:#4a4436}
 .qty-group{display:flex;gap:10px}
 .qty-field{flex:1;min-width:0}
 .qty-field>span{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.pay-method-group{display:flex;gap:10px;margin:4px 0 6px}
+.pay-method-option{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:12px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);font-size:17px;font-weight:800;cursor:pointer;text-align:center}
+.pay-method-option input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0}
+.pay-method-option:has(>input:checked){background:linear-gradient(180deg,var(--btn-gold-light),var(--btn-gold-deep));color:#111;border-color:transparent}
+.pay-method-option:has(>input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
 .bg-shapes{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(640px 420px at 88% -6%,rgba(201,162,39,.16),rgba(201,162,39,0) 62%),radial-gradient(520px 520px at -8% 102%,rgba(201,162,39,.12),rgba(201,162,39,0) 62%),repeating-linear-gradient(45deg,rgba(201,162,39,.035) 0 2px,rgba(201,162,39,0) 2px 26px);background-attachment:fixed;transition:opacity .45s ease}
 html[data-theme="light"] .bg-shapes{background-image:radial-gradient(720px 460px at 8% -8%,rgba(184,134,11,.20),rgba(184,134,11,0) 62%),radial-gradient(560px 560px at 102% 104%,rgba(245,166,35,.16),rgba(245,166,35,0) 62%),radial-gradient(rgba(184,134,11,.07) 1.5px,rgba(184,134,11,0) 1.5px);background-size:auto,auto,26px 26px}
 html.theme-fading .bg-shapes{opacity:0}
@@ -255,6 +260,17 @@ section.tab.active{animation:viewIn .35s ease both}
 @keyframes celeOut{to{opacity:0}}
 .drawer-avatar img.account-photo{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .admin-meta{color:var(--muted);font-size:14px}
+/* صفحة «عن التطبيق» للأدمن فقط */
+.about-page{max-width:920px;margin:0 auto}
+.about-hero{text-align:center;padding:8px 4px 2px}
+.about-hero img{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(201,162,39,.4))}
+.about-hero h2{font-size:30px;margin:8px 0 4px}
+.about-section{margin-top:22px}
+.about-section h3{color:var(--gold-light);font-size:21px;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.about-section p{margin:8px 0}
+.about-section ul{margin:8px 0;padding-inline-start:22px}
+.about-section li{margin:6px 0}
+.about-note{background:#C9A22718;border:1px solid var(--gold);border-radius:10px;padding:12px 14px;margin-top:18px}
 .admin-photo{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 /* ===== v17: مستندات قابلة للطباعة (فاتورة / إيصال / شريط) ===== */
@@ -610,6 +626,83 @@ body.sheet-open{overflow:hidden}
     </div>
   </section>
 
+
+  <!-- ===== عن التطبيق (لجلال فقط) ===== -->
+  <section class="tab" id="tab-about">
+    <div class="card about-page">
+      <div class="subpage-head"><button type="button" class="btn btn-outline btn-sm" id="aboutBackBtn">← رجوع</button><h3>عن التطبيق</h3></div>
+      <div class="about-hero">
+        <img src="logo.png" alt="شعار شركة الباشا لتجارة الكرتون">
+        <h2>الباشا</h2>
+        <p class="muted">شركة الباشا لتجارة الكرتون</p>
+      </div>
+
+      <div class="about-section">
+        <h3>ما هذا التطبيق وكيف يعمل؟</h3>
+        <p>هذا التطبيق مخصص لإدارة حسابات شركة الباشا لتجارة الكرتون من الهاتف بصورة منظمة ودقيقة. يقوم نشاط الشركة على شراء الكرتون من المخازن والأسواق، ثم توريده إلى المصنع، مع متابعة ما دُفع وما تبقى على كل طرف.</p>
+        <p>لكل عميل حساب جارٍ مستقل تتراكم فيه الحمولات والمبالغ التي دُفعت، ويُرحَّل الرصيد المتبقي تلقائياً من عملية إلى أخرى ومن فاتورة إلى التالية، فلا يضيع أي مبلغ ولا يُصفَّر الحساب من تلقاء نفسه.</p>
+        <ul>
+          <li><strong>«ليه»</strong> تعني أن للعميل مبلغاً عند الشركة لأن حمولته سُلِّمت ولم يُدفع ثمنها كاملاً بعد.</li>
+          <li><strong>«عليه»</strong> تعني أن على العميل مبلغاً للشركة لأنه قبض مقدماً قبل تسليم الكرتون.</li>
+          <li>إذا كُتب مبلغ «وصل له» أثناء تسجيل الحمولة، يُحسب معها في <strong>عملية واحدة مدمجة</strong> تشمل قيمة الحمولة والمبلغ الذي وصل والمتبقي منها والرصيد بعدها، بدلاً من عمليتين منفصلتين قد تسببان الالتباس.</li>
+          <li>أما تسجيل مبلغ في وقت مستقل فيبقى عملية دفع قائمة بذاتها ولها إيصالها.</li>
+          <li>تصدر الفواتير والإيصالات بصورة مرتبة خطوة بخطوة، ويمكن طباعتها أو إرسال كشف الحساب إلى العميل عبر واتساب في اليوم نفسه.</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h3>بأي لغة بُني التطبيق؟</h3>
+        <p>بُني التطبيق بوصفه صفحة ويب واحدة باستخدام <strong>HTML</strong> لبناء المحتوى والهيكل، و<strong>CSS</strong> للتنسيق والألوان والحركات والتوافق مع مقاسات الشاشات، و<strong>JavaScript</strong> لمنطق الحسابات والتفاعل والمزامنة.</p>
+        <p>وهو أيضاً <strong>تطبيق ويب تقدّمي PWA</strong>؛ أي يمكن تثبيته على شاشة الهاتف مثل التطبيقات المعتادة، ويعمل دون اتصال بالإنترنت بعد تحميله، ثم يزامن البيانات عند عودة الاتصال.</p>
+      </div>
+
+      <div class="about-section">
+        <h3>أساسيات البناء</h3>
+        <ul>
+          <li><strong>ملف واحد:</strong> واجهة التطبيق ومنطقه وتنسيقاته مجمعة في صفحة واحدة، ما يجعل تحميله سريعاً وصيانته وتحديثه أبسط.</li>
+          <li><strong>تخزين محلي:</strong> تُحفظ البيانات على الجهاز نفسه أولاً، فيستمر العمل حتى عند انقطاع الإنترنت.</li>
+          <li><strong>مزامنة سحابية:</strong> تُزامَن البيانات عبر خدمة Firebase عند توافر الاتصال، مع تحديث لحظي بين الأجهزة المسجلة بالحساب نفسه.</li>
+          <li><strong>هويات منفصلة:</strong> يمكن الدخول بحساب جوجل لحفظ البيانات وربطها بالحساب، أو بهوية مجهولة خاصة بالجهاز والمتصفح. بيانات كل حساب معزولة عن بيانات غيره.</li>
+          <li><strong>تنظيف الحسابات الخاملة:</strong> الحسابات المجهولة التي يمر على آخر نشاط لها أكثر من سبعة أيام تُنظَّف تلقائياً عند فتح لوحة التحكم، بينما لا تُمس بيانات حسابات جوجل.</li>
+          <li><strong>الاستضافة:</strong> يُنشر التطبيق عبر GitHub Pages، ويُحدَّث بإصدارات متتابعة مع ذاكرة تخزين مؤقت للأوفلاين.</li>
+          <li><strong>أمان قاعدة البيانات:</strong> قواعد الأمان تسمح لكل مستخدم بالوصول إلى بياناته هو فقط، وتمنح الأدمن وحده صلاحيات الإشراف اللازمة.</li>
+          <li><strong>لوحة تحكم الأدمن:</strong> تعرض الحسابات المسجلة وأعداد عملائها وحمولاتها وآخر تحديث لها، وتتيح حذف بيانات حساب أو تسجيل خروجه عند الحاجة.</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h3>أقسام التطبيق وقوائمه</h3>
+        <ul>
+          <li><strong>العملاء:</strong> قائمة العملاء والبحث عنهم، وكشف حساب كل عميل ورصيده الحالي، وتسجيل حمولة جديدة، وتسجيل مبلغ مدفوع، وصفحة العمليات لعرض الحركات وتفاصيلها وتعديلها وحذفها وطباعتها، وإصدار التقارير الدورية والتقرير الشامل، والرصيد القديم السابق على استخدام التطبيق، وإرسال كشف الحساب عبر واتساب.</li>
+          <li><strong>اليومية:</strong> سجل داخلي خاص بحساب كل نقلة؛ يقارن ثمن الشراء بثمن البيع للمصنع ويخصم المصاريف مثل النقل والأجور وبطاقة الوزن، ليظهر صافي الربح أو الخسارة. هذه اليومية داخلية ولا تظهر في فواتير العملاء أو رسائلهم.</li>
+          <li><strong>المصنع:</strong> حساب مستقل لكل مصنع يشمل التوريدات المرسلة إليه والمبالغ المستلمة منه والرصيد المتبقي، مع تقرير يومي بالتوريد وشريط قابل للطباعة. تصل التوريدات إلى المصنع تلقائياً من قيود اليومية المرتبطة بها.</li>
+          <li><strong>المواعيد:</strong> حجز أيام التحميل بحسب العربية، مع منع حجز اليوم نفسه مرتين للعربية ذاتها، وتنبيه قبل الموعد، وإمكان الإلغاء أو التأجيل وإرسال رسالة تذكير للعميل.</li>
+          <li><strong>لوحة التحكم:</strong> قسم خاص بالأدمن وحده لمتابعة الحسابات المسجلة وإدارتها وتنظيف الحسابات المجهولة الخاملة.</li>
+          <li><strong>عن التطبيق:</strong> هذه الصفحة، وهي خاصة بالأدمن وحده أيضاً، وتشرح فكرة التطبيق وبناءه وأقسامه وطريقة عمله.</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h3>الهدف من التطبيق</h3>
+        <p>الهدف هو تنظيم حسابات الشركة بدقة ومن دون التباس: معرفة رصيد كل عميل ومصنع في أي لحظة، وتتبع كل حمولة ودفعة وتوريدة ومصروف، وإصدار مستندات واضحة للعملاء، وكل ذلك من الهاتف مع نسخة سحابية آمنة عند تسجيل الدخول بحساب جوجل.</p>
+      </div>
+
+      <div class="about-section">
+        <h3>تفاصيل مهمة في الاستخدام</h3>
+        <ul>
+          <li><strong>تعديل وحذف آمن:</strong> يمكن تصحيح الحمولات والدفعات وقيود اليومية ودفعات المصنع أو حذفها، وتُعاد الحسابات والأرصدة المرتبطة بها تلقائياً حتى لا تبقى سجلات يتيمة أو أرقام غير متسقة.</li>
+          <li><strong>المعاينة قبل الحفظ:</strong> تظهر الكمية والإجمالي والرصيد المرحَّل والمتبقي أثناء الإدخال قبل اعتماد العملية.</li>
+          <li><strong>الأرقام العربية:</strong> تُحوَّل الأرقام العربية المشرقية المكتوبة في الخانات إلى أرقام مفهومة للحساب تلقائياً.</li>
+          <li><strong>لوحة المفاتيح:</strong> لا تفتح لوحة المفاتيح تلقائياً عند فتح أي صفحة أو نموذج؛ تظهر فقط عندما يضغط المستخدم بنفسه على خانة الكتابة.</li>
+          <li><strong>الطباعة:</strong> الفواتير والإيصالات والتقارير والأشرطة مهيأة للطباعة على ورق A4 بنص واضح وتنسيق رسمي، مهما كان وضع التطبيق نهارياً أو ليلياً.</li>
+          <li><strong>الهوية البصرية:</strong> يعتمد التطبيق الشعار الدائري الذهبي والأسود للشركة، وأيقونة مربعة خاصة بالتثبيت على الهاتف، ووضعين نهاري وليلي بخلفيات مميزة.</li>
+          <li><strong>التنقل:</strong> كل نموذج يفتح في صفحة كاملة، والحفظ أو الإلغاء أو زر الرجوع يعيد المستخدم إلى مكانه السابق بصورة طبيعية.</li>
+        </ul>
+        <p class="about-note">برمجة وتصميم — م/ جلال مسعد © 2026 جميع الحقوق محفوظة — شركة الباشا لتجارة الكرتون</p>
+      </div>
+    </div>
+  </section>
+
   <footer class="site">
     <div>برمجة وتصميم — <span class="gold-text">م/ جلال مسعد</span></div>
     <div>© 2026 جميع الحقوق محفوظة — شركة الباشا لتجارة الكرتون</div>
@@ -637,6 +730,7 @@ body.sheet-open{overflow:hidden}
     <button type="button" class="drawer-item" data-tab="factory">المصنع</button>
     <button type="button" class="drawer-item" data-tab="appointments">المواعيد</button>
     <button type="button" class="drawer-item" data-tab="admin" id="adminNavBtn" hidden>لوحة التحكم</button>
+    <button type="button" class="drawer-item" data-tab="about" id="aboutNavBtn" hidden>عن التطبيق</button>
   </nav>
   <div class="drawer-auth" id="drawerAuth">
     <button type="button" class="drawer-item google-btn" id="googleSignInBtn"><span class="google-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span><span>تسجيل الدخول بحساب جوجل</span></button>
@@ -1511,6 +1605,10 @@ function updateAuthUI(){
   if (statusEl) statusEl.hidden = g;
   var adminBtn = document.getElementById('adminNavBtn');
   if (adminBtn) adminBtn.hidden = !isAdminUser(firebaseUser);
+  var aboutBtn = document.getElementById('aboutNavBtn');
+  if (aboutBtn) aboutBtn.hidden = !isAdminUser(firebaseUser);
+  var aboutTab = document.getElementById('tab-about');
+  if (aboutTab && aboutTab.classList.contains('active') && !isAdminUser(firebaseUser) && typeof showTab === 'function') showTab('clients');
   updateAuthStatus();
 }
 /* نافذة الاحتفال بنجاح الدخول أو الخروج — تظهر مرة واحدة بعد العملية ثم تختفي وحدها */
@@ -1869,6 +1967,10 @@ function balanceOf(id){
   var opening = clientOpening(id);
   return { loads: loadsTotal, pays: paysTotal, opening: opening, bal: round2(opening + loadsTotal - paysTotal) };
 }
+/* طريقة دفع «تسجيل فلوس»: نقدي أو فودافون كاش — معلومة وصفية فقط لا تدخل في أي حساب،
+   والدفعات القديمة من غير طريقة دفع تُعرض نقدياً كما كانت تاريخياً */
+function payMethodOf(pm){ return pm && pm.method === 'vodafone' ? 'vodafone' : 'cash'; }
+function payMethodLabel(pm){ return payMethodOf(pm) === 'vodafone' ? 'فودافون كاش' : 'نقدي'; }
 function balanceLabel(bal){
   /* الكلمات من وجهة نظر العميل نفسه: «له» = المبلغ المستحق للعميل عند أحمد، «عليه» = المبلغ المستحق على العميل لأحمد — الألوان كما هي (أحمر = أحمد مدين، أخضر = أحمد دائن) */
   if (bal > 0) return { text: 'له ' + fmt(bal) + ' جنيه', cls: 'neg' };
@@ -1929,9 +2031,16 @@ function lastMovementBefore(id, date){
 
 <script>
 /* ================= التبويبات ================= */
+var currentTabName = 'clients';
+var aboutReturnTab = 'clients';
 function showTab(name){
-  /* لوحة التحكم لجلال فقط — أي محاولة لفتحها من غير حسابه ترجع لقسم العملاء */
-  if (name === 'admin' && !isAdminUser(firebaseUser)) name = 'clients';
+  /* لوحة التحكم و«عن التطبيق» لجلال فقط — أي محاولة لفتحهما من غير حسابه ترجع لقسم العملاء */
+  if ((name === 'admin' || name === 'about') && !isAdminUser(firebaseUser)) name = 'clients';
+  if (name === 'about' && currentTabName !== 'about') {
+    aboutReturnTab = currentTabName || 'clients';
+    try { history.pushState({ elbashaAbout: true }, ''); } catch (e) {}
+  }
+  currentTabName = name;
   document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
     b.classList.toggle('active', b.dataset.tab === name);
   });
@@ -2034,6 +2143,10 @@ document.querySelectorAll('#drawerNav .drawer-item').forEach(function(b){
   b.addEventListener('click', function(){ showTab(b.dataset.tab); closeDrawer(); });
 });
 document.getElementById('adminRefreshBtn').addEventListener('click', renderAdmin);
+document.getElementById('aboutBackBtn').addEventListener('click', function(){
+  showTab(aboutReturnTab || 'clients');
+  try { history.replaceState(null, ''); } catch (e) {}
+});
 
 /* إخفاء الهيدر تلقائياً عند التمرير لأسفل، وإظهاره فوراً عند التمرير لأعلى */
 var lastScrollY = 0;
@@ -2256,12 +2369,12 @@ function backToPeopleList(){
 }
 function stmtPageInputs(page){
   return Array.prototype.slice.call(page.querySelectorAll('input, textarea')).filter(function(el){
-    return ['date', 'month', 'week', 'hidden', 'checkbox', 'radio'].indexOf(el.type) === -1;
+    return ['date', 'month', 'week', 'hidden', 'checkbox'].indexOf(el.type) === -1;
   });
 }
 function openStmtPage(page){
   if (!page) return;
-  stmtPageInputs(page).forEach(function(el){ el.dataset.pageInitial = el.value; });
+  stmtPageInputs(page).forEach(function(el){ el.dataset.pageInitial = el.type === 'radio' ? (el.checked ? '1' : '') : el.value; });
   var main = document.getElementById('stmtMainView');
   if (main) main.hidden = true;
   document.querySelectorAll('#supStatement .stmt-subpage').forEach(function(other){
@@ -2274,7 +2387,8 @@ function openStmtPage(page){
 }
 function stmtPageIsDirty(page){
   return stmtPageInputs(page).some(function(el){
-    return el.value !== (el.dataset.pageInitial || '');
+    var cur = el.type === 'radio' ? (el.checked ? '1' : '') : el.value;
+    return cur !== (el.dataset.pageInitial || '');
   });
 }
 /* مغادرة صفحة النموذج والرجوع لصفحة العميل — force يتجاوز تأكيد البيانات غير المحفوظة */
@@ -2300,6 +2414,11 @@ function closeStmtPage(page, force){
 }
 /* زر رجوع الموبايل/المتصفح: من صفحة نموذج يرجع لصفحة العميل، ومن صفحة العميل يرجع لقائمة العملاء */
 window.addEventListener('popstate', function(){
+  var aboutTab = document.getElementById('tab-about');
+  if (aboutTab && aboutTab.classList.contains('active')) {
+    showTab(aboutReturnTab || 'clients');
+    return;
+  }
   var panel = document.getElementById('supStatement');
   if (!panel || panel.hidden || !stmtNavPersonId) { stmtNavPersonId = null; stmtNavPageId = null; return; }
   if (stmtNavPageId) {
@@ -2388,7 +2507,7 @@ function openStatement(id){
       amt = r.data.amount; running += amt;
     } else {
       var pm = r.data;
-      desc = 'فلوس دفعتها' + (pm.note ? ' — ' + esc(pm.note) : '');
+      desc = 'فلوس دفعتها (' + payMethodLabel(pm) + ')' + (pm.note ? ' — ' + esc(pm.note) : '');
       amt = -pm.amount; running += amt;
     }
     var dateTxt = r.kind === 'opening' ? '—' : esc(fmtDate(r.date));
@@ -2416,7 +2535,7 @@ function openStatement(id){
       waLines.push('رصيد افتتاحي (حساب قديم): ' + balanceLabel(r.data.amount).text);
     } else {
       var pm = r.data;
-      waLines.push(fmtDate(r.date) + ': فلوس دفعتها له ' + fmt(pm.amount) + ' جنيه' + (pm.note ? ' — ' + pm.note : ''));
+      waLines.push(fmtDate(r.date) + ': فلوس دفعتها له ' + fmt(pm.amount) + ' جنيه (' + payMethodLabel(pm) + ')' + (pm.note ? ' — ' + pm.note : ''));
     }
   });
   waLines.push('—————————————');
@@ -2492,6 +2611,10 @@ function openStatement(id){
       '<form id="stmtPayForm"><div class="form-grid">' +
         '<div><label for="stmtPayAmount">المبلغ (جنيه)</label><input type="text" inputmode="decimal" data-num id="stmtPayAmount"></div>' +
         '<div><label for="stmtPayDate">التاريخ</label><input type="date" id="stmtPayDate"></div>' +
+        '<div class="full"><label>طريقة الدفع</label><div class="pay-method-group" role="radiogroup" aria-label="طريقة الدفع">' +
+        '<label class="pay-method-option"><input type="radio" name="stmtPayMethod" value="cash" checked><span>نقدي</span></label>' +
+        '<label class="pay-method-option"><input type="radio" name="stmtPayMethod" value="vodafone"><span>فودافون كاش</span></label>' +
+        '</div></div>' +
         '<div class="full"><label for="stmtPayNote">ملاحظة (حسبة)</label><input id="stmtPayNote" placeholder="مثال: حسبة قبل الحمولة"></div>' +
       '</div>' +
       '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-gold" type="submit" id="stmtPaySaveBtn">حفظ</button><button type="button" class="btn btn-outline btn-sm" id="stmtPayCancelEdit" hidden>إلغاء التعديل</button><button type="button" class="btn btn-outline btn-sm" data-page-close>إلغاء</button></div>' +
@@ -2624,6 +2747,7 @@ function buildReceiptHTML(rc, p){
     docKV('تاريخ الدفع', esc(fmtDate(rc.date))) +
     docKV('المبلغ', fmt(rc.amount) + ' جنيه') +
     docKV('نوع الدفعة', esc(rc.kind)) +
+    docKV('طريقة الدفع', payMethodLabel(rc)) +
     docKV('الرصيد القديم', '<span class="' + bb.cls + '">' + esc(bb.text) + '</span>' + (rc.oldDate ? ' — بتاريخ ' + esc(fmtDate(rc.oldDate)) : '')) +
     docKV('الرصيد الجديد بعد الدفع', '<span class="' + ba.cls + '">' + esc(ba.text) + '</span>') +
     (rc.note ? docKV('ملاحظة', esc(rc.note)) : '') +
@@ -2707,7 +2831,7 @@ function showPayDetail(payId){
   var prev = idx > 0 ? rows[idx - 1] : null;
   var rc = {
     title: before < 0 ? 'إيصال دفعة مقدمة' : 'إيصال دفعة',
-    date: pm.date, amount: pm.amount, kind: 'نقدي',
+    date: pm.date, amount: pm.amount, kind: payMethodLabel(pm), method: payMethodOf(pm),
     balanceBefore: before, balanceAfter: after,
     oldDate: prev && prev.date ? prev.date : pm.date,
     note: pm.note || ''
@@ -2753,7 +2877,7 @@ function showReview(loadId){
     var r = rows[i];
     var desc = '', amt = 0;
     if (r.kind === 'load') { desc = 'حمولة رقم ' + loadSeq(r.data) + ' — ' + qtyText(r.data.tons, r.data.kg) + ' × ' + fmt(r.data.pricePerTon) + ' جنيه/طن'; amt = r.data.total; if (loadPaidWith(r.data) > 0) { desc += ' = ' + fmt(r.data.total) + ' جنيه — وصل له ' + fmt(loadPaidWith(r.data)) + ' جنيه — المتبقي منها ' + fmt(round2(r.data.total - loadPaidWith(r.data))) + ' جنيه'; amt = round2(r.data.total - loadPaidWith(r.data)); } }
-    else { desc = 'فلوس دفعتها' + (r.data.note ? ' — ' + esc(r.data.note) : ''); amt = -r.data.amount; }
+    else { desc = 'فلوس دفعتها (' + payMethodLabel(r.data) + ')' + (r.data.note ? ' — ' + esc(r.data.note) : ''); amt = -r.data.amount; }
     var rl = balanceLabel(r.running);
     html += '<tr><td class="num" data-label="التاريخ">' + esc(fmtDate(r.date)) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
   }
@@ -2825,6 +2949,7 @@ function startPayEdit(personId, payId, panel){
   panel.querySelector('#stmtPayAmount').value = pm.amount;
   panel.querySelector('#stmtPayDate').value = pm.date;
   panel.querySelector('#stmtPayNote').value = pm.note || '';
+  panel.querySelectorAll('input[name="stmtPayMethod"]').forEach(function(r){ r.checked = r.value === payMethodOf(pm); });
   var saveBtn = panel.querySelector('#stmtPaySaveBtn');
   if (saveBtn) saveBtn.textContent = 'حفظ التعديل';
   var cancelBtn = panel.querySelector('#stmtPayCancelEdit');
@@ -2861,7 +2986,7 @@ function deleteLoad(personId, loadId, panel, listView){
 function deletePayment(personId, payId, panel){
   var pm = db.payments.find(function(x){ return x.id === payId; });
   if (!pm) return;
-  if (!confirm('سيتم حذف هذه الدفعة (' + fmt(pm.amount) + ' جنيه — ' + fmtDate(pm.date) + ') نهائياً من كشف الحساب. هل أنت متأكد؟')) return;
+  if (!confirm('سيتم حذف هذه الدفعة (' + fmt(pm.amount) + ' جنيه — ' + payMethodLabel(pm) + ' — ' + fmtDate(pm.date) + ') نهائياً من كشف الحساب. هل أنت متأكد؟')) return;
   addTombstone('payments', payId);
   db.payments = db.payments.filter(function(x){ return x.id !== payId; });
   if (stmtEditingPayId === payId) stmtEditingPayId = null;
@@ -3121,13 +3246,15 @@ function bindStatementHandlers(id, p, panel, listView){
     if (isNaN(amount)) amount = 0;
     var date = panel.querySelector('#stmtPayDate').value || todayISO();
     var note = panel.querySelector('#stmtPayNote').value.trim();
+    var methodEl = panel.querySelector('input[name="stmtPayMethod"]:checked');
+    var method = methodEl && methodEl.value === 'vodafone' ? 'vodafone' : 'cash';
     if (!(amount > 0)) { showError('#stmtPayError', 'يجب أن يكون المبلغ أكبر من صفر.'); return; }
     hideError('#stmtPayError');
-    /* تعديل دفعة موجودة: المبلغ والتاريخ والملاحظة فقط — الإيصالات القديمة سجلات ثابتة */
+    /* تعديل دفعة موجودة: المبلغ والتاريخ والملاحظة وطريقة الدفع — الإيصالات القديمة سجلات ثابتة */
     if (stmtEditingPayId) {
       var pm = db.payments.find(function(x){ return x.id === stmtEditingPayId; });
       if (!pm) { stmtEditingPayId = null; openStatement(id); return; }
-      pm.amount = amount; pm.date = date; pm.note = note;
+      pm.amount = amount; pm.date = date; pm.note = note; pm.method = method;
       touch(pm);
       recomputeInvoices(id);
       stmtEditingPayId = null;
@@ -3142,7 +3269,7 @@ function bindStatementHandlers(id, p, panel, listView){
     var oldDate = last ? last.date : date;
     var receiptIds = [];
     var mkReceipt = function(type, title, amt, bBefore, bAfter, kind){
-      var rc = { id: uid(), personId: id, type: type, title: title, date: date, amount: amt, kind: kind, balanceBefore: bBefore, balanceAfter: bAfter, oldDate: oldDate, oldAmount: balBefore, note: note };
+      var rc = { id: uid(), personId: id, type: type, title: title, date: date, amount: amt, kind: kind, method: method, balanceBefore: bBefore, balanceAfter: bAfter, oldDate: oldDate, oldAmount: balBefore, note: note };
       touch(rc);
       db.receipts.push(rc);
       receiptIds.push(rc.id);
@@ -3150,14 +3277,14 @@ function bindStatementHandlers(id, p, panel, listView){
     };
     if (balBefore > 0 && amount > balBefore) {
       /* سداد المديونية كاملة مع زيادة: إيصال إنهاء مديونية + إيصال نقدي بالزيادة — وملاحظة المستخدم تُحفظ مع النص التوضيحي في السطرين */
-      db.payments.push(touch({ id: uid(), personId: id, date: date, amount: balBefore, note: note ? 'سداد مديونية كاملة — ' + note : 'سداد مديونية كاملة' }));
-      db.payments.push(touch({ id: uid(), personId: id, date: date, amount: amount - balBefore, note: note ? 'دفعة نقدية زيادة — ' + note : 'دفعة نقدية زيادة — رصيد دائن لأحمد' }));
+      db.payments.push(touch({ id: uid(), personId: id, date: date, amount: balBefore, method: method, note: note ? 'سداد مديونية كاملة — ' + note : 'سداد مديونية كاملة' }));
+      db.payments.push(touch({ id: uid(), personId: id, date: date, amount: amount - balBefore, method: method, note: note ? 'دفعة نقدية زيادة — ' + note : 'دفعة نقدية زيادة — رصيد دائن لأحمد' }));
       mkReceipt('settle', 'إيصال إنهاء مديونية', balBefore, balBefore, 0, 'سداد مديونية');
-      mkReceipt('overpay', 'إيصال نقدي بالزيادة', amount - balBefore, 0, -(amount - balBefore), 'نقدي');
+      mkReceipt('overpay', 'إيصال نقدي بالزيادة', amount - balBefore, 0, -(amount - balBefore), payMethodLabel({ method: method }));
     } else {
-      db.payments.push(touch({ id: uid(), personId: id, date: date, amount: amount, note: note }));
+      db.payments.push(touch({ id: uid(), personId: id, date: date, amount: amount, method: method, note: note }));
       var title = balBefore < 0 ? 'إيصال دفعة مقدمة' : 'إيصال دفعة';
-      mkReceipt(balBefore < 0 ? 'advance' : 'pay', title, amount, balBefore, balBefore - amount, 'نقدي');
+      mkReceipt(balBefore < 0 ? 'advance' : 'pay', title, amount, balBefore, balBefore - amount, payMethodLabel({ method: method }));
     }
     saveDB();
     openStatement(id);
@@ -3211,7 +3338,7 @@ function bindStatementHandlers(id, p, panel, listView){
       var desc = '', amt = 0;
       if (r.kind === 'load') { desc = 'حمولة رقم ' + loadSeq(r.data) + ' — ' + qtyText(r.data.tons, r.data.kg) + ' × ' + fmt(r.data.pricePerTon) + ' جنيه/طن'; amt = r.data.total; if (loadPaidWith(r.data) > 0) { desc += ' = ' + fmt(r.data.total) + ' جنيه — وصل له ' + fmt(loadPaidWith(r.data)) + ' جنيه — المتبقي منها ' + fmt(round2(r.data.total - loadPaidWith(r.data))) + ' جنيه'; amt = round2(r.data.total - loadPaidWith(r.data)); } }
       else if (r.kind === 'opening') { desc = 'رصيد افتتاحي (حساب قديم)'; amt = r.data.amount; }
-      else { desc = 'فلوس دفعتها' + (r.data.note ? ' — ' + esc(r.data.note) : ''); amt = -r.data.amount; }
+      else { desc = 'فلوس دفعتها (' + payMethodLabel(r.data) + ')' + (r.data.note ? ' — ' + esc(r.data.note) : ''); amt = -r.data.amount; }
       var rl = balanceLabel(r.running);
       html += '<tr><td class="num" data-label="التاريخ">' + (r.kind === 'opening' ? '—' : esc(fmtDate(r.date))) + '</td><td data-label="البيان">' + desc + '</td><td class="num" data-label="المبلغ"><span dir="ltr">' + fmt(amt) + '</span></td><td class="num" data-label="الرصيد بعد العملية"><span class="' + rl.cls + '">' + esc(rl.text) + '</span></td></tr>';
     });
